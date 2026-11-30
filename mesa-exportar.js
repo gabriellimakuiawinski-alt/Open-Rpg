@@ -22,7 +22,7 @@ const t=setInterval(()=>{
   clearInterval(t);if(!DONO)return;
   const mm=document.getElementById('mm');if(!mm||mm.querySelector('[data-mx-exp]'))return;
   const b=document.createElement('button');b.setAttribute('data-mx-exp','1');
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg> Exportar mesa';
+  b.textContent='Exportar mesa';
   b.onclick=()=>{mm.classList.add('hid');exporta()};
   const alvo=mm.querySelector('[data-a=m_vw]');alvo?alvo.before(b):mm.append(b)},300);
 })();

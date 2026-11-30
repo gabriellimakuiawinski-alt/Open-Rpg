@@ -12,6 +12,22 @@
     window.LEVE = leve; if (leve) document.documentElement.classList.add('leve');
   } catch (e) { window.LEVE = false; }
 })();
+/* abas que rolam de lado (celular): mostra a aba ativa e esfuma a borda quando há mais abas escondidas */
+window.abaVisivel = function (nav) {
+  if (!nav) return;
+  const marca = () => {
+    const sobra = nav.scrollWidth - nav.clientWidth;
+    nav.classList.toggle('rola-dir', sobra > 2 && nav.scrollLeft < sobra - 2);
+    nav.classList.toggle('rola-esq', sobra > 2 && nav.scrollLeft > 2);
+  };
+  const on = nav.querySelector('.on');
+  if (on && nav.scrollWidth > nav.clientWidth) {
+    const a = on.getBoundingClientRect(), b = nav.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) nav.scrollLeft += (a.left - b.left) - (b.width - a.width) / 2;
+  }
+  if (!nav._rola) { nav._rola = 1; nav.addEventListener('scroll', marca, { passive: true }); addEventListener('resize', marca); }
+  marca();
+};
 (function () {
   const SUPABASE_URL = 'https://riltokltdqpccckpqmal.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_j_yGg0oW5UdCar9Wkfg-zw_Baf8JMwL';

@@ -31,3 +31,6 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - t46 (mapas de interior: marcar, telhado, salvar, jogador, remover, desfazer). `mkdb.sh` roda também a etapa 16.
 - t47 (parede automática na borda do interior + luzes fixas coloridas). `mkdb.sh` roda também a etapa 17.
 - t48 (SFL livro V1.2: espaços, bolso, pilhas, armadura vestida, mochila, prontos, sobrecarga, modificações, quebra e conserto, fabricação, bandagem, adrenalina, descanso, parkour em perseguição, itens antigos e munição em pilha).
+- t48 já citado. **Varredura visual** (30/11/2026): `vis.py` abre início, campanha, ficha, loja, quadro, inimigos, regras e mesa (mestre e jogador, celular 390×844 e computador 1366×800), junta erros de console e procura rolagem de lado, botões fora da tela, texto cortado em botão e botões sobrepostos; `vis_mesa.py` faz o mesmo para cada painel do tabletop (sala, menu, dados, música, assets, mapas, ordem, notas, token e ferramentas). Capturas e `res.json` em `/tmp/open-rpg-vis/`. No tabletop, "botões sobrepostos" entre painel aberto e barra de ferramentas é esperado (o painel fica por cima).
+- `pgx.py` aceita `PGDB=<banco>` para rodar num banco separado (ex.: `create database vis template e2e` e `PGDB=vis python3 vis.py`) sem brigar com a suíte que usa o `e2e`.
+- `mkdb.sh` agora roda também as etapas 18, 19 e 20.

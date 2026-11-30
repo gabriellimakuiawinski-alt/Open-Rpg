@@ -1,5 +1,5 @@
 import json,re,subprocess
-PSQL=['psql','-h','/tmp/pgtest','-p','54329','-U','postgres','-d','e2e','-X','-q','-A','-t','-v','ON_ERROR_STOP=1']
+PSQL=['psql','-h','/tmp/pgtest','-p','54329','-U','postgres','-d',__import__('os').environ.get('PGDB','e2e'),'-X','-q','-A','-t','-v','ON_ERROR_STOP=1']
 PK={'notas':'mesa_id'}
 def lit(v):
     if v is None: return 'NULL'

@@ -34,7 +34,7 @@ function mestre(){
       if(!tx){send({parar:1});idPub=null;await sb.from('mesas').update({musica_id:null}).eq('id',MESA.id)}else{idPub=null;publicar()}}}
 }
 
-/* ======================= JOGADOR ======================= */
+/* ======================= JOGADOR (e admin: também ouve o mestre) ======================= */
 const PA=new Audio();PA.preload='auto';let cur=null,urls=new Map,pill=null,bloq=false,vol=+(ls.get('mesa_vol_musica')??.8),mudo=ls.get('mesa_mudo')==='1';
 PA.volume=mudo?0:vol;
 function ui(){
@@ -66,8 +66,8 @@ async function tocaFx(id){
 let seq=0;
 async function rx(p){
   if(p&&p.pedir){if(DONO&&tx)publicar();return}
-  if(p&&p.fx){if(!GER&&!(typeof VIEW!=='undefined'&&VIEW))tocaFx(p.fx);return}
-  if(!p||GER||(typeof VIEW!=='undefined'&&VIEW))return;
+  if(p&&p.fx){if(!DONO&&!(typeof VIEW!=='undefined'&&VIEW))tocaFx(p.fx);return}
+  if(!p||DONO||(typeof VIEW!=='undefined'&&VIEW))return;
   if(p.parar){PA.pause();cur=null;ui();return}
   if(!p.id)return;
   const meu=++seq;
@@ -89,5 +89,5 @@ function fxPub(){
   if(typeof fx!=='function')return;const orig=fx;
   fx=function(id){orig.apply(this,arguments);if(tx&&uuidOk(id))send({fx:id})}}
 window.MusicaSync={rx,
-  conectou(){pronto=true;if(DONO&&!fxPub.ok){fxPub.ok=1;fxPub()}if(DONO&&!mestre.ok){mestre.ok=1;mestre()}if(DONO)publicar();else if(!GER)send({pedir:1})}};
+  conectou(){pronto=true;if(DONO&&!fxPub.ok){fxPub.ok=1;fxPub()}if(DONO&&!mestre.ok){mestre.ok=1;mestre()}if(DONO)publicar();else send({pedir:1})}};
 })();

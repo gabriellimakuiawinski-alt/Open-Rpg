@@ -36,3 +36,9 @@ Feito: sistema `sfl` (ficha automática, classes, trilhas, origens, linhas de po
 
 ## Mapas de interior (04/11/2026)
 Feito (etapa 16, SQL já rodado pelo MCP). Ideias: telhado some sozinho quando um personagem entra; paredes e luz próprias do interior; esconder a imagem do interior do jogador até tirar o telhado.
+
+## Varredura de 30/11/2026 (feito e o que ficou)
+Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.md. Ficou como ideia (não mexi por risco/benefício):
+- Tabletop: o salvamento compara a mesa inteira (todas as cenas, inclusive névoa) a cada mudança (`diffs()` em `nuvem.js`). Com muitas cenas de névoa grande pode pesar no celular; dá para comparar só a cena atual quando a mudança é só de token.
+- Tabletop: o tempo real de `tokens` e `mapas_cena` não tem filtro por mesa (o banco já filtra pelo RLS, o cliente ignora o resto). Só pesa com muitas mesas abertas ao mesmo tempo.
+- Supabase: "Leaked password protection" (senhas vazadas) é uma opção do painel Auth, não SQL.
