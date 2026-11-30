@@ -3,6 +3,9 @@
    biblioteca -> tabela "arquivos" + Storage; cenas/mapas/tokens -> tabelas;
    quem pode o quê é decidido pelo banco (RLS); aqui só escondemos o que não vale. */
 let noDB=false;const NODB='';
+/* cofre do Obsidian: só a "chave" da pasta fica neste aparelho (IndexedDB próprio; a nuvem não guarda pastas locais) */
+const vdb=new Promise(r=>{try{const q=indexedDB.open('open-rpg-cofre',1);q.onupgradeneeded=()=>q.result.createObjectStore('i',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null)}catch(e){r(null)}});
+const vtx=async(m,fn)=>{const D=await vdb;if(!D)return;return new Promise(r=>{try{const t=D.transaction('i',m),q=fn(t.objectStore('i'));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>r()}catch(e){r()}})};
 const MX=window.Mesa,sb=MX&&MX.db,BUCKET='mesa-arquivos';
 let ME=null,MESA=null,ROLE='jogador',GER=false,DONO=false,PERS=new Map,CLOUD=false,LIBOK=false;
 const K2T={map:'mapa',chr:'chr',prop:'prop',mnt:'mnt',aud:'aud'},T2K={mapa:'map',chr:'chr',prop:'prop',mnt:'mnt',aud:'aud'};

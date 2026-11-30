@@ -75,3 +75,8 @@
 #jan fieldset.comps legend{font-weight:700;padding:0 6px}
 #jan fieldset.comps label.chk{display:flex;align-items:center;gap:8px;flex-direction:row}
 #jan fieldset.comps input[type=checkbox]{width:22px;height:22px;flex:none}
+
+/* abas que rolam de lado: esfuma a borda onde há mais abas */
+.rola-dir{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),#0000)}
+.rola-esq{-webkit-mask-image:linear-gradient(90deg,#0000,#000 34px);mask-image:linear-gradient(90deg,#0000,#000 34px)}
+.rola-esq.rola-dir{-webkit-mask-image:linear-gradient(90deg,#0000,#000 34px,#000 calc(100% - 34px),#0000);mask-image:linear-gradient(90deg,#0000,#000 34px,#000 calc(100% - 34px),#0000)}

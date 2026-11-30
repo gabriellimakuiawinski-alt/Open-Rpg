@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Quadro de investigação · Open RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=10">
+<link rel="stylesheet" href="tema.css?v=11">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -40,20 +40,24 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 <div class="dica" id="dica">Como usar: toque em <b>Nova nota</b> para escrever. Arraste os papéis para organizar. Toque num papel para abrir ou editar. Para ligar dois papéis, toque em <b>Ligar com fio</b> e depois nos dois.</div>
 <div id="vp"><div id="qd"><svg id="fios"></svg></div></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="comum.js?v=2"></script>
+<script src="comum.js?v=3"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CID=new URLSearchParams(location.search).get('camp');
-let ME=null,PAPEL=null,ITENS=[],LIG=[],NOMES={},ligar=false,de=null,drag=null,tt,rt;
+let IMG=new Map(),ME=null,PAPEL=null,ITENS=[],LIG=[],NOMES={},ligar=false,de=null,drag=null,tt,rt;
 const gerir=()=>PAPEL=='mestre'||PAPEL=='admin',meu=i=>i.autor==ME.id,pode=i=>meu(i)||gerir();
 const CORES=[['amarelo','Amarelo'],['rosa','Rosa'],['azul','Azul'],['verde','Verde'],['papel','Papel']];
 function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4500)}
 const chk=r=>{if(r.error)throw r.error;return r.data};
 
 async function carregar(){
-  const[i,l]=await Promise.all([db.from('quadro_itens').select('*').eq('campanha_id',CID).order('criado_em'),db.from('quadro_ligacoes').select('*').eq('campanha_id',CID)]);
+  /* as fotos (até 900 mil caracteres cada) só vêm uma vez: cada mudança no quadro recarregava todas */
+  const[i,l]=await Promise.all([db.from('quadro_itens').select('id,campanha_id,autor,tipo,titulo,texto,cor,x,y,rot,so_mestre,criado_em').eq('campanha_id',CID).order('criado_em'),db.from('quadro_ligacoes').select('*').eq('campanha_id',CID)]);
   if(i.error||l.error){const m=(i.error||l.error).message||'';if(/relation|does not exist|quadro_/i.test(m)){$('#vp').innerHTML='<p style="padding:24px;max-width:520px">O quadro ainda não foi ativado. O dono do projeto precisa rodar o arquivo <b>schema_etapa7_quadro.sql</b> no Supabase (SQL Editor).</p>';return false}throw (i.error||l.error)}
+  const falta=i.data.filter(x=>x.tipo=='foto'&&!IMG.has(x.id)).map(x=>x.id);
+  for(let k=0;k<falta.length;k+=20){const r=await db.from('quadro_itens').select('id,imagem').in('id',falta.slice(k,k+20));if(r.error)throw r.error;(r.data||[]).forEach(x=>IMG.set(x.id,x.imagem||''))}
+  i.data.forEach(x=>{if(IMG.has(x.id))x.imagem=IMG.get(x.id)});
   ITENS=i.data;LIG=l.data;return true}
 function desenha(){
   const qd=$('#qd');qd.querySelectorAll('.c').forEach(e=>e.remove());
@@ -111,9 +115,13 @@ ${gerir()?`<label style="flex-direction:row;align-items:center;gap:8px"><input t
     }catch(err){toast('Erro: '+esc(err.message||err))}}}
 async function novo(tipo,extra){
   try{
-    const sc=$('#vp'),x=Math.round(sc.scrollLeft+40+Math.random()*120),y=Math.round(sc.scrollTop+40+Math.random()*120);
+    const sc=$('#vp');let x=0,y=0,achou=false;
+    /* papel novo num lugar livre da parte visível (antes caía em cima do anterior) */
+    for(let j=0;j<6&&!achou;j++)for(let i=0;i<8&&!achou;i++){const cx=sc.scrollLeft+30+i*170,cy=sc.scrollTop+30+j*150;if(cx>sc.scrollLeft+Math.max(200,sc.clientWidth-150)||cy>sc.scrollTop+Math.max(180,sc.clientHeight-120))continue;if(!ITENS.some(it=>Math.abs(it.x-cx)<120&&Math.abs(it.y-cy)<100)){x=cx;y=cy;achou=true}}
+    if(!achou){x=sc.scrollLeft+40+Math.random()*120;y=sc.scrollTop+40+Math.random()*120}
+    x=Math.round(Math.min(2400,x));y=Math.round(Math.min(1650,y));
     const r=chk(await db.from('quadro_itens').insert({campanha_id:CID,tipo,x,y,rot:Math.round((Math.random()*8-4)*10)/10,cor:tipo=='nota'?'amarelo':'papel',titulo:tipo=='documento'?'Documento':'',...(extra||{})}).select('*'));
-    ITENS.push(r[0]);desenha();abrir(r[0])}catch(err){toast('Não consegui criar: '+esc(err.message||err))}}
+    if(r[0].imagem)IMG.set(r[0].id,r[0].imagem);ITENS.push(r[0]);desenha();abrir(r[0])}catch(err){toast('Não consegui criar: '+esc(err.message||err))}}
 /* foto: reduz para caber no banco (máx. 1000 px, JPEG) */
 function reduz(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{
   const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);

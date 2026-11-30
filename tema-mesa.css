@@ -186,3 +186,5 @@ input[type=checkbox]{accent-color:var(--carimbo);width:18px;height:18px}
 #mx-notas textarea{flex:1;resize:none;background:transparent;border:0;color:var(--caneta);font:700 22px/34px var(--mao);padding:0;outline:0;-webkit-user-select:text;user-select:text}
 #mx-notas textarea::placeholder{color:#7a705d99;font-weight:500}
 #mx-notas .rod-n{min-height:20px;font:400 12px var(--maq);color:var(--tinta2);text-align:right}
+/* celular: painéis de baixo (dados, opções, música) ficam por cima da barra de ferramentas (o d20 ficava escondido) */
+@media(max-width:700px){#opt,#mp,#dc{z-index:6}}

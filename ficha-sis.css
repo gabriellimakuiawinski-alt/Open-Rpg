@@ -108,3 +108,9 @@ body.carimbo-mod,.carimbo-mod{display:none}body.sis-modular .carimbo-mod{display
 
 /* Search For Light: armas com botões que quebram linha e o Atacar inteiro */
 .sis-sfl .arma{flex-wrap:wrap}.sis-sfl .arma .ar-n{min-width:60%}.sis-sfl .arma .roll{width:auto;padding:0 12px;font-size:15px}
+/* botão pequeno marcado (ex.: Desvantagem/Normal/Vantagem): o amarelo da fita sumia no papel */
+.mini.on{background:var(--tinta);color:var(--papel2);box-shadow:0 2px 0 #000}
+/* perícias: no computador o seletor de treino ocupava a linha toda (width:100%) e empurrava atributo e dado para fora do cartão;
+   o botão "Rolar" cortava o texto */
+.sk select{width:auto}
+.sk .roll{width:auto;min-width:42px;padding:0 9px;font-size:14px;letter-spacing:.02em}

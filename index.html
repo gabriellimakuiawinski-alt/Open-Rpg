@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=10">
+<link rel="stylesheet" href="tema.css?v=11">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}
@@ -82,7 +82,7 @@ section{margin-top:38px}
 /* ---------- entrada: as peças são "jogadas" na mesa ---------- */
 .entra .ola,.entra .hero,.entra .tile,.entra section{opacity:0;animation:joga .75s var(--mola) forwards}
 .entra .ola{animation-delay:.05s}.entra .hero{animation-delay:.2s}
-.entra .tile:nth-child(1){animation-delay:.38s}.entra .tile:nth-child(2){animation-delay:.46s}.entra .tile:nth-child(3){animation-delay:.54s}.entra .tile:nth-child(4){animation-delay:.62s}
+.entra .tile:nth-child(1){animation-delay:.38s}.entra .tile:nth-child(2){animation-delay:.46s}.entra .tile:nth-child(3){animation-delay:.54s}.entra .tile:nth-child(4){animation-delay:.62s}.entra .tile:nth-child(5){animation-delay:.7s}.entra .tile:nth-child(6){animation-delay:.78s}
 .entra section{animation-delay:.75s}
 @keyframes joga{from{opacity:0;transform:translateY(70px) rotate(calc(var(--r,0deg) + 9deg)) scale(.92)}to{opacity:1;transform:rotate(var(--r,0deg))}}
 
@@ -111,7 +111,7 @@ section{margin-top:38px}
 /* ---------- atalhos: fichas de cartolina afixadas ---------- */
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px;margin-top:34px}
 .tile{--r:-1.4deg;position:relative;display:flex;flex-direction:column;gap:12px;text-align:left;border:0;border-radius:3px;padding:24px 14px 16px;color:var(--tinta);transform:rotate(var(--r));transition:transform .3s var(--mola),box-shadow .3s}
-.tile:nth-child(2){--r:1.2deg}.tile:nth-child(3){--r:.8deg}.tile:nth-child(4){--r:-1deg}
+.tile:nth-child(2){--r:1.2deg}.tile:nth-child(3){--r:.8deg}.tile:nth-child(4){--r:-1deg}.tile:nth-child(5){--r:.9deg}.tile:nth-child(6){--r:-.8deg}
 .tile:hover{transform:rotate(0) translateY(-6px);box-shadow:0 1px 0 #ffffff55 inset,0 2px 0 #00000026,0 22px 28px -14px #000}
 .tile:active{transform:rotate(0) translateY(-1px) scale(.97)}
 .tile .ic{width:38px;height:38px;color:var(--carimbo);transition:transform .35s var(--mola)}
@@ -154,7 +154,8 @@ section{margin-top:38px}
 .cab .etq{position:absolute;right:0;top:20px;font-size:15px;transform:rotate(7deg);color:var(--carimbo2);mix-blend-mode:normal;border-width:3px}
 .cab h1{font:400 clamp(32px,9vw,50px)/1.02 var(--maq);color:var(--papel2);overflow-wrap:anywhere;padding-right:96px}
 .cab p{margin:10px 0 0;font:700 23px var(--mao);color:var(--giz);transform:rotate(-1deg);transform-origin:left}
-.abas{margin-top:4px}
+.abas{margin-top:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:6px;margin-bottom:-6px}.abas::-webkit-scrollbar{display:none}.abas button{flex:1 0 auto;white-space:nowrap}
+@media(max-width:480px){.abas button{font-size:14px;padding:10px 9px 8px}.abas small{margin-left:3px}}
 .folha{min-height:240px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
 .dono{display:flex;align-items:baseline;gap:8px;margin:26px 0 14px;font:400 20px var(--maq);color:var(--tinta)}
@@ -183,7 +184,7 @@ section{margin-top:38px}
 .jog select{width:auto;font:400 14px var(--maq)}
 .exc{color:var(--carimbo);border:2px solid currentColor;background:none;border-radius:4px;padding:3px 7px;font:400 12px var(--maq);cursor:pointer}
 .camp .exc,.fch .exc{position:absolute;right:8px;bottom:8px;z-index:3;background:var(--papel,#e9e0c8)}
-.camp,.fch{position:relative}
+.camp,.fch{position:relative}.fch:has(.exc){padding-bottom:46px}
 .jog .mini{color:var(--carimbo);border:2px solid currentColor;background:none;border-radius:4px;padding:4px 8px;font:400 12px var(--maq)}
 .codigo{display:inline-flex;align-items:center;gap:12px;font:400 14px var(--maq);color:var(--tinta2)}
 .codigo b{font:400 24px var(--maq);letter-spacing:.2em;color:var(--carimbo);border:2px dashed var(--carimbo);padding:3px 10px 1px}
@@ -312,7 +313,7 @@ section{margin-top:38px}
 <div id="aviso" class="nota-adesiva" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="comum.js?v=2"></script>
+<script src="comum.js?v=3"></script>
 <script src="som.js?v=9"></script>
 <script src="sfl-dados.js?v=2"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=2"></script>
 <script>
@@ -337,6 +338,8 @@ const IC={
   camp:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12c0-1.5 1-2.5 2.5-2.5H15l3 4h15.5c1.5 0 2.5 1 2.5 2.5V31c0 1.5-1 2.5-2.5 2.5h-27C5 33.5 4 32.5 4 31z"/><path d="M4 18h32" opacity=".5"/><circle cx="15" cy="25" r="2.4"/><circle cx="25" cy="25" r="2.4"/></svg>',
   chave:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="26" r="7"/><circle cx="13" cy="26" r="2" /><path d="M18 21 34 5M28 11l5 5M24 15l4 4"/></svg>',
   volta:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>',
+  monstro:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18c0-7 5-12 12-12s12 5 12 12v14l-4-3-4 3-4-3-4 3-4-3-4 3z"/><circle cx="15" cy="18" r="2.2"/><circle cx="25" cy="18" r="2.2"/></svg>',
+  livro:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8c5-2 10-2 14 2v24c-4-4-9-4-14-2z"/><path d="M34 8c-5-2-10-2-14 2v24c4-4 9-4 14-2z"/></svg>',
   seta:'<svg class="seta" viewBox="0 0 90 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6 8C30 4 62 14 70 48M70 48 56 38M70 48 80 33"/></svg>'
 };
 
@@ -373,13 +376,15 @@ ultima=()=>{let best=null;for(const b of S.mb)if(b.ultimo_acesso&&(!best||b.ulti
 
 /* miniatura do mapa da cena ativa, na polaroid (melhor esforço: se falhar, fica o desenho) */
 async function carregarArte(){
-  ARTE=null;const u=ultima();if(!u||!u.mesa||!u.mesa.cena_ativa)return;
+  const u=ultima();if(!u||!u.mesa||!u.mesa.cena_ativa){ARTE=null;return}
+  /* mesma cena de antes: a miniatura não muda (cada atualização ao vivo refazia 2 consultas) */
+  if(ARTE&&ARTE.cena==u.mesa.cena_ativa&&ARTE.mesa==u.mesa.id)return;ARTE=null;
   try{
     const mc=await db.from('mapas_cena').select('arquivo_id').eq('cena_id',u.mesa.cena_ativa);
     if(mc.error||!mc.data.length)return;
     const a=await db.from('arquivos').select('id,miniatura').eq('id',mc.data[0].arquivo_id);
     if(a.error||!a.data.length||!a.data[0].miniatura)return;
-    ARTE={mesa:u.mesa.id,img:a.data[0].miniatura}
+    ARTE={mesa:u.mesa.id,cena:u.mesa.cena_ativa,img:a.data[0].miniatura}
   }catch(e){}}
 
 /* ============ telas ============ */
@@ -432,8 +437,8 @@ ${htmlHero()}
 <button class="tile papel2 fichario pin" data-a="novaFicha"><span class="ic">${IC.ficha}</span><span><b>Criar ficha</b><small>o seu personagem</small></span></button>
 <button class="tile papel2 fichario pin" data-a="novaCamp"><span class="ic">${IC.camp}</span><span><b>Criar campanha</b><small>grupo com fichas</small></span></button>
 <button class="tile papel2 fichario pin" data-a="entrar"><span class="ic">${IC.chave}</span><span><b>Entrar com código</b><small>convite de um mestre</small></span></button>
-<a class="tile papel2 fichario pin" href="inimigos.html" style="text-decoration:none;color:inherit"><span class="ic">${IC.camp}</span><span><b>Inimigos</b><small>seus monstros e os do livro</small></span></a>
-<a class="tile papel2 fichario pin" href="regras.html" style="text-decoration:none;color:inherit"><span class="ic">${IC.ficha}</span><span><b>Regras do livro</b><small>condições, perigos e cálculos</small></span></a>
+<a class="tile papel2 fichario pin" href="inimigos.html" style="text-decoration:none"><span class="ic">${IC.monstro}</span><span><b>Inimigos</b><small>seus monstros e os do livro</small></span></a>
+<a class="tile papel2 fichario pin" href="regras.html" style="text-decoration:none"><span class="ic">${IC.livro}</span><span><b>Regras do livro</b><small>condições, perigos e cálculos</small></span></a>
 </div>
 <section><div class="titulo"><h2>Suas campanhas</h2><span class="chip">${nc}</span></div>${htmlCamps()}</section>
 <section><div class="titulo"><h2>Suas mesas</h2><span class="chip">${nm}</span></div>${htmlMesas()}</section>
@@ -543,7 +548,7 @@ function desenhar(forcaAnim){
   scrollTo(0,mudou?0:y);
   document.title=r.t=='c'&&campDe(r.id)?campDe(r.id).nome+' · Open RPG':'Open RPG';
   if(mudou||forcaAnim){app.classList.add('anima');clearTimeout(desenhar.t);desenhar.t=setTimeout(()=>app.classList.remove('anima'),3200)}
-  vivo(mudou||forcaAnim);somIcone()}
+  vivo(mudou||forcaAnim);somIcone();window.abaVisivel&&abaVisivel(app.querySelector('.abas'))}
 addEventListener('hashchange',()=>{if(ME&&S)desenhar()});
 
 /* ============ janelas (formulários de papel) ============ */
@@ -783,16 +788,19 @@ function conta(ch){const n=+ch.dataset.n;if(!(n>0)){ch.textContent=ch.dataset.n?
     P=Array.from({length:Math.round(Math.min(40,W*H/24000))},()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.8,v:3+Math.random()*9,f:Math.random()*6.28,a:.08+Math.random()*.3}))};
   tam();addEventListener('resize',tam);
   /* 24 quadros por segundo bastam para poeira lenta; para quando a aba some */
-  let ult=performance.now(),vai=0;
-  function quadro(t){if(document.hidden){vai=0;return}requestAnimationFrame(quadro);if(t-ult<40)return;const dt=Math.min(.08,(t-ult)/1000);ult=t;g.clearRect(0,0,W,H);g.fillStyle='#fff3d6';
+  /* parado há 1 minuto (ninguém mexendo): a poeira congela e o processador descansa; volta ao mexer */
+  let ult=performance.now(),vai=0,mexeu=ult;
+  function quadro(t){if(document.hidden||t-mexeu>60000){vai=0;return}requestAnimationFrame(quadro);if(t-ult<40)return;const dt=Math.min(.08,(t-ult)/1000);ult=t;g.clearRect(0,0,W,H);g.fillStyle='#fff3d6';
     for(const p of P){p.y-=p.v*dt;p.x+=Math.sin(t/2400+p.f)*7*dt;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}
       const luz=Math.max(0,1-Math.hypot(p.x/W-.22,p.y/H-.05)*1.25);
       g.globalAlpha=p.a*(.35+luz)*(.7+.3*Math.sin(t/700+p.f));g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill()}}
   const liga=()=>{if(!vai&&!document.hidden){vai=1;ult=performance.now();requestAnimationFrame(quadro)}};
-  document.addEventListener('visibilitychange',liga);liga()})();
+  document.addEventListener('visibilitychange',liga);liga();
+  const acorda=()=>{mexeu=performance.now();liga()};['pointermove','pointerdown','keydown','scroll','touchstart'].forEach(e=>addEventListener(e,acorda,{passive:true}))})();
 
 /* ============ tempo real: o início se mantém atualizado ============ */
-let rt;function recarregar(){clearTimeout(rt);rt=setTimeout(async()=>{if(fecha)return recarregar();try{await carregar();desenhar()}catch(e){}},500)}
+/* várias mudanças seguidas (ex.: alguém editando a ficha) viram uma recarga só; com a aba escondida, recarrega quando ela voltar */
+let rt;function recarregar(){clearTimeout(rt);if(document.hidden)return;rt=setTimeout(async()=>{if(fecha)return recarregar();try{await carregar();desenhar()}catch(e){}},900)}
 function ouvir(){
   const ch=db.channel('inicio');['personagens','campanhas','campanha_membros','mesas','membros','pedidos'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},recarregar));
   ch.subscribe()}

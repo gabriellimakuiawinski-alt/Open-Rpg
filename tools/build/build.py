@@ -36,7 +36,7 @@ def rep(a, b, n=1):
 
 # ---- cabeçalho: scripts do Supabase ----
 rep('<input type="file" id="fob" multiple webkitdirectory hidden>\n<script>',
-    '<input type="file" id="fob" multiple webkitdirectory hidden>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>\n<script src="comum.js?v=2"></script>\n<script>')
+    '<input type="file" id="fob" multiple webkitdirectory hidden>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>\n<script src="comum.js?v=3"></script>\n<script>')
 rep("</style></head>", """body.jog #tb hr{display:none}
 body.jog [data-t=fog],body.jog [data-t=wall],body.jog [data-a=pv],body.jog #undo,body.jog #redo,body.jog #mpb,body.jog #mp,body.jog [data-a=m_maps],body.jog [data-a=m_ord],body.jog [data-a=m_nt],body.jog [data-a=m_obs],body.jog [data-a=m_vw],body.jog .gonly,body.adm #mpb,body.adm #mp,body.adm [data-a=m_nt],body.adm [data-a=m_obs],body.adm [data-a=m_vw]{display:none!important}
 #espera{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px;color:var(--m);font-size:18px;pointer-events:none;z-index:1}#espera button{pointer-events:auto;background:#343954}
@@ -44,6 +44,10 @@ body.jog [data-t=fog],body.jog [data-t=wall],body.jog [data-a=pv],body.jog #undo
 #mx-pick .box{background:#2a2e44;border-radius:24px;padding:24px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 32px #0009;max-height:90vh;overflow:auto}
 #mx-pick h2{margin:0 0 4px;font-weight:500;font-size:24px}#mx-pick button[data-m]{justify-content:space-between;width:100%;background:#343954;padding:14px 16px;font-size:16px}#mx-pick small{color:var(--m)}
 </style></head>""")
+
+# ---- cofre do Obsidian: o tx() do IndexedDB saiu com a nuvem; usa o vtx() do nuvem.js ----
+rep("await tx('readwrite',s=>s.put({id:'vault',k:'vault',h}))", "await vtx('readwrite',s=>s.put({id:'vault',k:'vault',h}))")
+rep("await tx('readonly',s=>s.get('vault'))", "await vtx('readonly',s=>s.get('vault'))")
 
 # ---- ids reais (uuid) ----
 rep("const uid=()=>Math.random().toString(36).slice(2,9),esc=",
@@ -207,10 +211,10 @@ rep("ld:((t.r||0)-90)*Math.PI/180,p:c.p}})}", "ld:((t.r||0)-90)*Math.PI/180,p:c.
 rep("gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.9)');", "const A=L.a==null?1:L.a;gr.addColorStop(0,`rgba(0,0,0,${A})`);gr.addColorStop(.7,`rgba(0,0,0,${.9*A})`);")
 rep("L.p.length,L.p[0]&&L.p[0][0]].join()", "L.p.length,L.p[0]&&L.p[0][0],L.a].join()")
 rep("x.drawImage(dcv,L.X,L.Y,dcv.width/L.s,dcv.height/L.s);x.restore()}", "x.drawImage(dcv,L.X,L.Y,dcv.width/L.s,dcv.height/L.s);x.restore();LUZ.tint(x,v,Q,lg)}")
-FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet"><link rel="stylesheet" href="tema.css?v=10"><link rel="stylesheet" href="tema-mesa.css?v=9">'
+FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet"><link rel="stylesheet" href="tema.css?v=11"><link rel="stylesheet" href="tema-mesa.css?v=10">'
 s=s.replace("</head>",FONTS+"</head>",1)
 PWA='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script>'
 s=s.replace("</head>",PWA+"</head>",1)
-s=s.replace("</body>",'<script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=9"></script><script src="mesa-musica.js?v=9"></script><script src="mesa-dados.js?v=9"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=10"></script><script src="mesa-interior.js?v=3"></script><script src="mesa-luzes.js?v=1"></script><script src="mesa-exportar.js?v=9"></script></body>',1)
+s=s.replace("</body>",'<script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=10"></script><script src="mesa-musica.js?v=10"></script><script src="mesa-dados.js?v=9"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=3"></script><script src="mesa-luzes.js?v=1"></script><script src="mesa-exportar.js?v=10"></script></body>',1)
 open(OUT, "w", encoding="utf-8").write(s)
 print("mesa.html gerado:", len(s), "bytes")
