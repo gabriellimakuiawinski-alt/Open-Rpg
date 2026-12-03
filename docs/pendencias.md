@@ -1,8 +1,14 @@
 # Pendências e ideias
 
 ## Do usuário
-- Rodar `schema_etapa3b_musica.sql`, depois `schema_etapa4.sql`, depois `schema_etapa5.sql` no Supabase (SQL Editor). Não confirmado.
-- Testar com 2 contas/dispositivos: música, dados, PV/PE/SAN, caderno.
+- Etapa 21 (Fase 0, 03/12/2026): rodar `schema_etapa21_realtime.sql`, mesclar o PR e então desligar **Allow public access** em Realtime > Settings no painel do Supabase. Testar com 2 contas: música, dados, quadro, loja.
+- Opcional: ligar a proteção contra senhas vazadas (Authentication, se o plano permitir).
+
+## Diagnóstico e roadmap (03/12/2026)
+Diagnóstico completo (estado, problemas A–M, roadmap P0–P3 em fases 0 a 4) no doc "Open RPG — Diagnóstico e roadmap (dez/2026)" (https://claude.ai/artifact/5XQfzxfa7fdoZ915wTrgNs). Fase 0 (P0) feita: rolagem segura + canais privados (etapa 21). Próxima, se aprovada, Fase 1: salvar o pendente antes do `resync()` ao reconectar, SRI e CSP, limites de tamanho e de frequência, CI, SQL de desfazer em toda etapa, indicador de jogadores conectados.
+
+## Antigo (já rodado)
+As etapas 3b a 20 já estão rodadas no projeto (conferido em 30/11/2026); as notas "pendente do usuário" abaixo são históricas.
 
 ## Já publicado
 Visual dossiê, animações do mapa, ícones SVG, música e efeitos compartilhados, PV/PE/SAN sincronizados, rolagens compartilhadas/secretas, Documentos na ficha, caderno do jogador, exportações, sons e trilha na página inicial.

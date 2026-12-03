@@ -24,6 +24,6 @@
    async remove(paths){const r=await call({kind:'rm',paths});if(r.error)return{data:null,error:r.error};paths.forEach(p=>blobs.delete(p));return{data:r.data,error:null}},
    async createSignedUrl(path){const r=await call({kind:'sign',paths:[path]});if(r.error)return{data:null,error:r.error};return{data:{signedUrl:blobs.get(path)||PIX},error:null}},
    async createSignedUrls(paths){const r=await call({kind:'sign',paths});if(r.error)return{data:null,error:r.error};return{data:r.data.map(n=>({path:n,signedUrl:blobs.get(n)||PIX,error:null})),error:null}}}}},
-  channel(){const c={send(m){(window.__sentEv=window.__sentEv||[]).push(m);(window.__sent=window.__sent||[]).push(m.payload);return Promise.resolve('ok')},on(t,cfg,cb){if(t=='broadcast'){(window.__bcs=window.__bcs||{})[cfg.event]=cb;window.__bc=(window.__bcs.musica)||cb;return c}H.push({table:cfg.table,event:cfg.event,cb});return c},subscribe(cb){cb&&setTimeout(()=>cb('SUBSCRIBED'),0);return c}};return c},
+  channel(n,o){(window.__chans=window.__chans||[]).push({n,o});const c={send(m){(window.__sentEv=window.__sentEv||[]).push(m);(window.__sent=window.__sent||[]).push(m.payload);return Promise.resolve('ok')},on(t,cfg,cb){if(t=='broadcast'){(window.__bcs=window.__bcs||{})[cfg.event]=cb;window.__bc=(window.__bcs.musica)||cb;return c}H.push({table:cfg.table,event:cfg.event,cb});return c},subscribe(cb){cb&&setTimeout(()=>cb('SUBSCRIBED'),0);return c}};return c},
   auth:{getSession:async()=>({data:{session:{user:{id:ME_ID,email:'u@x.com'}}}}),onAuthStateChange(){},signOut:async()=>{}}}}};
 })();

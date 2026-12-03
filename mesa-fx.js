@@ -112,8 +112,8 @@ const log=document.getElementById('log');
 if(log)new MutationObserver(ms=>{
   const n=ms.flatMap(m=>[...m.addedNodes]).filter(x=>x.nodeType==1||x.textContent.trim());
   if(!n.length)return;
-  const seg=log.innerHTML.split('<br>')[0],tmp=document.createElement('div');tmp.innerHTML=seg;
-  const txt=tmp.textContent.trim();if(!txt)return;
+  // lê o texto num documento inerte (DOMParser não roda script nem carrega imagem)
+  const seg=log.innerHTML.split('<br>')[0];let txt='';try{txt=new DOMParser().parseFromString(seg,'text/html').body.textContent.trim()}catch(e){}if(!txt)return;
   const el=document.createElement('div');el.className='fx-dado';
   const num=(txt.match(/=\s*(-?\d+)\s*$/)||txt.match(/→\s*(-?\d+)\s*$/)||txt.match(/(-?\d+)\s*$/)||[])[1];
   el.innerHTML=`<b>${num??'?'}</b><small>${txt.replace(/</g,'&lt;').slice(0,70)}</small>`;

@@ -802,7 +802,7 @@ function conta(ch){const n=+ch.dataset.n;if(!(n>0)){ch.textContent=ch.dataset.n?
 /* várias mudanças seguidas (ex.: alguém editando a ficha) viram uma recarga só; com a aba escondida, recarrega quando ela voltar */
 let rt;function recarregar(){clearTimeout(rt);if(document.hidden)return;rt=setTimeout(async()=>{if(fecha)return recarregar();try{await carregar();desenhar()}catch(e){}},900)}
 function ouvir(){
-  const ch=db.channel('inicio');['personagens','campanhas','campanha_membros','mesas','membros','pedidos'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},recarregar));
+  const ch=db.channel('inicio',{config:{private:true}});['personagens','campanhas','campanha_membros','mesas','membros','pedidos'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},recarregar));
   ch.subscribe()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME)recarregar()});
 
