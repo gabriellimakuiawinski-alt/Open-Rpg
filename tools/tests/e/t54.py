@@ -1,0 +1,41 @@
+# Fase 2 (03/12/2026): histórico da mesa (etapa 24) no menu, ao vivo, sem segredos para o jogador
+from lib import *
+d=seed();MESA=d['m']
+errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    pm=abre(b,'M',d);em=pm.evaluate;pm.on('pageerror',lambda e:errs.append(str(e)))
+    pj=abre(b,'J',d);ej=pj.evaluate;pj.on('pageerror',lambda e:errs.append(str(e)))
+    pm.wait_for_timeout(500)
+    # o mestre mostra a cena B e revela o chefe (ações reais, pelo banco)
+    r=pgx.run(U['M'],f"select public.ativar_cena('{d['cB']}')")
+    r2=pgx.run(U['M'],f"update public.tokens set oculto=false where id='{d['tChefe']}'")
+    r3=pgx.run(U['M'],f"insert into public.tokens(cena_id,nome,x,y,oculto,criado_por) values ('{d['cA']}','Espião <img src=x onerror=window.__pwn=1>',0,0,true,'{U['M']}')")
+    n=q(f"select to_jsonb(count(*)) from public.mesa_historico where mesa_id='{MESA}'")
+    chk("banco anotou as ações",n and n>=3,n)
+    em("document.querySelector('[data-mx-hist]').click()");pm.wait_for_selector('#mx-hist li',timeout=5000)
+    t=pm.inner_text('#mx-hist')
+    chk("mestre vê 'mostrou a cena'",'mostrou a cena "Cena B" aos jogadores' in t,t[:300])
+    chk("mestre vê 'revelou o token'",'revelou o token "Chefe Secreto"' in t)
+    chk("mestre vê o token escondido marcado 'só mestre'",'pôs o token "Espião' in t and 'só mestre' in t)
+    chk("nome com HTML vira texto",em("window.__pwn")is None and pm.locator('#mx-hist img').count()==0)
+    # ao vivo
+    pgx.run(U['M'],f"delete from public.tokens where id='{d['tGob']}'")
+    hid=q(f"select to_jsonb(max(id)) from public.mesa_historico where mesa_id='{MESA}'")
+    emit(pm,'mesa_historico','INSERT',hid);pm.wait_for_timeout(300)
+    chk("entrada nova aparece ao vivo",'tirou o token "Goblin"' in pm.inner_text('#mx-hist'))
+    pm.screenshot(path='/tmp/open-rpg-shots/t54_historico.png')
+    em("document.querySelector('#mx-hist [data-fechar]').click()")
+    chk("fechar",pm.locator('#mx-hist').count()==0)
+    # jogador
+    ej("document.querySelector('[data-mx-hist]').click()");pj.wait_for_selector('#mx-hist li',timeout=5000)
+    tj=pj.inner_text('#mx-hist')
+    chk("jogador vê o que é público",'mostrou a cena "Cena B"' in tj and 'revelou o token "Chefe Secreto"' in tj,tj[:300])
+    chk("jogador não vê o token escondido",'Espião' not in tj and 'só mestre' not in tj,tj[:300])
+    # realtime do segredo não chega ao jogador (o RLS barra; o emit do teste respeita o RLS)
+    pgx.run(U['M'],f"insert into public.tokens(cena_id,nome,x,y,oculto,criado_por) values ('{d['cA']}','Outro segredo',0,0,true,'{U['M']}')")
+    hid=q(f"select to_jsonb(max(id)) from public.mesa_historico where mesa_id='{MESA}'")
+    chk("evento secreto não é entregue ao jogador",emit(pj,'mesa_historico','INSERT',hid)==False)
+    chk("sem erros de script",not errs,errs)
+    b.close()
+report()

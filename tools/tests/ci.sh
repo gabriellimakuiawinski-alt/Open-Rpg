@@ -31,7 +31,7 @@ checagens)
   rm -rf "$d";;
 permissoes)
   out=$(bash "$T/m/run3.sh" 2>&1); echo "$out" | tail -1; echo "$out" | grep -q "falhas: 0" || { echo "$out" | grep "XX"; falhou=1; }
-  for f in perm4 perm5 perm6 perm7 perm8; do
+  for f in perm4 perm5 perm6 perm7 perm8 perm9; do
     bash "$T/t/mkdb.sh" >/dev/null || { echo "XX mkdb"; exit 1; }
     out=$($P -d e2e -f "$T/m/$f.sql" 2>&1)
     ok=$(echo "$out" | grep -c '^  ok'); xx=$(echo "$out" | grep -c '^  XX'); er=$(echo "$out" | grep -c 'ERROR')
