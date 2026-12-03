@@ -1,0 +1,65 @@
+# Fase 2 (03/12/2026): áreas de efeito na régua (linha, esfera, cone, cubo), quadrados e tokens atingidos, envio para a mesa
+from lib import *
+d=seed()
+errs=[]
+def tela(pg,wx,wy):
+    return pg.evaluate(f"(()=>{{const r=cv.getBoundingClientRect(),v=S.v;return[r.left+v.x+{wx}*v.z,r.top+v.y+{wy}*v.z]}})()")
+def arrasta(pg,a,b):
+    x0,y0=tela(pg,*a);x1,y1=tela(pg,*b)
+    pg.mouse.move(x0,y0);pg.mouse.down();pg.mouse.move(x1,y1,steps=6);pg.mouse.up();pg.wait_for_timeout(250)
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    pg=abre(b,'M',d);ev=pg.evaluate;pg.on('pageerror',lambda e:errs.append(str(e)))
+    ev("S.v={x:40,y:40,z:1};S.gs=50;S.gm=1.5;draw()");pg.wait_for_timeout(100)
+    ev("setTool('rul')");pg.wait_for_timeout(150)
+    chk("painel da régua mostra os 5 modos",all(pg.locator(f'#opt [data-area={k}]').count()==1 for k in 'relcq'))
+    # régua simples continua igual
+    pg.click('#opt [data-area=r]');arrasta(pg,(125,125),(325,125))
+    chk("régua: sem área desenhada",ev("AREA.modo")=='r')
+    # esfera de 2 quadrados (3 m) no cruzamento (100,100): 12 quadrados, atinge o Goblin (100,100)
+    pg.click('#opt [data-area=e]');arrasta(pg,(103,98),(203,98))
+    u=ev("AREA.ultima&&{n:AREA.ultima.cel.length,tk:AREA.ultima.tk}")
+    chk("esfera de raio 2: 12 quadrados",u and u['n']==12,u)
+    chk("esfera atinge o Goblin",u and 'Goblin' in u['tk'],u)
+    # cubo de 2 quadrados a partir do quadrado (300,100): 4 quadrados, atinge o Chefe (300,100)
+    pg.click('#opt [data-area=q]');arrasta(pg,(310,110),(410,190))
+    u=ev("AREA.ultima&&{n:AREA.ultima.cel.length,tk:AREA.ultima.tk}")
+    chk("cubo de 2: 4 quadrados",u and u['n']==4,u)
+    chk("cubo atinge o Chefe Secreto (mestre vê o escondido)",u and 'Chefe Secreto' in u['tk'],u)
+    # linha de 4 quadrados para a direita a partir do centro de um quadrado: 4 quadrados
+    pg.click('#opt [data-area=l]');arrasta(pg,(525,125),(725,125))
+    u=ev("AREA.ultima&&{n:AREA.ultima.cel.length,tk:AREA.ultima.tk}")
+    chk("linha de 4: 4 quadrados",u and u['n']==4,u)
+    chk("linha começa adjacente: o quadrado de origem (Lacaio) fica de fora",u and 'Lacaio Travado' not in u['tk'] and 'Heroi' in u['tk'],u)
+    arrasta(pg,(475,125),(725,125));u=ev("AREA.ultima&&{n:AREA.ultima.cel.length,tk:AREA.ultima.tk}")
+    chk("linha de 5 atinge o Lacaio e o Heroi",u and u['n']==5 and 'Lacaio Travado' in u['tk'] and 'Heroi' in u['tk'],u)
+    # cone de 4 quadrados (6 m): mais largo no fim, mais quadrados que a linha
+    pg.click('#opt [data-area=c]');arrasta(pg,(125,425),(325,425))
+    u=ev("AREA.ultima&&{n:AREA.ultima.cel.length}")
+    chk("cone de 4: entre 6 e 12 quadrados",u and 6<=u['n']<=12,u)
+    pg.screenshot(path='/tmp/open-rpg-shots/t51_cone.png')
+    chk("o modo escolhido fica guardado",ev("localStorage.getItem('area_modo')")=='c')
+    # envio para a mesa
+    ev("window.__sentEv=[]");arrasta(pg,(125,425),(275,475))
+    evs=[e['payload'] for e in ev("window.__sentEv||[]") if e.get('event')=='area']
+    chk("enquanto arrasta, envia a área",len(evs)>=1 and evs[-1]['m']=='c' and evs[-1]['c']==ev("S.cur"),evs[-1:] )
+    chk("ao soltar, envia a área final",any(e.get('fim')==1 for e in evs),evs[-2:])
+    ev("document.querySelector('[data-area-todos]').click()");ev("window.__sentEv=[]");arrasta(pg,(125,425),(275,475))
+    chk("com 'Mostrar a todos' desligado não envia",not [e for e in ev("window.__sentEv||[]") if e.get('event')=='area'])
+    ev("document.querySelector('[data-area-todos]').click()")
+    # recebendo a área de outra pessoa (jogador)
+    pj=abre(b,'J',d);ej=pj.evaluate;pj.on('pageerror',lambda e:errs.append(str(e)))
+    cena=ev("S.cur")
+    ej(f"window.__bcs.area({{payload:{{u:'{U['M']}',n:'Mestre',m:'e',c:'{cena}',a:[100,100],b:[200,100],fim:0}}}})");pj.wait_for_timeout(200)
+    chk("jogador recebe a área do mestre",ej("AREA._outras.size")==1)
+    for bad in ["{u:'x',n:'<b>',m:'zz',c:'',a:[1,1],b:[2,2]}","{u:'y',n:'a',m:'e',c:'',a:['1',1],b:[2,2]}","{u:'z',n:'a',m:'e',c:'',a:[NaN,1],b:[2,2]}","null","{u:'w',m:'e',a:[1e9,1],b:[2,2]}"]:
+        ej(f"window.__bcs.area({{payload:{bad}}})")
+    chk("mensagens inválidas são ignoradas",ej("AREA._outras.size")==1)
+    ej(f"window.__bcs.area({{payload:{{u:'{U['J']}',n:'Eu',m:'e',c:'{cena}',a:[100,100],b:[200,100]}}}})")
+    chk("a própria área de volta não duplica",ej("AREA._outras.size")==1)
+    pj.screenshot(path='/tmp/open-rpg-shots/t51_jogador.png')
+    ej("setTool('rul')");pj.wait_for_timeout(150)
+    chk("jogador também tem os modos de área",pj.locator('#opt [data-area=e]').count()==1)
+    chk("sem erros de script",not errs,errs)
+    b.close()
+report()

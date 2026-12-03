@@ -218,6 +218,11 @@ FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pre
 s=s.replace("</head>",FONTS+"</head>",1)
 PWA='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script>'
 s=s.replace("</head>",PWA+"</head>",1)
-s=s.replace("</body>",'<script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=10"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=3"></script><script src="mesa-luzes.js?v=1"></script><script src="mesa-exportar.js?v=10"></script></body>',1)
+# ---- áreas de efeito na régua (mesa-area.js, 03/12/2026) ----
+rep("if(ruler){const{a,b}=ruler,q=", "if(window.AREA)AREA.outras(x,v);if(ruler&&!(window.AREA&&AREA.desenha(x,v,g,ruler))){const{a,b}=ruler,q=")
+rep("else if(drag.k=='rul')ruler.b=p;", "else if(drag.k=='rul'){ruler.b=p;window.AREA&&AREA.envia(ruler)}")
+rep("`<h5>Régua</h5><p class=m>Arraste no mapa para medir. Cada quadrado vale ${S.gm} m (mude em Ajustes).</p>`", "(window.AREA?AREA.opts():`<h5>Régua</h5><p class=m>Arraste no mapa para medir. Cada quadrado vale ${S.gm} m (mude em Ajustes).</p>`)")
+
+s=s.replace("</body>",'<script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=10"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=1"></script><script src="mesa-area.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=3"></script><script src="mesa-luzes.js?v=1"></script><script src="mesa-exportar.js?v=10"></script></body>',1)
 open(OUT, "w", encoding="utf-8").write(s)
 print("mesa.html gerado:", len(s), "bytes")
