@@ -85,7 +85,7 @@ h2::after{content:"";flex:1;border-bottom:2px dashed #00000026}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="comum.js?v=3"></script>
 <script src="sfl-dados.js?v=2"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=2"></script>
-<script src="ficha-op.js?v=21"></script><script src="ficha-sfl.js?v=2"></script><script src="ficha-monstro.js?v=2"></script>
+<script src="ficha-op.js?v=22"></script><script src="ficha-sfl.js?v=2"></script><script src="ficha-monstro.js?v=2"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px;font-size:16px">Não consegui carregar o login. Confira a internet e se o arquivo <b>comum.js</b> está na mesma pasta deste arquivo.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db;
@@ -186,7 +186,7 @@ function aplicar(novo){
   ALL[i]=novo;
   if(!eraSel)renderSel();else if(foco){renderSel();patch(novo)}else render()}
 function ouvir(){
-  db.channel('fichas').on('postgres_changes',{event:'*',schema:'public',table:'personagens'},async p=>{
+  db.channel('fichas',{config:{private:true}}).on('postgres_changes',{event:'*',schema:'public',table:'personagens'},async p=>{
     try{
       if(p.eventType=='DELETE'){const id=p.old.id;if(!ALL.some(x=>x.id==id))return;ALL=ALL.filter(x=>x.id!=id);if(!ALL.length)await criarPadrao();if(SEL==id||!curF())SEL=ALL[0].id;render();return}
       let r=p.new;

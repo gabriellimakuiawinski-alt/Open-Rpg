@@ -373,7 +373,7 @@ ${NOTAS_IT[ab] && !q ? `<p class="m" style="font-size:12px;margin:0">${NOTAS_IT[
   }
   function pedidosOuve(f) {
     if (PEDCH && PEDCH.f == f.id) return; try { if (PEDCH) db.removeChannel(PEDCH.c) } catch (e) { }
-    try { const c = db.channel('ped-' + f.id).on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos', filter: 'personagem_id=eq.' + f.id }, () => { PEDF = null; pedidosCarrega(f) }); c.subscribe(); PEDCH = { f: f.id, c } } catch (e) { }
+    try { const c = db.channel('ped-' + f.id, { config: { private: true } }).on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos', filter: 'personagem_id=eq.' + f.id }, () => { PEDF = null; pedidosCarrega(f) }); c.subscribe(); PEDCH = { f: f.id, c } } catch (e) { }
   }
   const vPedidos = f => { if (!f._camp || livre(f) || f._dono != ME.id) return '';
     if (PEDF !== f.id) { PEDF = f.id; setTimeout(() => { pedidosOuve(f); pedidosCarrega(f) }, 0) }

@@ -7,7 +7,7 @@ Mapa com cenas, tokens, fog/escuridão, paredes e luzes, biblioteca de arquivos,
 - `mesa-ficha.js` — ficha e inventário no tabletop: no menu do token ligado a ficha (campanha OP), dono e mestre rolam perícia, atacam/rolam dano, equipam e usam itens (grava `personagens.dados` lendo o mais recente antes). Usa `SIS` (mesmos números da ficha). `PERS` agora guarda o `dados` completo.
 - Sem emojis nos botões: texto puro em todas as telas (não reintroduzir). Roda do mouse com um token sendo arrastado gira o token em passos de 15 graus.
 - `mesa-musica.js` — mestre: botão `#mtx` (transmitir); jogadores: pílula `#mx-musica`; efeitos sonoros compartilhados (sobrescreve `fx`). Expõe `MusicaSync.conectou()`.
-- `mesa-dados.js` — `DadoHook/DadoRx`: rolagens compartilhadas no canal; checkbox `#dsec` = rolagem secreta (só o mestre vê).
+- `mesa-dados.js` — `DadoHook/DadoRx`: rolagens compartilhadas no canal; checkbox `#dsec` = rolagem secreta (só o mestre vê). **Segurança (03/12/2026)**: a rolagem viaja como `p:[[texto,negrito]]` (no máximo 40 pedaços, 300 letras, nome com 40), feita por `pedacos()` num documento inerte (`DOMParser`); quem recebe monta o HTML com `esc()` em `monta()`. O campo `h` ainda vai (já escapado) para quem está com a versão antiga; ao receber `h` de versão antiga, ele também passa por `pedacos()`. Nunca jogar HTML recebido pelo canal direto no `innerHTML`.
 - `mesa-notas.js` — "Meu caderno" (para quem não é DONO), `upsert` em `notas_jogador` com `onConflict:'mesa_id,user_id'`.
 - `mesa-exportar.js` — botão "Exportar mesa" (DONO).
 
@@ -26,7 +26,8 @@ Escuro/escuridão/névoa por cena; `lightsData` gera luz dos tokens; `cena_visiv
 ## Armadilhas já vividas
 - `DONO` falso no load → iniciar só em `conectou()`.
 - `upsert` sem `onConflict` assume PK `id`.
-- Dado recebido: overlay deve usar só o texto do 1º `<br>`.
+- Dado recebido: overlay deve usar só o texto do 1º `<br>`, lido com `DOMParser` (nunca `innerHTML` num elemento da página).
+- O canal `mesa:<id>` é privado (etapa 21): se o banco recusar a entrada, `cs('tempo real caiu')` aparece e nada chega.
 
 ## Desempenho (não desfazer)
 - `mip(im,w)` (build.py): mapas e tokens grandes são desenhados a partir de cópias reduzidas (metade, um quarto…), criadas aos poucos (uma por quadro).

@@ -171,7 +171,7 @@ document.addEventListener('change',async e=>{const t=e.target;
     await carregar();render();
     /* tempo real: o mestre abre/fecha a loja e muda preços; todos veem na hora */
     let rt;const de=()=>{clearTimeout(rt);rt=setTimeout(recarregar,400)};
-    db.channel('loja:'+CID).on('postgres_changes',{event:'*',schema:'public',table:'lojas',filter:'campanha_id=eq.'+CID},de).on('postgres_changes',{event:'*',schema:'public',table:'loja_itens'},de)
+    db.channel('loja:'+CID,{config:{private:true}}).on('postgres_changes',{event:'*',schema:'public',table:'lojas',filter:'campanha_id=eq.'+CID},de).on('postgres_changes',{event:'*',schema:'public',table:'loja_itens'},de)
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'personagens',filter:'campanha_id=eq.'+CID},de).subscribe();
   }catch(e){$('#app').innerHTML=`<section class="card"><p>Não consegui abrir a loja: ${esc(e.message||e)}</p></section>`}
 })();

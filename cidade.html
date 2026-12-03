@@ -5578,7 +5578,7 @@ async function ORgrupoRecarrega(){
   if(OR.grupo&&antes!==OR.grupo.px+','+OR.grupo.py)toast('O grupo mudou de lugar');
 }
 function ORlive(){
-  OR.db.channel('cidade:'+CID)
+  OR.db.channel('cidade:'+CID,{config:{private:true}})
     .on('postgres_changes',{event:'*',schema:'public',table:'cidade_grupo',filter:'campanha_id=eq.'+CID},()=>{if(!OR.ger)ORgrupoRecarrega()})
     .on('postgres_changes',{event:'*',schema:'public',table:'cidade_jogador',filter:'campanha_id=eq.'+CID},()=>{if(!OR.ger)ORrecarrega()})
     .subscribe();

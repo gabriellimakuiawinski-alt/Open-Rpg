@@ -9,3 +9,12 @@ create publication supabase_realtime;
 grant usage on schema auth, storage to authenticated, anon;
 grant select, insert, delete on storage.objects to authenticated;
 grant execute on function auth.uid() to authenticated, anon;
+-- realtime (etapa 21): imita realtime.messages e realtime.topic() do Supabase
+create schema realtime;
+create table realtime.messages(id bigserial primary key, topic text not null, extension text not null, payload jsonb, event text, private boolean default true);
+alter table realtime.messages enable row level security;
+create function realtime.topic() returns text language sql stable as $$ select nullif(current_setting('realtime.topic', true),'') $$;
+grant usage on schema realtime to authenticated, anon;
+grant select, insert on realtime.messages to authenticated;
+grant usage on sequence realtime.messages_id_seq to authenticated;
+grant execute on function realtime.topic() to authenticated, anon;

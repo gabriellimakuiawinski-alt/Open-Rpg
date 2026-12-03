@@ -4,7 +4,7 @@ Projeto "Open Rpg" (`riltokltdqpccckpqmal`). Postgres + RLS + Realtime + Storage
 
 ## Ordem dos SQL (rodar no SQL Editor; todos re-executáveis)
 1. `schema.sql` 2. `schema_etapa2.sql` 3. `schema_etapa2b.sql` 4. `schema_etapa3.sql` 5. `schema_etapa3b_musica.sql` 6. `schema_etapa4.sql` 7. `schema_etapa5.sql` 8. `schema_etapa6_livro.sql` 9. `schema_etapa6b_rituais.sql` 10. `schema_etapa6c_origens.sql` 11. `schema_etapa6d_itens.sql` 12. `schema_etapa7_quadro.sql`
-**Pendente no projeto do usuário:** 5, 6, 7, 8 e 9. Confirmar com ele se já rodou. As páginas funcionam sem o 7 (sem loja/dinheiro/sistema; mostram aviso).
+Todas as etapas até a 20 já estão rodadas no projeto (conferido em 30/11/2026). A lista completa e a ordem estão em `tools/tests/t/mkdb.sh`.
 
 ## Tabelas
 `profiles, campanhas, campanha_membros, mesas (campanha_id opcional, musica_id), membros, cenas, mapas_cena, tokens, personagens, pastas, arquivos, playlists, notas (do mestre), notas_jogador (PK mesa_id+user_id, só o dono lê/escreve)`.
@@ -36,8 +36,9 @@ RPCs usadas pelo site: `entrar_na_campanha, entrar_na_mesa, marcar_acesso_mesa, 
 Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, barras_da_ficha` + triggers (cuidado com laço: usa `pg_trigger_depth`).
 
 ## Realtime
+- **Todo canal do site é privado** (`config:{private:true}`) desde a etapa 21. Canal novo precisa de regra em `openrpg_canal_ler` (e em `openrpg_canal_enviar` se mandar broadcast/presence), senão ninguém entra.
 - `postgres_changes` nas tabelas da mesa.
-- Broadcast no canal `mesa:<id>`: eventos `musica` (mestre→jogadores) e `dado` (rolagens, inclusive secretas).
+- Broadcast no canal `mesa:<id>`: eventos `musica` (mestre→jogadores) e `dado` (rolagens; a secreta não é enviada). A rolagem viaja como pedaços de texto `p:[[texto,negrito]]` (ver docs/mesa.md), nunca como HTML.
 
 ## Regras de ouro
 - Toda tabela nova: `enable row level security` + policies; testar no `tools/tests/m/`.
@@ -67,3 +68,5 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - Etapa 19 (`schema_etapa19_cidade_cenarios.sql`, depois da 18): `cidade_cenarios` (id, campanha_id, nome, dados jsonb, criado_em). Só `c_gerir`.
 
 - Etapa 20 (`schema_etapa20_otimizacao.sql`, 30/11/2026, depois da 19; **já rodada pelo MCP**): varredura de segurança e desempenho, sem mudar regras. Políticas RLS com `(select auth.uid())` (calcula uma vez por consulta); `anon`/`public` não executam nenhuma função do Open RPG e funções de gatilho não são chamáveis pela API; `search_path` fixo nas 7 funções auxiliares que faltavam; 20 índices em chaves estrangeiras; `lojas`, `loja_itens`, `cidade_grupo` e `cidade_jogador` com políticas do mestre separadas por ação (`*_mestre_criar/editar/apagar`) em vez de `ALL` duplicando o SELECT; `token_luz_auto` não recalcula a luz quando o token só anda, gira ou muda de tamanho. Função nova: rode a etapa 20 de novo (ela tira `anon` e acerta os grants) ou faça o `revoke ... from public, anon` à mão. Tabelas `sm_*` (outro projeto no mesmo Supabase) ficam de fora.
+
+- Etapa 21 (`schema_etapa21_realtime.sql`, 03/12/2026, depois da 20; desfazer: `schema_etapa21_realtime_desfazer.sql`): canais de tempo real privados. Função `topico_id(topico, prefixo)` (tira o uuid do nome do canal; nome inválido = null). Políticas em `realtime.messages`: `openrpg_canal_ler` (mesa:<mesa> membro; quadro:/loja:/cidade:<campanha> membro ou mestre; ped-<ficha> quem vê a ficha; inicio e fichas qualquer conta logada) e `openrpg_canal_enviar` (só broadcast/presence em mesa:<mesa>, membro). Depois de rodar e publicar o site: painel do Supabase, Realtime > Settings, desligar **Allow public access**. Teste: `tools/tests/m/perm7.sql` (o `stub.sql` imita `realtime.messages` e `realtime.topic()`).
