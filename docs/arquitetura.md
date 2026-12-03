@@ -22,7 +22,10 @@ Páginas estáticas, sem framework, sem build para o resto (só `mesa.html` é g
 - Se um `rep()` falhar, o texto original não bate: leia o trecho no original antes de ajustar.
 
 ## Cache
-Supabase JS fixado em versão exata (`@2.118.0/dist/umd/supabase.js`) nas 3 páginas: cache longo no celular. Para atualizar, troque o número nas 3 (no `build.py` para a mesa).
+Supabase JS **hospedado no próprio site** desde 03/12/2026: `libs/@supabase/supabase-js@2.118.0/supabase.js` (cópia exata do pacote do npm, conferida pelo hash; licença MIT ao lado). A pasta é `libs/` e não `vendor/` de propósito: o GitHub Pages (Jekyll) pode ignorar pastas `vendor/`. Antes vinha do jsDelivr; agora nenhum script vem de fora. Para atualizar: `npm pack @supabase/supabase-js@<versão>`, copie `dist/umd/supabase.js` para uma pasta nova `libs/@supabase/supabase-js@<versão>/`, troque o caminho em todas as páginas e no `build.py`, e ajuste a versão no `tools/tests/ci.sh` (a checagem compara com o npm). Os testes trocam esse arquivo pelo `mock2.js` (rota `**/@supabase/supabase-js@2**`).
+
+## Política de segurança (CSP)
+Toda página (menos `cidade.html`, fechada) tem `<meta http-equiv="Content-Security-Policy">` logo depois do `charset`; no tabletop ela é injetada pelo `build.py`. Só deixa carregar script do próprio site (inline ainda é permitido: as páginas usam `onclick=`), estilos e fontes do Google Fonts, e falar só com o Supabase do projeto (`https://riltokltdqpccckpqmal.supabase.co` e `wss://`). Imagem/áudio: próprio site, `data:`, `blob:` e o Storage do Supabase. **Host novo (CDN, API, imagem de fora) = adicionar na CSP de todas as páginas e no `build.py`**, senão o navegador bloqueia. Para conferir: `CSP=1 PGDB=vis python3 vis.py` e `vis_mesa.py` (as violações aparecem como erro de console).
 Todo CSS/JS tem `?v=N`. Ao mudar um arquivo, subir o N dele (e checar se `index.html`/`ficha.html`/`build.py` usam o mesmo número para o mesmo arquivo). Já houve tela "bugada" no celular por CSS novo com JS antigo em cache.
 
 ## Escopo léxico no tabletop

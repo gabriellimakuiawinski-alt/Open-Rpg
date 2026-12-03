@@ -2,7 +2,7 @@ from lib import *
 import os
 BASE="file://"+os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","..",".."))+"/"
 def abre_pg(b,user,path,w=420,h=860,sess=False):
-    ctx=b.new_context(viewport={"width":w,"height":h},device_scale_factor=2)
+    ctx=b.new_context(viewport={"width":w,"height":h},device_scale_factor=2,bypass_csp=not CSP_ON);ctx.add_init_script(CSP_REC)
     ctx.route("**/@supabase/supabase-js@2**",lambda r:r.fulfill(status=200,content_type="application/javascript",body=MOCK))
     ctx.route("**/fonts.googleapis.com/**",lambda r:r.abort());ctx.route("**/fonts.gstatic.com/**",lambda r:r.abort())
     ctx.add_init_script("localStorage.setItem('me','%s')"%U[user])

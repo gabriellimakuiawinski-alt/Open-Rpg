@@ -5,7 +5,7 @@
 - Opcional: ligar a proteção contra senhas vazadas (Authentication, se o plano permitir).
 
 ## Diagnóstico e roadmap (03/12/2026)
-Diagnóstico completo (estado, problemas A–M, roadmap P0–P3 em fases 0 a 4) no doc "Open RPG — Diagnóstico e roadmap (dez/2026)" (https://claude.ai/artifact/5XQfzxfa7fdoZ915wTrgNs). Fase 0 (P0) feita: rolagem segura + canais privados (etapa 21). Próxima, se aprovada, Fase 1: salvar o pendente antes do `resync()` ao reconectar, SRI e CSP, limites de tamanho e de frequência, CI, SQL de desfazer em toda etapa, indicador de jogadores conectados.
+Diagnóstico completo (estado, problemas A–M, roadmap P0–P3 em fases 0 a 4) no doc "Open RPG — Diagnóstico e roadmap (dez/2026)" (https://claude.ai/artifact/5XQfzxfa7fdoZ915wTrgNs). Fase 0 (P0) feita e publicada: rolagem segura + canais privados (etapa 21). Fase 1 (03/12/2026): reconexão salva o pendente antes de recarregar, indicador de conectados, Supabase JS no próprio site + CSP em todas as páginas, limites de tamanho e de ritmo (etapa 22), testes automáticos no GitHub Actions, SQL de desfazer em toda etapa. Ficou para depois: filtrar o tempo real da `ficha.html` (o canal `fichas` recebe toda ficha que o RLS deixa ver; não dá para filtrar "minhas + da campanha" num filtro só) e a proteção contra senhas vazadas (painel).
 
 ## Antigo (já rodado)
 As etapas 3b a 20 já estão rodadas no projeto (conferido em 30/11/2026); as notas "pendente do usuário" abaixo são históricas.

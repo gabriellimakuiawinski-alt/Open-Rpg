@@ -43,8 +43,21 @@ def seed():
       ('{d['tB']}','{d['cB']}','Token da B','{d['gob']}',100,100,'{U['M']}',false,false,null,'{{"hp":1,"pv":1,"mn":0,"mm":0,"ini":1}}')""")
     pgx.admin(f"update public.mesas set cena_ativa='{d['cA']}' where id='{m}'")
     return d
+# CSP (03/12/2026): por padrão os testes ignoram a CSP das páginas (wait_for_function com texto usa eval).
+# CSP=1 python3 vis.py / vis_mesa.py / csp.py rodam com a CSP valendo e registram as violações em window.__csp.
+CSP_ON=os.environ.get('CSP')=='1'
+CSP_REC="document.addEventListener('securitypolicyviolation',e=>(window.__csp=window.__csp||[]).push(e.violatedDirective+' '+e.blockedURI))"
+def espera(pg,js,timeout=15000):
+    """como wait_for_function, mas sem eval (funciona com a CSP valendo)"""
+    t=time.time()+timeout/1000
+    while time.time()<t:
+        try:
+            if pg.evaluate("()=>!!("+js+")"): return True
+        except Exception: pass
+        pg.wait_for_timeout(100)
+    raise TimeoutError("espera: "+js)
 def abre(b,user,d,wait=True):
-    ctx=b.new_context(viewport={"width":1100,"height":800})
+    ctx=b.new_context(viewport={"width":1100,"height":800},bypass_csp=not CSP_ON);ctx.add_init_script(CSP_REC)
     ctx.route("**/@supabase/supabase-js@2**",lambda r:r.fulfill(status=200,content_type="application/javascript",body=MOCK))
     ctx.add_init_script("localStorage.setItem('me','%s')"%U[user])
     ctx.expose_function("pgcall",lambda s:json.dumps(pgx.handle(json.loads(s)),default=str))
@@ -53,7 +66,7 @@ def abre(b,user,d,wait=True):
     pg.on("console",lambda m:pg.errs.append(m.text) if m.type=="error" else None)
     pg.on("dialog",lambda dl:dl.accept())
     pg.goto(URL+"?mesa="+d['m'])
-    if wait: pg.wait_for_function("document.getElementById('cs')&&/salvo/.test(document.getElementById('cs').textContent)",timeout=15000)
+    if wait: espera(pg,"document.getElementById('cs')&&/salvo/.test(document.getElementById('cs').textContent)")
     return pg
 def emit(pg,table,ev,row=None,old=None,as_user=None):
     """simula o Realtime: só entrega se o usuário da página enxerga a linha (RLS)"""

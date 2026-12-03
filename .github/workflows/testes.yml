@@ -1,0 +1,62 @@
+# Testes automáticos em todo PR e em todo push na main (03/12/2026, Fase 1).
+# Usa um Postgres 16 local e o Chromium do Playwright, igual a docs/testes.md. Não usa o Supabase de verdade.
+name: Testes
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checagens:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres 16
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-16 >/dev/null
+          sudo systemctl stop postgresql || true
+      - run: bash tools/tests/ci.sh banco-local
+      - name: mesa.html em dia e supabase.js igual ao npm
+        run: bash tools/tests/ci.sh checagens
+      - name: Permissões no banco (RLS, canais, limites)
+        run: bash tools/tests/ci.sh permissoes
+  navegador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo:
+          - "t1 t2 t3 t4 t5 t6 t9 t10 t11 t12 t15 t22 fx fog"
+          - "t7 t8 t13 t14 t16 t17 t18 t19 t20 t21 t23 t24 t25 t26"
+          - "t27 t28 t29 t30 t31 t32 t33 t34 t35 t36 t37 t38 t39 t40"
+          - "t41 t42 t43 t44 t45 t46 t47 t48 t49 t50"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Postgres 16 e Playwright
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-16 >/dev/null
+          sudo systemctl stop postgresql || true
+          pip install -q playwright
+          python -m playwright install --with-deps chromium >/dev/null
+      - run: bash tools/tests/ci.sh banco-local
+      - name: Testes no navegador
+        run: bash tools/tests/ci.sh e2e ${{ matrix.grupo }}
+      - name: Capturas (se falhar)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ strategy.job-index }}
+          path: /tmp/open-rpg-shots/
+          if-no-files-found: ignore
