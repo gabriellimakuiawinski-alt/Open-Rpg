@@ -18,6 +18,9 @@
 - **Modular**: a ficha antiga, tudo editável, mais `secoes` livres.
 - Não renderize sem `OP.calc` antes; `OP.depois(f)` diz se precisa redesenhar (redesenha no `change` para não perder o foco).
 
+## mestre.html — Central do mestre (03/12/2026, etapa 23)
+Botão "Central do mestre" no cabeçalho da campanha (só o mestre). Abas **Diário** (sessões: data, o que aconteceu, ganchos), **Missões** (situação, objetivo, passos com caixinha — "[x]" no começo da linha = feito — e barra de progresso), **NPCs** (quem é, onde está, facção, situação, relação, segredo, ficha de NPC ligada; fichas de NPC soltas aparecem para adicionar), **Anotações**, **Calendário** ("Hoje no jogo" + eventos em linha do tempo, passados em cinza) e **Atalhos** (campanha, quadro, lojas, inimigos, regras e "Exportar a Central" em JSON). Busca em cada aba. Teste t52.
+
 ## ficha.html
 - Seções: info, atributos, stats (PV/PE/SAN…), perícias, inventário, poderes, **Documentos** (imagens comprimidas por `comprime()`, `verDoc()`, sem peso), notas.
 - `completa()` garante os campos novos em fichas antigas (ex.: `docs`).

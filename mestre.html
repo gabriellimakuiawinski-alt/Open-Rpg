@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Central do mestre · Open RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=11">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);min-height:100vh}
+header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px dashed #ffffff22;position:sticky;top:0;z-index:5}
+header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:underline dashed;text-underline-offset:5px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1;min-width:140px}
+main{max-width:900px;margin:0 auto;padding:14px 14px 60px}
+button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:9px 13px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
+button:active{transform:translateY(2px);box-shadow:none}button.on{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button.perigo{background:#b3412e;color:#fff;box-shadow:0 3px 0 #6b1e12}
+.abas{display:flex;gap:8px;margin:6px 0 12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.abas button{flex:0 0 auto}
+.topo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.topo input{flex:1;min-width:160px}
+input.busca{background:#0003;color:var(--giz2);border:1px solid #ffffff22;border-radius:4px;padding:10px;font:16px var(--corpo)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.en{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:12px;text-align:left;box-shadow:0 2px 0 #0003,0 10px 16px -10px #000;display:flex;flex-direction:column;gap:4px;cursor:pointer;width:100%;font:inherit}
+.en b{font:400 18px var(--maq)}.en small{font:400 12px var(--maq);color:var(--tinta2)}.en p{margin:0;font-size:14px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.etq{display:inline-block;padding:1px 8px;border-radius:9px;font:400 11px var(--maq);color:#fff;background:#6b6b6b;margin-right:4px}
+.etq.ativa,.etq.vivo,.etq.aliado{background:#3f7d3a}.etq.concluída{background:#2f6aa3}.etq.falhou,.etq.morto,.etq.hostil{background:#a3201a}.etq.pausada,.etq.desaparecido{background:#b58a1b}
+.barra{height:6px;background:#0002;border-radius:3px;overflow:hidden}.barra i{display:block;height:100%;background:#3f7d3a}
+#md{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.mb{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:20px;width:min(600px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.mb h3{margin:0;font:400 22px var(--maq)}.mb label{display:flex;flex-direction:column;font:400 13px var(--maq);color:var(--tinta2);gap:2px}
+.mb input,.mb select,.mb textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px dashed var(--lapis);padding:7px 2px;font:500 16px var(--corpo);min-width:0;width:100%}.mb textarea{min-height:90px;border:2px dashed var(--lapis);border-radius:3px;padding:8px;resize:vertical}
+.mb .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.mb .m{font:400 13px var(--maq);color:var(--tinta2);margin:0}
+.passos{list-style:none;margin:2px 0;padding:0;font-size:14px}.passos li{display:flex;gap:6px;align-items:flex-start}.passos li.feito span{text-decoration:line-through;opacity:.6}
+.hoje{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font:400 14px var(--maq)}.hoje input{max-width:220px}
+.linha-tempo{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px dashed #ffffff44;display:flex;flex-direction:column;gap:10px}
+.linha-tempo li{position:relative}.linha-tempo li::before{content:'';position:absolute;left:-22px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--papel3)}.linha-tempo li.passado::before{background:#6b6b6b}.linha-tempo li.hoje-ev::before{background:var(--carimbo)}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.atalhos a{display:block;background:var(--papel3);color:var(--tinta);padding:14px;border-radius:4px;text-decoration:none;font:400 15px var(--maq)}.atalhos a small{display:block;font:400 12px var(--corpo);color:var(--tinta2);margin-top:4px}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;transition:transform .35s;z-index:30;max-width:92vw}
+#toast.show{transform:translate(-50%,0) rotate(-2deg)}
+.vazio{padding:24px;border:2px dashed #ffffff33;border-radius:4px;text-align:center;opacity:.9}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
+<header><a id="vc" href="index.html">Início</a><h1>Central do mestre</h1><button data-a="novo" class="on" id="bnovo" hidden>Novo</button></header>
+<main id="app"><p class="vazio">Carregando…</p></main><div id="toast"></div>
+<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
+<script src="comum.js?v=3"></script>
+<script>
+/* Central do mestre (03/12/2026, Fase 2): diário de sessões, missões, enciclopédia de NPCs, anotações privadas e
+   calendário do jogo, numa tela só. Dados em mestre_entradas (etapa 23): só o mestre da campanha lê e grava. */
+if(!window.Mesa||!Mesa.db){document.getElementById('app').innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
+const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CID=new URLSearchParams(location.search).get('camp');
+const ABAS=[['sessao','Diário'],['missao','Missões'],['npc','NPCs'],['nota','Anotações'],['evento','Calendário'],['atalhos','Atalhos']];
+const NOVO={sessao:'Nova sessão',missao:'Nova missão',npc:'Novo NPC',nota:'Nova anotação',evento:'Novo evento'};
+const CAMPOS={
+  sessao:[['titulo','Título','text'],['data','Data da sessão','date'],['resumo','O que aconteceu','area'],['proximos','Ganchos para a próxima sessão','area']],
+  missao:[['titulo','Missão','text'],['estado','Situação','sel',['ativa','pausada','concluída','falhou']],['objetivo','Objetivo','area'],['passos','Passos (um por linha; comece com [x] o que já foi feito)','passos'],['recompensa','Recompensa','text'],['notas','Notas','area']],
+  npc:[['titulo','Nome','text'],['quem','Quem é','area'],['local','Onde está','text'],['faccao','Grupo ou facção','text'],['estado','Situação','sel',['vivo','morto','desaparecido','desconhecido']],['relacao','Com o grupo','sel',['aliado','neutro','hostil','desconhecido']],['segredo','Segredo','area'],['ficha','Ficha de NPC ligada','ficha']],
+  nota:[['titulo','Título','text'],['texto','Anotação','area']],
+  evento:[['titulo','Evento','text'],['dia','Dia no jogo (ex.: 14/03/2024)','text'],['descricao','Descrição','area']]};
+let ME=null,CAMP=null,ITENS=[],FICHAS=[],ABA='sessao',Q='',ED=null,tt;
+try{ABA=localStorage.getItem('mestre_aba')||'sessao'}catch(e){}
+if(!ABAS.some(a=>a[0]==ABA))ABA='sessao';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),4500)}
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const D=it=>it.dados||{};
+// dia no jogo "dd/mm/aaaa" (ou aaaa-mm-dd) vira número para ordenar; texto livre fica no fim
+function diaN(s){s=String(s||'').trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(-?\d{1,5})$/);if(m)return +m[3]*10000+ +m[2]*100+ +m[1];m=s.match(/^(-?\d{1,5})-(\d{1,2})-(\d{1,2})$/);if(m)return +m[1]*10000+ +m[2]*100+ +m[3];return null}
+const passosDe=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,100).map(l=>{const f=/^\[x\]\s*/i.test(l);return{t:l.replace(/^\[( |x)?\]\s*/i,'').slice(0,300),feito:f}});
+const passosTxt=p=>(Array.isArray(p)?p:[]).map(x=>(x.feito?'[x] ':'')+x.t).join('\n');
+const fmtData=s=>{const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(s||'')};
+
+function ordenados(){
+  const L=ITENS.filter(i=>i.tipo==ABA&&(!Q||norm(i.titulo+' '+JSON.stringify(i.dados||{})).includes(norm(Q))));
+  if(ABA=='sessao')return L.sort((a,b)=>String(D(b).data||'').localeCompare(String(D(a).data||''))||b.criado_em.localeCompare(a.criado_em));
+  if(ABA=='missao'){const o={ativa:0,pausada:1,'concluída':2,falhou:3};return L.sort((a,b)=>(o[D(a).estado]??0)-(o[D(b).estado]??0)||b.atualizado_em.localeCompare(a.atualizado_em))}
+  if(ABA=='npc')return L.sort((a,b)=>a.titulo.localeCompare(b.titulo));
+  if(ABA=='evento')return L.sort((a,b)=>{const x=diaN(D(a).dia),y=diaN(D(b).dia);return(x==null)-(y==null)||(x??0)-(y??0)||a.titulo.localeCompare(b.titulo)});
+  return L.sort((a,b)=>b.atualizado_em.localeCompare(a.atualizado_em))}
+function cartao(it){
+  const d=D(it),t=esc(it.titulo||'(sem título)');
+  if(it.tipo=='sessao')return`<button class="en" data-ed="${it.id}"><small>${esc(fmtData(d.data)||'sem data')}</small><b>${t}</b><p>${esc(d.resumo||'')}</p>${d.proximos?`<small>Próxima: ${esc(String(d.proximos).slice(0,120))}</small>`:''}</button>`;
+  if(it.tipo=='missao'){const p=Array.isArray(d.passos)?d.passos:[],f=p.filter(x=>x.feito).length;
+    return`<div class="en" data-ed="${it.id}" role="button" tabindex="0"><span><span class="etq ${esc(d.estado||'ativa')}">${esc(d.estado||'ativa')}</span></span><b>${t}</b><p>${esc(d.objetivo||'')}</p>${p.length?`<small>${f} de ${p.length} passos</small><div class="barra"><i style="width:${Math.round(f/p.length*100)}%"></i></div><ul class="passos">${p.slice(0,6).map((x,i)=>`<li class="${x.feito?'feito':''}"><input type="checkbox" data-passo="${it.id}:${i}" ${x.feito?'checked':''} aria-label="Passo feito"><span>${esc(x.t)}</span></li>`).join('')}</ul>`:''}${d.recompensa?`<small>Recompensa: ${esc(d.recompensa)}</small>`:''}</div>`}
+  if(it.tipo=='npc'){const fi=FICHAS.find(f=>f.id==d.ficha);
+    return`<button class="en" data-ed="${it.id}"><span>${d.estado?`<span class="etq ${esc(d.estado)}">${esc(d.estado)}</span>`:''}${d.relacao?`<span class="etq ${esc(d.relacao)}">${esc(d.relacao)}</span>`:''}</span><b>${t}</b><p>${esc(d.quem||'')}</p><small>${[d.local,d.faccao].filter(Boolean).map(esc).join(' · ')}${fi?` · ficha: ${esc(fi.nome)}`:''}</small></button>`}
+  if(it.tipo=='evento')return`<button class="en" data-ed="${it.id}"><small>${esc(d.dia||'sem dia')}</small><b>${t}</b><p>${esc(d.descricao||'')}</p></button>`;
+  return`<button class="en" data-ed="${it.id}"><small>${esc(new Date(it.atualizado_em).toLocaleDateString('pt-BR'))}</small><b>${t}</b><p>${esc(d.texto||'')}</p></button>`}
+function desenha(){
+  const A=ABAS.map(([k,n])=>`<button data-aba="${k}" class="${ABA==k?'on':''}">${n} ${k!='atalhos'?`<small>(${ITENS.filter(i=>i.tipo==k).length})</small>`:''}</button>`).join('');
+  $('#bnovo').hidden=ABA=='atalhos';$('#bnovo').textContent=NOVO[ABA]||'Novo';
+  let corpo='';
+  if(ABA=='atalhos'){
+    const c=encodeURIComponent(CID);
+    corpo=`<div class="atalhos"><a href="index.html#/c/${c}">Campanha<small>Mesas, fichas, grupo, pedidos e combate</small></a><a href="quadro.html?camp=${c}">Quadro de investigação<small>Pistas, documentos e fios</small></a><a href="loja.html?camp=${c}">Lojas e dinheiro<small>O que está à venda e quanto cada um tem</small></a><a href="inimigos.html">Inimigos<small>Bestiário e criaturas próprias</small></a><a href="regras.html">Regras do livro<small>Condições, perigos e cálculos</small></a></div>
+<h3 style="font:400 18px var(--maq);margin:22px 0 8px">Cópia de segurança</h3><p class="m" style="margin:0 0 8px">Baixa tudo da Central (diário, missões, NPCs, anotações e calendário) num arquivo.</p><button data-a="exportar">Exportar a Central</button>`}
+  else{
+    const L=ordenados();
+    corpo=(ABA=='evento'?`<div class="hoje"><label for="hj">Hoje no jogo:</label><input class="busca" id="hj" placeholder="ex.: 14/03/2024" value="${esc((CAMP.config||{}).hojeJogo||'')}"><button data-a="hoje">Salvar</button></div>`:'')+
+      `<div class="topo"><input class="busca" id="q" placeholder="Buscar" value="${esc(Q)}"></div>`+
+      (L.length?(ABA=='evento'?linhaTempo(L):`<div class="lista">${L.map(cartao).join('')}</div>`):`<p class="vazio">${Q?'Nada encontrado.':'Nada aqui ainda. Toque em "'+NOVO[ABA]+'".'}</p>`)+
+      (ABA=='npc'?fichasSoltas():'')}
+  $('#app').innerHTML=`<div class="abas" role="tablist">${A}</div>${corpo}`;
+  const on=document.querySelector('.abas .on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(Q&&$('#q')){const i=$('#q');i.focus();i.setSelectionRange(Q.length,Q.length)}}
+function linhaTempo(L){const h=diaN((CAMP.config||{}).hojeJogo);
+  return`<ul class="linha-tempo">${L.map(it=>{const n=diaN(D(it).dia),cl=h==null||n==null?'':n<h?'passado':n==h?'hoje-ev':'';return`<li class="${cl}">${cartao(it)}</li>`}).join('')}</ul>`}
+function fichasSoltas(){
+  const ligadas=new Set(ITENS.filter(i=>i.tipo=='npc').map(i=>D(i).ficha).filter(Boolean)),L=FICHAS.filter(f=>!ligadas.has(f.id));
+  if(!L.length)return'';
+  return`<h3 style="font:400 16px var(--maq);margin:22px 0 8px">Fichas de NPC ainda fora da enciclopédia</h3><div class="lista">${L.map(f=>`<button class="en" data-dafich="${f.id}"><b>${esc(f.nome||'(sem nome)')}</b><small>Adicionar à enciclopédia</small></button>`).join('')}</div>`}
+
+// ---------- editor ----------
+function campo(k,lab,tipo,op,v){
+  if(tipo=='area'||tipo=='passos')return`<label>${lab}<textarea data-c="${k}">${esc(tipo=='passos'?passosTxt(v):v||'')}</textarea></label>`;
+  if(tipo=='sel')return`<label>${lab}<select data-c="${k}">${op.map(o=>`<option ${o==(v||op[0])?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(tipo=='ficha')return`<label>${lab}<select data-c="${k}"><option value="">Nenhuma</option>${FICHAS.map(f=>`<option value="${f.id}" ${f.id==v?'selected':''}>${esc(f.nome||'(sem nome)')}</option>`).join('')}</select></label>`;
+  return`<label>${lab}<input data-c="${k}" type="${tipo=='date'?'date':'text'}" maxlength="300" value="${esc(v||'')}"></label>`}
+function abrir(it,pre){
+  ED=it?{...it,dados:{...D(it)}}:{id:null,tipo:ABA,titulo:'',dados:{...(pre||{})}};
+  const F=CAMPOS[ED.tipo],o=document.createElement('div');o.id='md';
+  o.innerHTML=`<div class="mb" role="dialog" aria-label="${esc(NOVO[ED.tipo])}"><h3>${ED.id?'Editar':esc(NOVO[ED.tipo])}</h3>${F.map(([k,l,t,op])=>campo(k,l,t,op,k=='titulo'?ED.titulo:ED.dados[k])).join('')}${ED.tipo=='npc'?'<p class="m">Só você vê tudo o que está aqui, inclusive o segredo.</p>':''}<div class="bt">${ED.id?'<button class="perigo" data-a="apagar">Apagar</button>':''}<span style="flex:1"></span><button data-a="fechar">Cancelar</button><button class="on" data-a="salvar">Salvar</button></div></div>`;
+  document.body.append(o);const f=o.querySelector('[data-c=titulo]');if(f&&!ED.id)f.focus()}
+function fechar(){const o=$('#md');if(o)o.remove();ED=null}
+async function salvar(){
+  if(!ED)return;const o=$('#md');const F=CAMPOS[ED.tipo];
+  for(const[k,,t]of F){const el=o.querySelector(`[data-c="${k}"]`);if(!el)continue;const v=el.value;
+    if(k=='titulo')ED.titulo=v.trim().slice(0,300);else if(t=='passos')ED.dados[k]=passosDe(v);else ED.dados[k]=v}
+  if(!ED.titulo){toast('Dê um título.');return}
+  const row={campanha_id:CID,tipo:ED.tipo,titulo:ED.titulo,dados:ED.dados};
+  const r=ED.id?await db.from('mestre_entradas').update(row).eq('id',ED.id).select('*'):await db.from('mestre_entradas').insert(row).select('*');
+  if(r.error){toast('Não salvei: '+(r.error.message||r.error));return}
+  const n=(r.data||[])[0];if(!n){toast('Sem permissão.');return}
+  const i=ITENS.findIndex(x=>x.id==n.id);if(i>=0)ITENS[i]=n;else ITENS.push(n);
+  fechar();desenha();toast('Salvo.')}
+async function apagar(){
+  if(!ED||!ED.id||!confirm('Apagar "'+ED.titulo+'"? Não dá para desfazer.'))return;
+  const r=await db.from('mestre_entradas').delete().eq('id',ED.id).select('id');
+  if(r.error||!(r.data||[]).length){toast('Não consegui apagar.');return}
+  ITENS=ITENS.filter(x=>x.id!=ED.id);fechar();desenha();toast('Apagado.')}
+async function passo(id,i,feito){
+  const it=ITENS.find(x=>x.id==id);if(!it)return;const d={...D(it)},p=[...(d.passos||[])];if(!p[i])return;
+  p[i]={...p[i],feito};d.passos=p;if(p.length&&p.every(x=>x.feito)&&d.estado=='ativa')toast('Todos os passos feitos. Marque a missão como concluída quando quiser.');
+  const r=await db.from('mestre_entradas').update({dados:d}).eq('id',id).select('*');
+  if(r.error||!(r.data||[]).length){toast('Não salvei o passo.');return}
+  Object.assign(it,r.data[0]);desenha()}
+async function salvarHoje(){
+  const v=($('#hj').value||'').trim().slice(0,40),cfg={...(CAMP.config||{}),hojeJogo:v};
+  const r=await db.from('campanhas').update({config:cfg}).eq('id',CID).select('config');
+  if(r.error||!(r.data||[]).length){toast('Não salvei a data.');return}
+  CAMP.config=r.data[0].config;desenha();toast('Data do jogo salva.')}
+function exportar(){
+  const j={tipo:'central-do-mestre',versao:1,campanha:{id:CID,nome:CAMP.nome},hojeJogo:(CAMP.config||{}).hojeJogo||'',exportado_em:new Date().toISOString(),entradas:ITENS.map(({tipo,titulo,dados,criado_em,atualizado_em})=>({tipo,titulo,dados,criado_em,atualizado_em}))};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));
+  a.download=('central-'+(CAMP.nome||'campanha')).replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,60)+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+document.addEventListener('click',e=>{
+  const t=e.target;if(t.matches&&t.matches('input[data-passo]'))return;
+  const b=t.closest('[data-aba],[data-ed],[data-a],[data-dafich]');if(!b)return;
+  if(b.dataset.aba){ABA=b.dataset.aba;Q='';try{localStorage.setItem('mestre_aba',ABA)}catch(_){}desenha();return}
+  if(b.dataset.ed){abrir(ITENS.find(x=>x.id==b.dataset.ed));return}
+  if(b.dataset.dafich){const f=FICHAS.find(x=>x.id==b.dataset.dafich);if(f){ABA='npc';abrir(null,{ficha:f.id});const i=$('#md [data-c=titulo]');if(i)i.value=f.nome||''}return}
+  const a=b.dataset.a;
+  if(a=='novo')abrir(null);else if(a=='fechar')fechar();else if(a=='salvar')salvar();else if(a=='apagar')apagar();else if(a=='hoje')salvarHoje();else if(a=='exportar')exportar()});
+document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.passo;if(p){const[id,i]=p.split(':');passo(id,+i,e.target.checked)}});
+document.addEventListener('input',e=>{if(e.target.id=='q'){Q=e.target.value;desenha()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#md'))fechar()});
+
+(async()=>{
+  try{
+    if(!CID){$('#app').innerHTML='<p class="vazio">Abra a Central pela página da campanha.</p>';return}
+    const u=await Mesa.exigirLogin();ME={id:u.id};
+    const c=await db.from('campanhas').select('id,nome,mestre_id,config').eq('id',CID).maybeSingle();
+    if(!c.data){$('#app').innerHTML='<p class="vazio">Campanha não encontrada ou você não participa dela.</p>';return}
+    CAMP=c.data;$('#vc').href='index.html#/c/'+encodeURIComponent(CID);$('#vc').textContent=CAMP.nome||'Campanha';document.title='Central do mestre · '+(CAMP.nome||'');
+    if(CAMP.mestre_id!==ME.id){$('#app').innerHTML='<p class="vazio">A Central é só do mestre da campanha.</p>';return}
+    const[r,f]=await Promise.all([db.from('mestre_entradas').select('*').eq('campanha_id',CID),db.from('personagens').select('id,nome').eq('campanha_id',CID).eq('npc',true)]);
+    if(r.error){$('#app').innerHTML=`<p class="vazio">A Central ainda não está pronta no banco (falta rodar o SQL da etapa 23).<br><small>${esc(r.error.message)}</small></p>`;return}
+    ITENS=r.data||[];FICHAS=(f.data||[]).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+    desenha()
+  }catch(e){$('#app').innerHTML=`<p class="vazio">Erro: ${esc(e.message||e)}</p>`}
+})();
+</script></body></html>
