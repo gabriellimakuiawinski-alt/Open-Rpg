@@ -30,7 +30,7 @@ with sync_playwright() as p:
             for nome, act in PAIN:
                 k = f"mesa_{nome}_{user}_{sz}"; n0 = len(pg.errs)
                 try:
-                    pg.reload(); pg.wait_for_function("document.getElementById('cs')&&/salvo/.test(document.getElementById('cs').textContent)",timeout=15000); pg.wait_for_timeout(400); n0 = len(pg.errs)
+                    pg.reload(); espera(pg,"document.getElementById('cs')&&/salvo/.test(document.getElementById('cs').textContent)"); pg.wait_for_timeout(400); n0 = len(pg.errs)
                     if act == "TOKEN":
                         pg.evaluate(f"(()=>{{sel=S.tok.find(t=>t.id=='{d['tGob']}');tmOpen=true;ui();place()}})()")
                     elif isinstance(act, list):

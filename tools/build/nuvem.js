@@ -141,9 +141,10 @@ async function runDiff(o){const E=[],ck=(r,l)=>{if(r&&r.error){const e=r.error;E
  if(o.nt!==null)ck(await sb.from('notas').upsert({mesa_id:MESA.id,texto:o.nt}),'notas');
  return E}
 function cloudSave(){if(!CLOUD||VIEW||!MESA)return Promise.resolve();if(cBusy){cAgain=1;return cBusy}
- cBusy=(async()=>{let falhou=0,o=null;try{do{cAgain=0;o=diffs();if(!hasWork(o))continue;cs('salvando…');const E=o.bad?[{m:'sem permissão',net:false}]:await runDiff(o);if(E.length){falhou=1;cAgain=0;if(E.every(e=>e.net)){o.rb.reverse().forEach(f=>f());cs('sem conexão',1);toast('Sem conexão com a nuvem. Tentarei de novo.');setTimeout(cloudQ,5000);break}toast('Não consegui salvar: '+E[0].m);cs('não salvo',1);await resync();break}}while(cAgain);if(!falhou)cs('salvo');await garanteAtiva()}catch(e){if(o&&o.rb)o.rb.reverse().forEach(f=>f());cs('sem conexão',1);toast('Sem conexão com a nuvem. Tentarei de novo.');setTimeout(cloudQ,5000)}finally{cBusy=null}})();return cBusy}
+ cBusy=(async()=>{let falhou=0,o=null;try{do{cAgain=0;o=diffs();if(!hasWork(o))continue;cs('salvando…');const E=o.bad?[{m:'sem permissão',net:false}]:await runDiff(o);if(E.length){falhou=1;cAgain=0;if(E.every(e=>e.net)){o.rb.reverse().forEach(f=>f());cs('sem conexão',1);toast('Sem conexão com a nuvem. Tentarei de novo.');setTimeout(cloudQ,5000);break}toast('Não consegui salvar: '+E[0].m);cs('não salvo',1);await resync(1);break}}while(cAgain);if(!falhou){cs('salvo');if(RESYNC_PEND)setTimeout(resync,0)}await garanteAtiva()}catch(e){if(o&&o.rb)o.rb.reverse().forEach(f=>f());cs('sem conexão',1);toast('Sem conexão com a nuvem. Tentarei de novo.');setTimeout(cloudQ,5000)}finally{cBusy=null}})();return cBusy}
 const cloudQ=()=>{if(!CLOUD)return;clearTimeout(cTimer);cTimer=setTimeout(cloudSave,350)},cloudFlush=()=>{clearTimeout(cTimer);return cloudSave()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CLOUD)cloudFlush()});
+addEventListener('online',()=>{if(CLOUD)cloudQ()});
 
 /* ---------- cena ativa (o que os jogadores veem) ---------- */
 async function ativarCena(id){if(!GER||!id)return;await cloudFlush();const{error}=await sb.rpc('ativar_cena',{p_cena:id});if(error)return nerr(error,'Não consegui mostrar a cena');
@@ -153,7 +154,14 @@ function esperaJogador(on){let e=document.getElementById('espera');if(!e){e=docu
 async function carregarAtiva(){await carregarTudo();await loadLib();const s=scene(MESA.cena_ativa);sel=selM=null;tmOpen=false;
  if(s){esperaJogador(0);applyScene(s);HS=[snapJ()];RD=[];FK=DK=null;autoFit=true;fit();pedeFit();ui();draw();dock();sync()}
  else{S.scenes=[];S.tok=[];S.fg=[];S.maps=[];S.walls=[];S.ints=[];S.luzes=[];WV++;esperaJogador(1);ui();draw()}}
-async function resync(){try{const keep=S.cur;await carregarTudo();await loadLib();const s=scene(keep)||scene(MESA.cena_ativa)||S.scenes[0];sel=selM=null;if(s){applyScene(s);HS=[snapJ()];RD=[];ui();dock();draw();sync()}else if(!GER)esperaJogador(1)}catch(e){cs('sem conexão',1)}}
+/* Reconexão sem perder o que não foi salvo (03/12/2026): antes de recarregar do servidor, tenta salvar o pendente.
+   Se ainda não deu para salvar (sem rede), não recarrega: guarda a mudança local, tenta de novo e recarrega depois de salvar.
+   descartar=1: o servidor recusou a gravação (sem permissão); aí recarrega direto e a mudança recusada some. */
+let RESYNC_PEND=0;
+function pendente(){const o=diffs(),w=hasWork(o)&&!o.bad;o.rb.reverse().forEach(f=>f());return !!w}
+async function resync(descartar){try{
+ if(!descartar&&CLOUD&&!VIEW){await cloudFlush();if(pendente()){RESYNC_PEND=1;cs('sem conexão',1);return}}
+ RESYNC_PEND=0;const keep=S.cur;await carregarTudo();await loadLib();const s=scene(keep)||scene(MESA.cena_ativa)||S.scenes[0];sel=selM=null;if(s){applyScene(s);HS=[snapJ()];RD=[];ui();dock();draw();sync()}else if(!GER)esperaJogador(1)}catch(e){cs('sem conexão',1)}}
 
 /* ---------- tempo real ---------- */
 const semFoco=()=>!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tm'));
@@ -192,11 +200,11 @@ async function rtArq(p){if(p.eventType=='DELETE'){LIB.delete(p.old.id);dockQ();d
  if(ex){if(!ex._pend){ex.n=a.nome;ex.fid=a.pasta_id||null;ex.fx=a.efeito?1:0;ex.ky=a.atalho||'';ex.k=T2K[a.tipo]||ex.k;ex._k0=ex.k;if(a.miniatura&&!ex.th)ex.th=a.miniatura}dockQ();return}
  const r=arqRec(a);await signAll([r]);lazyImg(r);LIB.set(r.id,r);dockQ()}
 /* canal privado: o banco só deixa entrar quem é membro da mesa (etapa 21, políticas em realtime.messages) */
-const PRIV={config:{private:true}};
+const PRIV=()=>({config:{private:true,presence:{key:String(ME&&ME.id||'')}}});
 function ouvir(){if(!sb.channel)return;const T=(table,extra)=>({event:'*',schema:'public',table,...(extra||{})});
- (window.CHM=sb.channel('mesa:'+MESA.id,PRIV)).on('broadcast',{event:'musica'},p=>{try{window.MusicaSync&&MusicaSync.rx(p.payload)}catch(e){}}).on('broadcast',{event:'dado'},p=>{try{window.DadoRx&&DadoRx(p.payload)}catch(e){}}).on('postgres_changes',T('tokens'),rtTok).on('postgres_changes',T('cenas',{filter:'mesa_id=eq.'+MESA.id}),rtCena).on('postgres_changes',T('mapas_cena'),rtMapa)
+ (window.CHM=sb.channel('mesa:'+MESA.id,PRIV())).on('broadcast',{event:'musica'},p=>{try{window.MusicaSync&&MusicaSync.rx(p.payload)}catch(e){}}).on('broadcast',{event:'dado'},p=>{try{window.DadoRx&&DadoRx(p.payload)}catch(e){}}).on('presence',{event:'sync'},()=>{try{window.Presenca&&Presenca.sync()}catch(e){}}).on('postgres_changes',T('tokens'),rtTok).on('postgres_changes',T('cenas',{filter:'mesa_id=eq.'+MESA.id}),rtCena).on('postgres_changes',T('mapas_cena'),rtMapa)
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'mesas',filter:'id=eq.'+MESA.id},rtMesa).on('postgres_changes',T('membros',{filter:'mesa_id=eq.'+MESA.id}),rtMemb)
- .on('postgres_changes',T('arquivos',{filter:'mesa_id=eq.'+MESA.id}),rtArq);if(MESA.campanha_id)window.CHM.on('postgres_changes',{event:'UPDATE',schema:'public',table:'personagens',filter:'campanha_id=eq.'+MESA.campanha_id},rtPers);window.CHM.subscribe(st=>{if(st=='SUBSCRIBED'){try{window.MusicaSync&&MusicaSync.conectou()}catch(e){}if(ouvir.ok)resync();ouvir.ok=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT')cs('tempo real caiu',1)})}
+ .on('postgres_changes',T('arquivos',{filter:'mesa_id=eq.'+MESA.id}),rtArq);if(MESA.campanha_id)window.CHM.on('postgres_changes',{event:'UPDATE',schema:'public',table:'personagens',filter:'campanha_id=eq.'+MESA.campanha_id},rtPers);window.CHM.subscribe(st=>{if(st=='SUBSCRIBED'){try{window.MusicaSync&&MusicaSync.conectou()}catch(e){}try{window.Presenca&&Presenca.entrou()}catch(e){}if(ouvir.ok)resync();ouvir.ok=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT')cs('tempo real caiu',1)})}
 
 /* ---------- painel da sala e escolha da mesa ---------- */
 function nuvemPanel(){const el=document.getElementById('pl');if(!el||!MESA)return;const a=scene(MESA.cena_ativa),pap={mestre:'GM',admin:'ADM',jogador:'JOG'}[ROLE];

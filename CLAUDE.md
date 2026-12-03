@@ -18,6 +18,9 @@ Site: https://gabriellimakuiawinski-alt.github.io/Open-Rpg/ (GitHub Pages, branc
 | o que falta / ideias | docs/pendencias.md |
 
 ## Regras que não mudam
+- **Nenhum script de fora**: o Supabase JS fica em `libs/` e toda página tem CSP. Host externo novo = adicionar na CSP de todas as páginas e no `build.py` (docs/arquitetura.md).
+- Testes rodam sozinhos no GitHub Actions em todo PR (`tools/tests/ci.sh`); só mesclar com o check verde. Teste novo entra num grupo do `.github/workflows/testes.yml`.
+- Tabela nova com dados de usuário: gatilhos `limite_tamanho` e `limite_ritmo` (etapa 22, docs/banco.md).
 - **Nunca** chave `secret`/`service_role` nem senha de banco no código. Só a chave *publishable* (em `comum.js`). Quem protege os dados é o RLS.
 - **`mesa.html` é GERADO** por `python3 tools/build/build.py` (a partir de `tools/build/original/` + `nuvem.js`). Não edite o `mesa.html` à mão: mude `build.py`/`nuvem.js` ou os módulos `mesa-*.js` e regenere.
 - Mudou CSS/JS? Suba o `?v=N` nas tags (no `index.html`, `ficha.html` e nas injeções do `build.py`), senão o celular fica com cache antigo.
