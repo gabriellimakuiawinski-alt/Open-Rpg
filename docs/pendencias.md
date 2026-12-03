@@ -1,7 +1,7 @@
 # Pendências e ideias
 
 ## Do usuário
-- Etapa 21 (Fase 0, 03/12/2026): rodar `schema_etapa21_realtime.sql`, mesclar o PR e então desligar **Allow public access** em Realtime > Settings no painel do Supabase. Testar com 2 contas: música, dados, quadro, loja.
+- Etapa 21 (Fase 0): SQL rodado e PR #51 mesclado em 03/12/2026. Falta desligar **Allow public access** em Realtime > Settings no painel do Supabase e testar com 2 contas: música, dados, quadro, loja.
 - Opcional: ligar a proteção contra senhas vazadas (Authentication, se o plano permitir).
 
 ## Diagnóstico e roadmap (03/12/2026)
