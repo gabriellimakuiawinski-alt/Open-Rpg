@@ -14,6 +14,7 @@ Mapa com cenas, tokens, fog/escuridão, paredes e luzes, biblioteca de arquivos,
 - `mesa-presenca.js` — quem está conectado (Presence do canal `mesa:<id>`, chave = id da conta; duas abas contam uma vez). Linha "Conectados (N)" logo abaixo do status (`#mx-online`, no painel da sala); mestre/admin recebem aviso quando alguém entra ou sai. A janela do espectador não entra. `Presenca.entrou()` é chamado no SUBSCRIBED; `Presenca.sync()` no evento `presence/sync`.
 - `mesa-notas.js` — "Meu caderno" (para quem não é DONO), `upsert` em `notas_jogador` com `onConflict:'mesa_id,user_id'`.
 - `mesa-exportar.js` — botão "Exportar mesa" (DONO).
+- `mesa-restaurar.js` (03/12/2026) — menu "Restaurar cenas de um backup" (DONO): lê o arquivo do "Exportar mesa" ou do "Exportar campanha" (escolhe a mesa), mostra as cenas com caixinhas e devolve as marcadas como **cenas novas** "… (restaurada)" (névoa, paredes, luzes, interiores, mapas e tokens, ids novos). Nunca apaga nem troca nada. Imagem/mapa que não existe mais nesta mesa fica de fora (token volta sem imagem); ficha ligada só volta se for desta campanha. Depois chama `resync()`. Teste t55.
 
 ## Sincronização PV/PE/SAN
 Token ↔ ficha por triggers no banco (`dados` do token ↔ `stats` da ficha). Barras no token: `hp/pv`, `mn/mm` (PE), `sn/sm` (SAN), `lo/lz` (luz).
