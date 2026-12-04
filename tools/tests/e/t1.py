@@ -15,7 +15,10 @@ with sync_playwright() as p:
     chk("mestre: token travado/oculto lidos",ev("S.tok.find(t=>t.n=='Chefe Secreto').hid==1&&S.tok.find(t=>t.n=='Lacaio Travado').lk==1"))
     chk("mestre: PERS carregou ficha",ev("PERS.size")==1)
     pg.wait_for_timeout(800)
-    chk("sem escrita desnecessaria ao abrir",not [c for c in ev("__calls") if c.split()[0] in('insert','upsert','update','delete')],ev("__calls"))
+    # na 1ª vez o mestre corta o mapa em pedaços (etapa 30): só isso pode gravar
+    chk("sem escrita desnecessaria ao abrir (só o corte do mapa)",not [c for c in ev("__calls") if c.split()[0] in('insert','upsert','update','delete','upload') and c not in('upload','update arquivos')],ev("__calls"))
+    pg.wait_for_timeout(1500);pg.reload();espera(pg,"document.getElementById('cs')&&/salvo/.test(document.getElementById('cs').textContent)");pg.wait_for_timeout(1500)
+    chk("sem escrita nenhuma ao abrir de novo",not [c for c in ev("__calls") if c.split()[0] in('insert','upsert','update','delete','upload')],ev("__calls"))
     pg.screenshot(path=S+'/m1.png')
     print(pg.errs)
     b.close()

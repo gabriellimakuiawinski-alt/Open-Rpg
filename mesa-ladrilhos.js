@@ -1,0 +1,103 @@
+/* Névoa no servidor (etapa 30): mapa em pedaços.
+   Mestre/admin: cada mapa (tipo "mapa") posto numa cena é cortado em pedaços de 512px e enviado ao Storage
+   em <mesa>/<arquivo>/<n>; depois o arquivo ganha ladrilho/largura/altura. A cada salvamento, o aparelho do
+   mestre calcula, para cada mapa da cena, quais pedaços a névoa deixa ver (mapas_cena.abertos: bits em base64;
+   nulo = cena sem névoa). O banco só entrega ao jogador os pedaços abertos; o mapa inteiro fica com o mestre.
+   Jogador: monta o mapa numa tela (canvas) com os pedaços que consegue baixar; o resto fica vazio (sob a névoa).
+   Limite: a escuridão (cena escura) não entra na conta; só a névoa pintada pelo mestre. */
+(function(){
+const T=512,K=8,AREA=16e6,LADO=16384;
+const LAD=window.LAD={T,off:false,fila:[],ocupado:false,avisou:false};
+const okTipo=r=>r&&r.k=='map'&&r.path&&!r._pend&&!/gif/i.test(r.mime||'')&&!/\.gif$/i.test(r.path||'');
+const caminho=(r,i)=>MESA.id+'/'+r.id+'/'+i;
+const grade=r=>{const C=Math.ceil(r.lw/r.lad),R=Math.ceil(r.lh/r.lad);return{C,R,N:C*R}};
+
+/* campos do arquivo vindos do banco */
+LAD.rec=function(r,a){if(!r||!a)return;r.lad=a.ladrilho||0;r.lw=a.largura||0;r.lh=a.altura||0};
+
+/* ---------- mestre: quais pedaços a névoa deixa ver ---------- */
+const b64=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const deB64=t=>{try{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}catch(e){return null}};
+LAD.calcula=function(fg,m,r){
+ if(!fg||!fg.length)return null;
+ const{C,R,N}=grade(r),c=document.createElement('canvas');c.width=C*K;c.height=R*K;
+ const g=c.getContext('2d'),q=K/(r.lad*(+m.s||1));g.setTransform(q,0,0,q,-m.x*q,-m.y*q);
+ fg.forEach(s=>{try{g.globalCompositeOperation=s.c?'destination-out':'source-over';g.fillStyle=g.strokeStyle='#000';const P=path(s);if(s.t=='b'){g.lineWidth=s.w;g.lineCap=g.lineJoin='round';g.stroke(P)}else g.fill(P)}catch(e){}});
+ const d=g.getImageData(0,0,C*K,R*K).data,u=new Uint8Array(Math.ceil(N/8));
+ for(let cy=0;cy<R;cy++)for(let cx=0;cx<C;cx++){
+  const w=Math.max(1,Math.ceil(Math.min(r.lad,r.lw-cx*r.lad)/r.lad*K)),h=Math.max(1,Math.ceil(Math.min(r.lad,r.lh-cy*r.lad)/r.lad*K));
+  let ab=false;
+  for(let y=cy*K;y<cy*K+h&&!ab;y++)for(let x=cx*K;x<cx*K+w;x++)if(d[(y*C*K+x)*4+3]<250){ab=true;break}
+  if(ab){const i=cy*C+cx;u[i>>3]|=1<<(i&7)}}
+ return b64(u)};
+const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+/* chamado em diffs() para cada mapa de cena (só mestre/admin); k = assinatura da cena (já inclui a névoa) */
+LAD.marca=function(s,m,k){
+ const r=LIB.get(m.i);if(!r)return;
+ if(!r.lad){if(okTipo(r))LAD.cortarQ(r);return}
+ const key=[hash(k),k.length,m.x,m.y,m.s,r.lad,r.lw,r.lh].join('|');if(m._abk===key)return;
+ try{m.ab=LAD.calcula(s.fg,m,r);m._abk=key}catch(e){console.warn('névoa no servidor',e)}};
+
+/* ---------- mestre: cortar o mapa e enviar ---------- */
+LAD.cortarQ=function(r){if(LAD.off||!GER||!okTipo(r)||r.lad||LAD.fila.includes(r)||r._lfal)return;LAD.fila.push(r);setTimeout(LAD.roda,50)};
+LAD.roda=async function(){if(LAD.ocupado)return;LAD.ocupado=true;try{while(LAD.fila.length&&!LAD.off){const r=LAD.fila.shift();if(!r.lad&&LIB.get(r.id)===r)await cortar(r)}}finally{LAD.ocupado=false}};
+const blobDe=c=>new Promise(ok=>c.toBlob(b=>{if(b&&b.type=='image/webp')return ok(b);c.toBlob(p=>ok(p),'image/png')},'image/webp',.86));
+async function cortar(r){
+ await imgReady(r);const im=r.img,W=im&&(im.naturalWidth||im.width),H=im&&(im.naturalHeight||im.height);
+ if(!W||!H||W>40000||H>40000){r._lfal=1;return}
+ const C=Math.ceil(W/T),R=Math.ceil(H/T),N=C*R,c=document.createElement('canvas'),g=c.getContext('2d');
+ const nome=r.n||'mapa';let feitos=0;
+ try{
+  for(let cy=0;cy<R;cy++)for(let cx=0;cx<C;cx++){
+   const w=Math.min(T,W-cx*T),h=Math.min(T,H-cy*T);c.width=w;c.height=h;g.clearRect(0,0,w,h);g.drawImage(im,cx*T,cy*T,w,h,0,0,w,h);
+   const b=await blobDe(c);if(!b)throw new Error('sem imagem');
+   const u=await sb.storage.from(BUCKET).upload(caminho(r,cy*C+cx),b,{contentType:b.type,upsert:false});
+   if(u.error&&!/exist|duplicate/i.test(u.error.message||''))throw u.error;
+   feitos++;if(N>4&&feitos%8==0)toast('Protegendo "'+nome+'" da espiada: '+feitos+'/'+N)}
+ }catch(e){
+  r._lfal=1;
+  if(/row-level|security|policy|not allowed|unauthori/i.test((e&&e.message)||'')){LAD.off=true;if(!LAD.avisou){LAD.avisou=true;console.warn('Névoa no servidor desligada: rode schema_etapa30_nevoa_servidor.sql',e)}}
+  else if(e&&e.name=='SecurityError')console.warn('Não deu para cortar o mapa (imagem bloqueada pelo navegador)',e);
+  else toast('Não consegui proteger "'+nome+'": '+((e&&e.message)||e));
+  return}
+ /* 1) mapas da cena já com a lista de abertos; 2) só então o arquivo passa a ser "cortado" */
+ r.lad=T;r.lw=W;r.lh=H;await cloudFlush();
+ const{error}=await sb.from('arquivos').update({ladrilho:T,largura:W,altura:H,miniatura:null}).eq('id',r.id);
+ if(error){r.lad=0;r._lfal=1;if(/ladrilho|column/i.test(error.message||''))LAD.off=true;else toast('Não consegui proteger "'+nome+'": '+error.message);return}
+ if(N>4)toast('"'+nome+'" protegido: o jogador só baixa o que a névoa mostra.')}
+/* depois de carregar a biblioteca: mestre corta o que falta e confere a lista de abertos; jogador baixa os pedaços */
+LAD.depoisLib=function(){if(!MESA)return;if(!GER)return LAD.puxar();if(LAD.off)return;let corta=0;
+ S.scenes.forEach(s=>s.maps.forEach(m=>{const r=LIB.get(m.i);if(!r)return;if(r.lad)corta=1;else LAD.cortarQ(r)}));
+ if(corta)cloudQ()};
+/* apagar um arquivo: tira os pedaços também */
+LAD.apagar=async function(r){if(!r||!r.lad||!r.lw)return;const{N}=grade(r),ps=[];for(let i=0;i<N;i++)ps.push(caminho(r,i));
+ for(let i=0;i<ps.length;i+=100){try{await sb.storage.from(BUCKET).remove(ps.slice(i,i+100))}catch(e){}}};
+
+/* ---------- jogador: montar o mapa com os pedaços abertos ---------- */
+LAD.tela=function(r){
+ if(r._lc)return r._lc;if(!r.lad||!r.lw||!r.lh)return null;
+ const k=Math.min(1,Math.sqrt(AREA/(r.lw*r.lh)),LADO/Math.max(r.lw,r.lh)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(r.lw*k));c.height=Math.max(1,Math.round(r.lh*k));c.lw=r.lw;c.lh=r.lh;c.k=k;c.complete=true;
+ r._lc=c;r._lok=new Set;r._lvai=new Set;setTimeout(LAD.puxar,0);return c};
+const quer=r=>{const{N}=grade(r),q=new Set;
+ S.scenes.forEach(s=>s.maps.forEach(m=>{if(m.i!==r.id)return;
+  if(m.ab==null){for(let i=0;i<N;i++)q.add(i);return}
+  const u=deB64(m.ab);if(!u)return;for(let i=0;i<N&&(i>>3)<u.length;i++)if(u[i>>3]>>(i&7)&1)q.add(i)}));
+ return q};
+let puxando=null,dePuxar=0;
+LAD.puxar=function(){if(GER||!MESA)return;if(puxando){dePuxar=1;return puxando}
+ puxando=(async()=>{await null;/* sem isso o finally roda antes de puxando ser atribuído */try{do{dePuxar=0;
+  for(const r of LIB.values()){if(!r.lad||r.url||r.k=='aud')continue;const c=LAD.tela(r);if(!c)continue;
+   const{C}=grade(r),falta=[...quer(r)].filter(i=>!r._lok.has(i)&&!r._lvai.has(i));if(!falta.length)continue;
+   for(let j=0;j<falta.length;j+=150){const ch=falta.slice(j,j+150);ch.forEach(i=>r._lvai.add(i));
+    let data=null;try{const q=await sb.storage.from(BUCKET).createSignedUrls(ch.map(i=>caminho(r,i)),86400);data=q&&q.data}catch(e){}
+    const mp=new Map((data||[]).filter(d=>d&&d.signedUrl&&!d.error).map(d=>[d.path,d.signedUrl]));
+    ch.forEach(i=>{const u=mp.get(caminho(r,i));if(!u){r._lvai.delete(i);return}
+     const im=new Image;im.crossOrigin='anonymous';
+     im.onload=()=>{const cx=i%C,cy=Math.floor(i/C),k=c.k,g=c.getContext('2d'),w=Math.min(r.lad,r.lw-cx*r.lad),h=Math.min(r.lad,r.lh-cy*r.lad);g.drawImage(im,Math.floor(cx*r.lad*k),Math.floor(cy*r.lad*k),Math.ceil(w*k),Math.ceil(h*k));
+      r._lok.add(i);r._lvai.delete(i);try{MIPC.delete(c)}catch(e){}draw()};
+     im.onerror=()=>{if(im.crossOrigin){im.crossOrigin=null;im.src=u}else r._lvai.delete(i)};im.src=u})}}
+ }while(dePuxar)}finally{puxando=null}})();return puxando};
+
+setTimeout(()=>{try{if(MESA&&LIBOK)LAD.depoisLib()}catch(e){}},0);
+})();
