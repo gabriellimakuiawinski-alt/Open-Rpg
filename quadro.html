@@ -29,14 +29,26 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 .mb h3{margin:0;font:400 22px var(--maq)}.mb label{display:flex;flex-direction:column;font:400 13px var(--maq);color:var(--tinta2);gap:2px}
 .mb input,.mb select,.mb textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px dashed var(--lapis);padding:7px 2px;font:500 16px var(--corpo);min-width:0}.mb textarea{min-height:150px;border:2px dashed var(--lapis);padding:8px;resize:vertical}
 .mb .row{display:flex;gap:8px;flex-wrap:wrap}.mb img{max-width:100%;max-height:200px;object-fit:contain}
+.c .et{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.c .et span,.chip{font:400 11px var(--maq);background:#2a241826;border-radius:3px;padding:1px 5px}
+.c .dt{display:inline-block;font:700 12px var(--maq);background:#2a2418;color:#f2df7c;padding:1px 6px;border-radius:2px;margin-bottom:4px}
+.c.privada{outline:2px dashed #2a2418;outline-offset:3px}.c.apagado{opacity:.18;filter:grayscale(1)}.c.achado{outline:4px solid #fff;outline-offset:4px;z-index:40}
+.busca{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 12px;background:#0002;border-bottom:1px solid #ffffff10}
+.busca input{background:#0003;color:var(--papel2);border:0;border-bottom:2px dashed #ffffff55;padding:7px 4px;font:400 15px var(--corpo);min-width:0;flex:1;max-width:320px}
+.chip{background:#ece3cb;color:#2a2418;border:0;box-shadow:none;padding:5px 9px;font-size:13px}.chip.on{background:var(--carimbo);color:var(--papel2)}
+#fios text{font:400 14px var(--maq);fill:#2a2418;paint-order:stroke;stroke:#f2df7cdd;stroke-width:5px;stroke-linejoin:round}
+.lista{display:flex;flex-direction:column;gap:6px}.lista button{text-align:left;display:flex;flex-direction:column;gap:2px;background:var(--papel3)}.lista button small{opacity:.7;font-size:12px}
+.lista h5{margin:10px 0 2px;font:400 15px var(--maq);border-bottom:2px solid var(--tinta);color:var(--tinta)}
+.pessoas{display:flex;flex-direction:column;gap:4px;padding:6px 0}.pessoas label{flex-direction:row!important;align-items:center;gap:8px}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;z-index:30;transition:transform .3s;max-width:92vw}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
 <header><a href="index.html" id="vi">Início</a><h1>Quadro de investigação</h1><a id="vc" href="index.html">Campanha</a></header>
 <div class="bar" id="bar" hidden>
  <button data-a="nota" title="Um papelzinho com um texto curto">Nova nota</button><button data-a="documento" title="Um papel maior, com título e texto">Novo documento</button><button data-a="foto" title="Uma imagem do seu celular">Adicionar foto</button><button data-a="ligar" id="blig" title="Toque em dois papéis para ligar com um fio vermelho">Ligar com fio</button>
+ <button data-a="tempo" title="Os papéis com data no jogo, em ordem">Linha do tempo</button><button data-a="descobertas" title="O que foi revelado e quando">Descobertas</button>
  <input type="file" id="arq" accept="image/*" hidden>
 </div>
+<div class="busca" id="busca" hidden><input id="bq" type="search" placeholder="Buscar no quadro" aria-label="Buscar no quadro"><span id="chips"></span></div>
 <div class="dica" id="dica">Como usar: toque em <b>Nova nota</b> para escrever. Arraste os papéis para organizar. Toque num papel para abrir ou editar. Para ligar dois papéis, toque em <b>Ligar com fio</b> e depois nos dois.</div>
 <div id="vp"><div id="qd"><svg id="fios"></svg></div></div><div id="toast"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
@@ -45,15 +57,26 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CID=new URLSearchParams(location.search).get('camp');
-let IMG=new Map(),ME=null,PAPEL=null,ITENS=[],LIG=[],NOMES={},ligar=false,de=null,drag=null,tt,rt;
+let IMG=new Map(),ME=null,PAPEL=null,ITENS=[],LIG=[],NOMES={},MEMB=[],ligar=false,de=null,drag=null,tt,rt,V2=true,BQ='',ETQ=null,DESC=[],painel=null;
 const gerir=()=>PAPEL=='mestre'||PAPEL=='admin',meu=i=>i.autor==ME.id,pode=i=>meu(i)||gerir();
 const CORES=[['amarelo','Amarelo'],['rosa','Rosa'],['azul','Azul'],['verde','Verde'],['papel','Papel']];
+/* fios (etapa 25): estilo e cor */
+const FEST=[['reta','Linha cheia'],['tracejada','Tracejada'],['pontilhada','Pontilhada']],FCOR=[['vermelho','Vermelho','#b3261e'],['preto','Preto','#1d1a14'],['azul','Azul','#1f5fa8'],['verde','Verde','#2f7d32'],['amarelo','Amarelo','#e2b100']];
+const corFio=c=>(FCOR.find(x=>x[0]==c)||FCOR[0])[2],dashFio=e=>e=='tracejada'?'12 8':e=='pontilhada'?'2 7':'';
+const dataBR=d=>{if(!d)return'';const[a,m,dd]=String(d).split('-');return dd&&m&&a?`${dd}/${m}/${a}`:String(d)};
+const ha=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?'agora':s<3600?`há ${Math.floor(s/60)} min`:s<86400?`há ${Math.floor(s/3600)} h`:new Date(t).toLocaleDateString('pt-BR')};
+const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function casa(it){if(ETQ&&!(it.etiquetas||[]).some(e=>norm(e)==norm(ETQ)))return false;if(!BQ)return true;
+  return norm([it.titulo,it.texto,(it.etiquetas||[]).join(' '),dataBR(it.quando),NOMES[it.autor]].join(' ')).includes(norm(BQ))}
 function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4500)}
 const chk=r=>{if(r.error)throw r.error;return r.data};
 
 async function carregar(){
   /* as fotos (até 900 mil caracteres cada) só vêm uma vez: cada mudança no quadro recarregava todas */
-  const[i,l]=await Promise.all([db.from('quadro_itens').select('id,campanha_id,autor,tipo,titulo,texto,cor,x,y,rot,so_mestre,criado_em').eq('campanha_id',CID).order('criado_em'),db.from('quadro_ligacoes').select('*').eq('campanha_id',CID)]);
+  const COL='id,campanha_id,autor,tipo,titulo,texto,cor,x,y,rot,so_mestre,criado_em';
+  let[i,l]=await Promise.all([db.from('quadro_itens').select(COL+(V2?',etiquetas,quando,privada,visivel_para':'')).eq('campanha_id',CID).order('criado_em'),db.from('quadro_ligacoes').select('*').eq('campanha_id',CID)]);
+  /* banco ainda sem a etapa 25: o quadro funciona como antes, sem os recursos novos */
+  if(V2&&i.error&&/etiquetas|quando|privada|visivel_para|column/i.test(i.error.message||'')){V2=false;i=await db.from('quadro_itens').select(COL).eq('campanha_id',CID).order('criado_em')}
   if(i.error||l.error){const m=(i.error||l.error).message||'';if(/relation|does not exist|quadro_/i.test(m)){$('#vp').innerHTML='<p style="padding:24px;max-width:520px">O quadro ainda não foi ativado. O dono do projeto precisa rodar o arquivo <b>schema_etapa7_quadro.sql</b> no Supabase (SQL Editor).</p>';return false}throw (i.error||l.error)}
   const falta=i.data.filter(x=>x.tipo=='foto'&&!IMG.has(x.id)).map(x=>x.id);
   for(let k=0;k<falta.length;k+=20){const r=await db.from('quadro_itens').select('id,imagem').in('id',falta.slice(k,k+20));if(r.error)throw r.error;(r.data||[]).forEach(x=>IMG.set(x.id,x.imagem||''))}
@@ -61,17 +84,24 @@ async function carregar(){
   ITENS=i.data;LIG=l.data;return true}
 function desenha(){
   const qd=$('#qd');qd.querySelectorAll('.c').forEach(e=>e.remove());
-  ITENS.forEach(it=>{const d=document.createElement('div');d.className=`c ${it.tipo} ${it.cor}${it.so_mestre?' escondido':''}${de==it.id?' lig':''}`;d.dataset.id=it.id;
+  ITENS.forEach(it=>{const d=document.createElement('div');d.className=`c ${it.tipo} ${it.cor}${it.so_mestre?' escondido':''}${it.privada?' privada':''}${de==it.id?' lig':''}${casa(it)?'':' apagado'}`;d.dataset.id=it.id;
     d.style.left=it.x+'px';d.style.top=it.y+'px';d.style.transform=`rotate(${it.rot}deg)`;
-    d.innerHTML=(it.tipo=='foto'&&it.imagem?`<img alt="" src="${esc(it.imagem)}">`:'')+(it.titulo?`<h4>${esc(it.titulo)}</h4>`:'')+(it.tipo!='foto'&&it.texto?`<p>${esc(it.texto)}</p>`:'')+(it.so_mestre?'<small>escondido dos jogadores</small>':`<small>${esc(NOMES[it.autor]||'')}</small>`);
+    const vp=(it.visivel_para||[]).map(u=>NOMES[u]||'alguém');
+    d.innerHTML=(it.quando?`<span class="dt">${esc(dataBR(it.quando))}</span>`:'')+(it.tipo=='foto'&&it.imagem?`<img alt="" src="${esc(it.imagem)}">`:'')+(it.titulo?`<h4>${esc(it.titulo)}</h4>`:'')+(it.tipo!='foto'&&it.texto?`<p>${esc(it.texto)}</p>`:'')
+      +((it.etiquetas||[]).length?`<div class="et">${it.etiquetas.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:'')
+      +(it.privada?'<small>nota privada: só você vê</small>':it.so_mestre?(gerir()?`<small>escondido dos jogadores${vp.length?' · revelado para '+esc(vp.join(', ')):''}</small>`:'<small>revelado só para você</small>'):`<small>${esc(NOMES[it.autor]||'')}</small>`);
     qd.append(d)});
-  fios()}
+  fios();chips()}
+function chips(){const el=$('#chips');if(!el)return;const t=new Map;ITENS.forEach(it=>(it.etiquetas||[]).forEach(e=>{const k=norm(e);if(!t.has(k))t.set(k,e)}));
+  if(ETQ&&!t.has(norm(ETQ)))ETQ=null;
+  el.innerHTML=[...t.values()].sort((a,b)=>a.localeCompare(b,'pt')).map(e=>`<button class="chip${ETQ&&norm(ETQ)==norm(e)?' on':''}" data-etq="${esc(e)}">${esc(e)}</button>`).join(' ')}
 function fios(){
   const sv=$('#fios');let h='';
   LIG.forEach(l=>{const a=ITENS.find(x=>x.id==l.de),b=ITENS.find(x=>x.id==l.para);if(!a||!b)return;
     const ea=$(`.c[data-id="${a.id}"]`),eb=$(`.c[data-id="${b.id}"]`);if(!ea||!eb)return;
     const c=e=>[e.offsetLeft+e.offsetWidth/2,e.offsetTop+6];const[x1,y1]=c(ea),[x2,y2]=c(eb);
-    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-l="${l.id}" class="${ligar?'alvo':''}"/>`});
+    const da=dashFio(l.estilo);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-l="${l.id}" class="${ligar?'alvo':''}" style="stroke:${corFio(l.cor)}"${da?` stroke-dasharray="${da}"`:''}/>`;
+    if(l.rotulo)h+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle">${esc(l.rotulo)}</text>`});
   sv.innerHTML=h}
 
 /* ---------- arrastar ---------- */
@@ -99,16 +129,24 @@ ${it.imagem?`<img alt="" src="${esc(it.imagem)}">`:''}
 <label>Título<input id="qt" value="${esc(it.titulo)}" ${ed?'':'disabled'}></label>
 ${it.tipo!='foto'||it.texto?`<label>Texto<textarea id="qx" ${ed?'':'disabled'}>${esc(it.texto)}</textarea></label>`:''}
 ${ed?`<label>Cor<select id="qc">${CORES.map(([k,n])=>`<option value="${k}" ${it.cor==k?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
-${gerir()?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qm" ${it.so_mestre?'checked':''}> Esconder dos jogadores (só mestre e admin veem)</label>`:''}
+${V2?`<label>Etiquetas (separe com vírgula)<input id="qe" value="${esc((it.etiquetas||[]).join(', '))}" placeholder="ex.: igreja, suspeito" ${ed?'':'disabled'}></label>
+<label>Data no jogo (para a linha do tempo)<input id="qd_" type="date" value="${esc(it.quando||'')}" ${ed?'':'disabled'}></label>`:''}
+${V2&&meu(it)?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qp" ${it.privada?'checked':''}> Nota privada (só você vê, nem o mestre)</label>`:''}
+${gerir()&&!it.privada?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qm" ${it.so_mestre?'checked':''}> Esconder dos jogadores (só mestre e admin veem)</label>
+${V2?`<div id="qv" ${it.so_mestre?'':'hidden'}><span class="dica" style="padding:0;color:var(--tinta2)">Revelar só para:</span><div class="pessoas">${MEMB.filter(m=>m.user_id!=ME.id&&m.papel!='mestre'&&m.papel!='admin').map(m=>`<label><input type="checkbox" data-vp="${esc(m.user_id)}" ${(it.visivel_para||[]).includes(m.user_id)?'checked':''}> ${esc(NOMES[m.user_id]||'Jogador')}</label>`).join('')||'<small>Ninguém na campanha ainda.</small>'}</div></div>`:''}`:''}
 <p class="dica" style="padding:0;color:var(--tinta2)">Por ${esc(NOMES[it.autor]||'alguém')}${ed?'':' · só o autor ou o mestre edita'}</p>
 <div class="row">${ed?'<button data-s class="on">Salvar</button><button data-d class="perigo">Apagar</button>':''}<button data-x>Fechar</button></div></div>`;
   document.body.append(o);
+  o.onchange=e=>{if(e.target.id=='qm'&&$('#qv'))$('#qv').hidden=!e.target.checked;if(e.target.id=='qp'&&$('#qm'))$('#qm').closest('label').hidden=e.target.checked};
   o.onclick=async e=>{
     if(e.target===o||e.target.closest('[data-x]')){o.remove();return}
     try{
       if(e.target.closest('[data-s]')){
         const v={titulo:$('#qt').value.trim().slice(0,120),cor:($('#qc')||{}).value||it.cor};if($('#qx'))v.texto=$('#qx').value;if($('#qm'))v.so_mestre=$('#qm').checked;
-        chk(await db.from('quadro_itens').update(v).eq('id',it.id).select('id'));Object.assign(it,v);o.remove();desenha();toast('Salvo.')}
+        if(V2&&$('#qe')){v.etiquetas=[...new Set($('#qe').value.split(',').map(x=>x.trim().slice(0,30)).filter(Boolean))].slice(0,12);v.quando=$('#qd_').value||null}
+        if(V2&&$('#qp')){v.privada=$('#qp').checked;if(v.privada)v.so_mestre=false}
+        if(V2&&$('#qv'))v.visivel_para=v.so_mestre?[...o.querySelectorAll('[data-vp]:checked')].map(x=>x.dataset.vp):[];
+        const r=chk(await db.from('quadro_itens').update(v).eq('id',it.id).select(V2?'id,etiquetas,quando,privada,so_mestre,visivel_para':'id'));Object.assign(it,v,r&&r[0]||{});o.remove();desenha();toast('Salvo.')}
       else if(e.target.closest('[data-d]')){
         if(!confirm('Apagar este papel e os fios ligados a ele?'))return;
         chk(await db.from('quadro_itens').delete().eq('id',it.id).select('id'));ITENS=ITENS.filter(x=>x.id!=it.id);LIG=LIG.filter(l=>l.de!=it.id&&l.para!=it.id);o.remove();desenha()}
@@ -127,15 +165,52 @@ function reduz(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.cre
   const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   let q=.78,s=c.toDataURL('image/jpeg',q);while(s.length>700000&&q>.3){q-=.12;s=c.toDataURL('image/jpeg',q)}s.length>850000?no(new Error('Imagem grande demais')):ok(s)};im.onerror=()=>no(new Error('Não consegui ler a imagem'));im.src=u})}
 
+/* ---------- fio: estilo, cor e texto (etapa 25) ---------- */
+function abrirFio(l){
+  const ed=l.autor==ME.id||gerir(),o=document.createElement('div');o.id='md';
+  o.innerHTML=`<div class="mb"><h3>Fio</h3>
+${V2?`<label>Estilo<select id="fe" ${ed?'':'disabled'}>${FEST.map(([k,n])=>`<option value="${k}" ${l.estilo==k?'selected':''}>${n}</option>`).join('')}</select></label>
+<label>Cor<select id="fc" ${ed?'':'disabled'}>${FCOR.map(([k,n])=>`<option value="${k}" ${(l.cor||'vermelho')==k?'selected':''}>${n}</option>`).join('')}</select></label>
+<label>Texto sobre o fio<input id="fr" maxlength="80" value="${esc(l.rotulo||'')}" placeholder="ex.: mesma letra" ${ed?'':'disabled'}></label>`:''}
+<p class="dica" style="padding:0;color:var(--tinta2)">Por ${esc(NOMES[l.autor]||'alguém')}${ed?'':' · só quem fez o fio (ou o mestre) muda'}</p>
+<div class="row">${ed?`${V2?'<button data-fs class="on">Salvar</button>':''}<button data-fd class="perigo">Tirar fio</button>`:''}<button data-x>Fechar</button></div></div>`;
+  document.body.append(o);
+  o.onclick=async e=>{
+    if(e.target===o||e.target.closest('[data-x]')){o.remove();return}
+    try{
+      if(e.target.closest('[data-fs]')){const v={estilo:$('#fe').value,cor:$('#fc').value,rotulo:$('#fr').value.trim().slice(0,80)};
+        chk(await db.from('quadro_ligacoes').update(v).eq('id',l.id).select('id'));Object.assign(l,v);o.remove();fios();toast('Fio salvo.')}
+      else if(e.target.closest('[data-fd]')){chk(await db.from('quadro_ligacoes').delete().eq('id',l.id).select('id'));LIG=LIG.filter(x=>x.id!=l.id);o.remove();fios()}
+    }catch(err){toast('Erro: '+esc(err.message||err))}}}
+/* ---------- achar um papel: rola até ele e pisca ---------- */
+function irPara(id){const c=$(`.c[data-id="${id}"]`);if(!c){toast('Esse papel não está mais no quadro (ou não está à sua vista).');return}
+  const vp=$('#vp');vp.scrollTo({left:Math.max(0,c.offsetLeft-vp.clientWidth/2+100),top:Math.max(0,c.offsetTop-vp.clientHeight/2+80),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||window.LEVE?'auto':'smooth'});
+  c.classList.add('achado');setTimeout(()=>c.classList.remove('achado'),2200)}
+/* ---------- linha do tempo e descobertas ---------- */
+function abrirPainel(tipo){
+  painel=tipo;const o=document.createElement('div');o.id='md';let h='';
+  if(tipo=='tempo'){const L=ITENS.filter(x=>x.quando).sort((a,b)=>String(a.quando).localeCompare(String(b.quando))||String(a.criado_em).localeCompare(String(b.criado_em)));let ult='';
+    h=L.map(it=>{const dt=dataBR(it.quando),t=dt!=ult?`<h5>${esc(dt)}</h5>`:'';ult=dt;return t+`<button data-ir="${esc(it.id)}"><b>${esc(it.titulo||(it.texto||'').slice(0,60)||'Papel')}</b>${(it.etiquetas||[]).length?`<small>${esc(it.etiquetas.join(', '))}</small>`:''}</button>`}).join('')
+      ||'<p class="dica" style="padding:0;color:var(--tinta2)">Nenhum papel com data ainda. Abra um papel e preencha "Data no jogo".</p>';
+    h=`<h3>Linha do tempo</h3><div class="lista">${h}</div>`}
+  else{const txt=d=>d.tipo=='novo'?`${esc(d.quem||'Alguém')} pôs no quadro`:d.tipo=='revelado'?`${esc(d.quem||'O mestre')} revelou a todos`:`${esc(d.quem||'O mestre')} revelou para ${esc((d.para||[]).map(u=>u==ME.id?'você':(NOMES[u]||'alguém')).join(', '))}`;
+    h=DESC.map(d=>`<button data-ir="${esc(d.item_id||'')}"><b>${esc(d.titulo)}</b><small>${txt(d)} · ${esc(ha(d.quando))}</small></button>`).join('')||'<p class="dica" style="padding:0;color:var(--tinta2)">Nada revelado ainda.</p>';
+    h=`<h3>Descobertas</h3><div class="lista">${h}</div>`}
+  o.innerHTML=`<div class="mb">${h}<div class="row"><button data-x>Fechar</button></div></div>`;document.body.append(o);
+  o.onclick=e=>{if(e.target===o||e.target.closest('[data-x]')){o.remove();painel=null;return}const b=e.target.closest('[data-ir]');if(b){o.remove();painel=null;if(b.dataset.ir)irPara(b.dataset.ir);else toast('Esse papel foi apagado.')}}}
+async function carregaDesc(){if(!V2)return;const r=await db.from('quadro_descobertas').select('*').eq('campanha_id',CID).order('quando',{ascending:false}).limit(200);if(!r.error)DESC=r.data||[]}
+
 document.addEventListener('click',async e=>{
+  const ch=e.target.closest('[data-etq]');if(ch){ETQ=ETQ&&norm(ETQ)==norm(ch.dataset.etq)?null:ch.dataset.etq;desenha();return}
   const b=e.target.closest('[data-a]');
   if(b){const a=b.dataset.a;
     if(a=='nota'||a=='documento')return novo(a);
     if(a=='foto')return $('#arq').click();
-    if(a=='ligar'){ligar=!ligar;de=null;b.classList.toggle('on',ligar);$('#dica').textContent=ligar?'Toque num papel e depois em outro para ligar com um fio. Toque num fio para tirar.':'Arraste os papéis para organizar. Toque num papel para abrir.';desenha();return}}
+    if(a=='tempo')return abrirPainel('tempo');
+    if(a=='descobertas'){try{await carregaDesc()}catch(err){}return abrirPainel('descobertas')}
+    if(a=='ligar'){ligar=!ligar;de=null;b.classList.toggle('on',ligar);$('#dica').textContent=ligar?'Toque num papel e depois em outro para ligar com um fio. Toque num fio para mudar o estilo, pôr um texto ou tirar.':'Arraste os papéis para organizar. Toque num papel para abrir.';desenha();return}}
   const ln=e.target.closest('#fios line.alvo');
-  if(ln){const l=LIG.find(x=>x.id==ln.dataset.l);if(!l)return;if(!(l.autor==ME.id||gerir()))return toast('Só quem fez o fio (ou o mestre) tira.');
-    try{chk(await db.from('quadro_ligacoes').delete().eq('id',l.id).select('id'));LIG=LIG.filter(x=>x.id!=l.id);fios()}catch(err){toast('Erro: '+esc(err.message||err))}return}
+  if(ln){const l=LIG.find(x=>x.id==ln.dataset.l);if(l)abrirFio(l);return}
   const c=e.target.closest('.c');
   if(ligar&&c){const id=c.dataset.id;
     if(!de){de=id;desenha();return}
@@ -143,6 +218,7 @@ document.addEventListener('click',async e=>{
     if(LIG.some(l=>(l.de==de&&l.para==id)||(l.de==id&&l.para==de))){toast('Esses dois já estão ligados.');de=null;desenha();return}
     try{const r=chk(await db.from('quadro_ligacoes').insert({campanha_id:CID,de,para:id}).select('*'));LIG.push(r[0])}catch(err){toast('Erro: '+esc(err.message||err))}
     de=null;desenha()}});
+$('#bq').addEventListener('input',e=>{BQ=e.target.value.trim();desenha()});
 $('#arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const s=await reduz(f);await novo('foto',{imagem:s,titulo:f.name.replace(/\.[^.]+$/,'').slice(0,60)})}catch(err){toast('Erro: '+esc(err.message||err))}};
 
@@ -152,13 +228,18 @@ $('#arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     const u=await Mesa.exigirLogin();ME={id:u.id};
     const c=await db.from('campanhas').select('id,nome').eq('id',CID).maybeSingle();
     if(!c.data){$('#vp').innerHTML='<p style="padding:24px">Campanha não encontrada ou você não participa dela.</p>';return}
-    const cm=await db.from('campanha_membros').select('user_id,papel').eq('campanha_id',CID);PAPEL=((cm.data||[]).find(x=>x.user_id==ME.id)||{}).papel||null;
+    const cm=await db.from('campanha_membros').select('user_id,papel').eq('campanha_id',CID);MEMB=cm.data||[];PAPEL=((cm.data||[]).find(x=>x.user_id==ME.id)||{}).papel||null;
     const p=await db.from('profiles').select('id,nome');(p.data||[]).forEach(x=>NOMES[x.id]=x.nome);
     $('#vc').href='index.html#/c/'+CID;$('#vc').textContent=c.data.nome;document.title='Quadro · '+c.data.nome;
     if(!await carregar())return;
-    $('#bar').hidden=false;desenha();
+    $('#bar').hidden=false;
+    if(V2){$('#busca').hidden=false;try{await carregaDesc()}catch(e){}}else document.querySelectorAll('[data-a=tempo],[data-a=descobertas]').forEach(b=>b.hidden=true);
+    desenha();
     const de_=()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(drag)return de_();try{if(await carregar())desenha()}catch(e){}},500)};
-    db.channel('quadro:'+CID,{config:{private:true}}).on('postgres_changes',{event:'*',schema:'public',table:'quadro_itens',filter:'campanha_id=eq.'+CID},de_).on('postgres_changes',{event:'*',schema:'public',table:'quadro_ligacoes',filter:'campanha_id=eq.'+CID},de_).subscribe();
+    db.channel('quadro:'+CID,{config:{private:true}}).on('postgres_changes',{event:'*',schema:'public',table:'quadro_itens',filter:'campanha_id=eq.'+CID},de_).on('postgres_changes',{event:'*',schema:'public',table:'quadro_ligacoes',filter:'campanha_id=eq.'+CID},de_)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'quadro_descobertas',filter:'campanha_id=eq.'+CID},p=>{const d=p.new;if(!d||!d.id||DESC.some(x=>x.id==d.id))return;DESC.unshift(d);
+        if(d.user_id!=ME.id&&d.tipo!='novo')toast('Nova descoberta: <b>'+esc(d.titulo)+'</b>');})
+      .subscribe();
   }catch(e){$('#vp').innerHTML=`<p style="padding:24px">Não consegui abrir o quadro: ${esc(e.message||e)}</p>`}
 })();
 </script></body></html>
