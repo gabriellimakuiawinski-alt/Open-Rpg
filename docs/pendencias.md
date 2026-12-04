@@ -55,4 +55,5 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 - **Direção cinematográfica** (etapa 27, `mesa-cinema.js`): sequências do mestre, prévia, mostrar a todos, pular e reduzir movimento. **Pendente do usuário:** rodar `schema_etapa27_cinema_celular.sql`. Falta: vídeo (precisa de tipo de arquivo novo e limite no Storage).
 - **Grupos e camadas** (`mesa-camadas.js`, sem SQL): camadas por aparelho (mostrar/esconder, travar) e grupos de tokens que andam juntos. **Fase 3 completa** (falta só vídeo no cinematográfico e áudio no quadro).
 - **Fase 4 — editor universal de sistemas** (etapa 28): `sistema.html` + `formula.js` + `sistema-proprio.js`. **Pendente do usuário:** rodar `schema_etapa28_sistema_proprio_celular.sql`. Ideias: rolagem do sistema próprio no log da mesa, condições e listas (poderes/itens) definidas pelo sistema.
-- Próximas da Fase 4: áudio espacial, temas/janelas/tutorial, névoa no servidor (decisão do usuário), dividir a cidade.
+- **Áudio espacial** (etapa 29): fontes de som no mapa com volume pela distância. **Pendente do usuário:** rodar `schema_etapa29_audio_espacial_celular.sql`.
+- Próximas da Fase 4: temas/janelas/tutorial, névoa no servidor (decisão do usuário), dividir a cidade.
