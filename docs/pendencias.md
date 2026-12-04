@@ -50,11 +50,17 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 - Supabase: "Leaked password protection" (senhas vazadas) é uma opção do painel Auth, não SQL.
 
 ## Fase 3 (04/12/2026, em andamento)
-- **Quadro de investigação v2** (etapa 25, PR da Fase 3): etiquetas, busca, linha do tempo, nota privada, revelar para um jogador, fios com estilo/cor/texto, histórico de descobertas. **Pendente do usuário:** rodar `schema_etapa25_quadro_v2_celular.sql`. Ficou de fora: áudio no quadro (o prompt cita; precisa decidir se vai no Storage).
-- **Ambientação** (etapa 26, `mesa-ambiente.js`): clima e partículas com qualidade, hora do dia, até 4 sons de ambiente juntos, transição suave, presets. **Pendente do usuário:** rodar `schema_etapa26_ambiente_celular.sql`. Ideias: clima por cena (hoje é da mesa), som de chuva sintetizado sem arquivo.
-- **Direção cinematográfica** (etapa 27, `mesa-cinema.js`): sequências do mestre, prévia, mostrar a todos, pular e reduzir movimento. **Pendente do usuário:** rodar `schema_etapa27_cinema_celular.sql`. Falta: vídeo (precisa de tipo de arquivo novo e limite no Storage).
+- **Quadro de investigação v2** (etapa 25, PR da Fase 3): etiquetas, busca, linha do tempo, nota privada, revelar para um jogador, fios com estilo/cor/texto, histórico de descobertas. Etapa 25 rodada e publicada (04/12/2026). Ficou de fora: áudio no quadro (o prompt cita; precisa decidir se vai no Storage).
+- **Ambientação** (etapa 26, `mesa-ambiente.js`): clima e partículas com qualidade, hora do dia, até 4 sons de ambiente juntos, transição suave, presets. Etapa 26 rodada e publicada (04/12/2026). Ideias: clima por cena (hoje é da mesa), som de chuva sintetizado sem arquivo.
+- **Direção cinematográfica** (etapa 27, `mesa-cinema.js`): sequências do mestre, prévia, mostrar a todos, pular e reduzir movimento. Etapa 27 rodada e publicada (04/12/2026). Falta: vídeo (precisa de tipo de arquivo novo e limite no Storage).
 - **Grupos e camadas** (`mesa-camadas.js`, sem SQL): camadas por aparelho (mostrar/esconder, travar) e grupos de tokens que andam juntos. **Fase 3 completa** (falta só vídeo no cinematográfico e áudio no quadro).
-- **Fase 4 — editor universal de sistemas** (etapa 28): `sistema.html` + `formula.js` + `sistema-proprio.js`. **Pendente do usuário:** rodar `schema_etapa28_sistema_proprio_celular.sql`. Ideias: rolagem do sistema próprio no log da mesa, condições e listas (poderes/itens) definidas pelo sistema.
-- **Áudio espacial** (etapa 29): fontes de som no mapa com volume pela distância. **Pendente do usuário:** rodar `schema_etapa29_audio_espacial_celular.sql`.
+- **Fase 4 — editor universal de sistemas** (etapa 28): `sistema.html` + `formula.js` + `sistema-proprio.js`. Etapa 28 rodada e publicada (04/12/2026). Ideias: rolagem do sistema próprio no log da mesa, condições e listas (poderes/itens) definidas pelo sistema.
+- **Áudio espacial** (etapa 29): fontes de som no mapa com volume pela distância. Etapa 29 rodada e publicada (04/12/2026).
 - **Temas, janelas e tutorial** (sem SQL): `temas.js`, `tutorial.js`, `mesa-janelas.js`.
 - Falta da Fase 4: névoa no servidor (decisão do usuário: o jogador hoje recebe a imagem inteira do mapa) e dividir a cidade (`cidade.html` está fora do ar para o público).
+
+## Estado em 04/12/2026 (fim do dia)
+- Fases 0 a 3 do roadmap feitas e publicadas; Fase 4 publicada menos dois itens. **Todos os SQLs até a etapa 29 estão rodados** (conferido no banco).
+- Falta (decisão do usuário): **névoa no servidor** (hoje o jogador recebe a imagem inteira do mapa) e **dividir `cidade.html`** (o mapa está fechado ao público; precisa reabrir para testar).
+- Pendente no painel do Supabase: desligar "Allow public access" em Realtime > Settings; opcional: proteção contra senhas vazadas.
+- SQL pelo celular: o editor do Supabase acrescenta `_crypto_aead_det_decrypt` no fim do texto colado; avise o usuário para apagar antes do Run.
