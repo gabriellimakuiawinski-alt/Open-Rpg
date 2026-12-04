@@ -57,10 +57,12 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 - **Fase 4 — editor universal de sistemas** (etapa 28): `sistema.html` + `formula.js` + `sistema-proprio.js`. Etapa 28 rodada e publicada (04/12/2026). Ideias: rolagem do sistema próprio no log da mesa, condições e listas (poderes/itens) definidas pelo sistema.
 - **Áudio espacial** (etapa 29): fontes de som no mapa com volume pela distância. Etapa 29 rodada e publicada (04/12/2026).
 - **Temas, janelas e tutorial** (sem SQL): `temas.js`, `tutorial.js`, `mesa-janelas.js`.
-- Falta da Fase 4: névoa no servidor (decisão do usuário: o jogador hoje recebe a imagem inteira do mapa) e dividir a cidade (`cidade.html` está fora do ar para o público).
+- **Névoa no servidor** (etapa 30, `mesa-ladrilhos.js`): o mestre corta o mapa em pedaços e o jogador só baixa os pedaços que a névoa mostra (escolha do usuário: "mapa em pedaços"). Ideias: contar também a escuridão; tirar o mapa inteiro de quem já tinha baixado antes do corte (hoje só ao recarregar).
+- Falta da Fase 4: dividir a cidade (`cidade.html` está fora do ar para o público).
 
 ## Estado em 04/12/2026 (fim do dia)
 - Fases 0 a 3 do roadmap feitas e publicadas; Fase 4 publicada menos dois itens. **Todos os SQLs até a etapa 29 estão rodados** (conferido no banco).
-- Falta (decisão do usuário): **névoa no servidor** (hoje o jogador recebe a imagem inteira do mapa) e **dividir `cidade.html`** (o mapa está fechado ao público; precisa reabrir para testar).
+- **Névoa no servidor feita** (etapa 30). **Pendente do usuário: rodar `schema_etapa30_nevoa_servidor.sql`** (ou `_celular.sql`). Sem ela o site funciona como antes (o mapa não é cortado).
+- Falta (decisão do usuário): **dividir `cidade.html`** (o mapa está fechado ao público; precisa reabrir para testar).
 - Pendente no painel do Supabase: desligar "Allow public access" em Realtime > Settings; opcional: proteção contra senhas vazadas.
 - SQL pelo celular: o editor do Supabase acrescenta `_crypto_aead_det_decrypt` no fim do texto colado; avise o usuário para apagar antes do Run.

@@ -29,9 +29,10 @@ const EXTM={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif'
 function mimeDe(b,n){let t=b.type||'';if(!t){const e=((n||'').match(/\.([a-z0-9]+)$/i)||[])[1];t=({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',avif:'image/avif',mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'video/mp4',ogg:'audio/ogg',wav:'audio/wav',opus:'audio/opus',webm:'audio/webm',flac:'audio/flac'})[(e||'').toLowerCase()]||''}return t}
 async function paraImagemOk(f){const t=mimeDe(f,f.name||'');if(OKMIME.has(t))return f.type===t?f:new Blob([f],{type:t});
  try{const bm=await createImageBitmap(f),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;c.getContext('2d').drawImage(bm,0,0);return await new Promise(r=>c.toBlob(r,'image/webp',.92))}catch(e){return null}}
-const arqRec=a=>({id:a.id,k:T2K[a.tipo]||'chr',n:a.nome,fid:a.pasta_id||null,fx:a.efeito?1:0,ky:a.atalho||'',path:a.path,mime:a.mime,by:a.criado_por,th:a.miniatura||undefined,_k0:T2K[a.tipo]||'chr'});
+const arqRec=a=>({id:a.id,k:T2K[a.tipo]||'chr',n:a.nome,fid:a.pasta_id||null,fx:a.efeito?1:0,ky:a.atalho||'',path:a.path,mime:a.mime,by:a.criado_por,th:a.miniatura||undefined,_k0:T2K[a.tipo]||'chr',lad:a.ladrilho||0,lw:a.largura||0,lh:a.altura||0});
 function lazyImg(r){if(r.k=='aud'||Object.getOwnPropertyDescriptor(r,'img'))return;let im=null;
  Object.defineProperty(r,'img',{configurable:true,enumerable:false,set(v){im=v},get(){
+  if(!im&&!r.url&&r.lad&&!GER&&window.LAD)return LAD.tela(r)||DUMMY; /* jogador: mapa montado com os pedaços abertos (etapa 30) */
   if(!im&&r.url){im=new Image;im.crossOrigin='anonymous';im.onload=()=>{tentaFit();draw();dockQ();mkThumb(r)};im.onerror=()=>{if(im.crossOrigin){const u=im.src;im.crossOrigin=null;im.src=u}};im.src=r.url}
   return im||DUMMY}})}
 async function signAll(rs){const need=rs.filter(r=>r.path&&!r.url);
@@ -39,8 +40,8 @@ async function signAll(rs){const need=rs.filter(r=>r.path&&!r.url);
 async function loadLib(){if(!MESA)return;const{data,error}=await sb.from('arquivos').select('*').eq('mesa_id',MESA.id);
  if(error){nerr(error,'Erro ao carregar a biblioteca');return}
  const ids=new Set(data.map(a=>a.id));LIB.forEach((v,k)=>{if(!ids.has(k)&&!v._pend)LIB.delete(k)});
- const novos=[];data.forEach(a=>{const ex=LIB.get(a.id);if(ex){if(!ex._pend){ex.n=a.nome;ex.fid=a.pasta_id||null;ex.fx=a.efeito?1:0;ex.ky=a.atalho||'';ex.k=T2K[a.tipo]||ex.k;ex._k0=ex.k}}else{const r=arqRec(a);LIB.set(r.id,r);novos.push(r)}});
- await signAll(novos);novos.forEach(lazyImg);LIBOK=true;draw();dockQ()}
+ const novos=[];data.forEach(a=>{const ex=LIB.get(a.id);if(ex){if(!ex._pend){ex.n=a.nome;ex.fid=a.pasta_id||null;ex.fx=a.efeito?1:0;ex.ky=a.atalho||'';ex.k=T2K[a.tipo]||ex.k;ex._k0=ex.k}if(window.LAD)LAD.rec(ex,a)}else{const r=arqRec(a);LIB.set(r.id,r);novos.push(r)}});
+ await signAll(novos);novos.forEach(lazyImg);LIBOK=true;draw();dockQ();if(window.LAD)LAD.depoisLib()}
 const addLib=r=>{r.url=URL.createObjectURL(r.b);if(r.k!='aud'){r.img=new Image;r.img.onload=()=>{draw();dockQ();mkThumb(r)};r.img.src=r.url}r._k0=r.k;LIB.set(r.id,r)};
 const imgReady=r=>new Promise(ok=>{const im=r.img;if(!im||(im.complete&&im.width))return ok();im.addEventListener('load',()=>ok());im.addEventListener('error',()=>ok());setTimeout(ok,15000)});
 let UPQ=Promise.resolve(),UPN=0;
@@ -52,7 +53,7 @@ async function enviar1(r){
  if(r.b.size>52428800)return falha('"'+r.n+'" passa de 50 MB.');
  if(r.k!='aud'){await imgReady(r);mkThumb(r)}
  const path=MESA.id+'/'+r.id+'.'+(EXTM[t]||'bin');
- const row={id:r.id,mesa_id:MESA.id,tipo:K2T[r.k],nome:r.n||'',pasta_id:r.fid||null,path,mime:t,tamanho:r.b.size,efeito:!!r.fx,atalho:r.ky||'',criado_por:ME.id,miniatura:r.th||null};
+ const row={id:r.id,mesa_id:MESA.id,tipo:K2T[r.k],nome:r.n||'',pasta_id:r.fid||null,path,mime:t,tamanho:r.b.size,efeito:!!r.fx,atalho:r.ky||'',criado_por:ME.id,miniatura:r.k=='map'?null:(r.th||null)}; /* mapa sem miniatura no banco: ela mostraria o mapa todo ao jogador (etapa 30) */
  let a=await sb.from('arquivos').insert(row);
  if(a.error&&/miniatura/i.test(a.error.message)){delete row.miniatura;a=await sb.from('arquivos').insert(row)}
  if(a.error)return falha('Não consegui enviar "'+r.n+'": '+a.error.message);
@@ -61,7 +62,7 @@ async function enviar1(r){
  r.path=path;r.by=ME.id;r._pend=0;r._k0=r.k;cloudQ();dockQ()}
 const sv=async i=>{if(i._pend)return;await cloudFlush();const u={nome:i.n,pasta_id:i.fid||null,efeito:!!i.fx,atalho:i.ky||''};if(i._k0&&i.k!=i._k0)u.tipo=K2T[i.k];
  const{error}=await sb.from('arquivos').update(u).eq('id',i.id);if(error){nerr(error,'Não consegui salvar');if(u.tipo)i.k=i._k0}else i._k0=i.k};
-const del=async id=>{const r=LIB.get(id);if(!r)return;const p=r.path;
+const del=async id=>{const r=LIB.get(id);if(!r)return;const p=r.path;if(window.LAD&&GER)await LAD.apagar(r);
  S.scenes.forEach(s=>{for(let j=s.maps.length;j--;)if(s.maps[j].i==id){LAST.m.delete(s.maps[j].id);s.maps.splice(j,1)}s.tok.forEach(t=>{if(t.i==id)t.i=null;if(t.di==id)t.di=null;if(t.alts)t.alts=t.alts.filter(q=>q!=id)})});
  try{if(p){const a=await sb.storage.from(BUCKET).remove([p]);if(a.error)throw a.error}const{error}=await sb.from('arquivos').delete().eq('id',id);if(error)throw error}catch(e){nerr(e,'Não consegui excluir')}
  WV++;draw();cloudQ()};
@@ -74,8 +75,9 @@ function rowTok(t,cena){const d={};for(const k in t)if(!TK.has(k)&&t[k]!==undefi
 const tokFrom=r=>({...(r.dados||{}),id:r.id,n:r.nome,k:r.categoria,i:r.imagem_id,di:r.imagem_caido_id,alts:r.alts||[],x:+r.x,y:+r.y,z:+r.tam,r:+r.rot,lk:r.travado?1:0,hid:r.oculto?1:0,dn:r.caido?1:0,rol:r.rol==null?undefined:r.rol,pj:r.personagem_id,cb:r.criado_por});
 const sceneRow=(s,i)=>({id:s.id,mesa_id:MESA.id,nome:s.n||'Cena',ordem:i,escuro:!!s.nt,escuridao:s.dl==null?.92:s.dl,grade_px:s.gs||50,grade_m:s.gm==null?1.5:s.gm,grade_visivel:s.grid!==false,nevoa:s.fg||[],nevoa_cor:s.fcol||'#000000',nevoa_opacidade:s.fa==null?.6:s.fa,paredes:s.walls||[],interiores:s.ints||[],luzes:s.luzes||[]});
 const sceneFrom=c=>({id:c.id,n:c.nome,maps:[],tok:[],fg:c.nevoa||[],walls:c.paredes||[],ints:c.interiores||[],luzes:c.luzes||[],nt:c.escuro?1:0,dl:+c.escuridao,gs:+c.grade_px,gm:+c.grade_m,grid:c.grade_visivel!==false,fcol:c.nevoa_cor||'#000000',fa:+c.nevoa_opacidade,ver:c.versao||0});
-const mapRow=(m,sc,i)=>({id:m.id,cena_id:sc,arquivo_id:m.i,x:r2n(m.x),y:r2n(m.y),escala:+m.s||1,travado:!!m.l,ordem:i}),
-mapFrom=r=>({id:r.id,i:r.arquivo_id,x:+r.x,y:+r.y,s:+r.escala,l:r.travado?1:0});
+/* abertos (etapa 30): pedaços do mapa que a névoa deixa ver; só vai ao banco quando o mapa já foi cortado */
+const mapRow=(m,sc,i)=>{const o={id:m.id,cena_id:sc,arquivo_id:m.i,x:r2n(m.x),y:r2n(m.y),escala:+m.s||1,travado:!!m.l,ordem:i};if(m.ab!==undefined)o.abertos=m.ab;return o},
+mapFrom=r=>{const o={id:r.id,i:r.arquivo_id,x:+r.x,y:+r.y,s:+r.escala,l:r.travado?1:0};if(r.abertos!==undefined)o.ab=r.abertos;return o};
 const folderRow=f=>({id:f.id,mesa_id:MESA.id,tipo:K2T[f.k]||'chr',nome:f.n||''}),plRow=p=>({id:p.id,mesa_id:MESA.id,nome:p.n||'',faixas:(p.t||[]).filter(isU)});
 function applyScene(s){S.cur=s.id;S.tok=s.tok;S.fg=s.fg;S.maps=s.maps;S.walls=s.walls||(s.walls=[]);S.ints=s.ints||(s.ints=[]);S.luzes=s.luzes||(s.luzes=[]);S.nt=s.nt||0;S.dl=s.dl==null?.92:s.dl;S.gs=s.gs||50;S.gm=s.gm==null?1.5:s.gm;S.grid=s.grid!==false;S.fcol=s.fcol||'#000000';S.fa=s.fa==null?.6:s.fa;WV++}
 const tkSnap=(t,sc)=>{const r=rowTok(t,sc);return{s:sc,k:ss(r),kb:ss({...r,x:0,y:0})}};
@@ -113,7 +115,7 @@ function diffs(){
  const allM=new Set,allT=new Set;
  S.scenes.forEach((s,i)=>{
   if(GER){const r=sceneRow(s,i),k=ss(r);if(LAST.s.get(s.id)!==k){o.sc.push(r);SL(LAST.s,s.id,k)}
-   s.maps.forEach((m,j)=>{allM.add(m.id);if(LIB.get(m.i)&&LIB.get(m.i)._pend)return;const mr=mapRow(m,s.id,j),k2=ss(mr),L=LAST.m.get(m.id);if(!L||L.k!==k2){o.mp.push(mr);SL(LAST.m,m.id,{s:s.id,k:k2})}})}
+   s.maps.forEach((m,j)=>{allM.add(m.id);if(LIB.get(m.i)&&LIB.get(m.i)._pend)return;if(window.LAD)LAD.marca(s,m,k);const mr=mapRow(m,s.id,j),k2=ss(mr),L=LAST.m.get(m.id);if(!L||L.k!==k2){o.mp.push(mr);SL(LAST.m,m.id,{s:s.id,k:k2})}})}
   s.tok.forEach(t=>{allT.add(t.id);if(pendImg(t))return;const L=LAST.t.get(t.id),sn=tkSnap(t,s.id);if(L&&L.k===sn.k)return;
    if(!L){o.tk.push(rowTok(t,s.id));SL(LAST.t,t.id,sn)}
    else if(GER||canEditTok(t)){o.tu.push(rowTok(t,s.id));SL(LAST.t,t.id,sn)}
@@ -185,7 +187,7 @@ function rtCena(p){const e=p.eventType;if(e=='DELETE'){const id=p.old&&p.old.id,
 function rtMapa(p){if(p.eventType=='DELETE'){const id=p.old&&p.old.id;S.scenes.forEach(s=>{const i=s.maps.findIndex(m=>m.id==id);if(i>=0){if(selM===s.maps[i])selM=null;s.maps.splice(i,1)}});LAST.m.delete(id);WV++;draw();dockQ();return}
  const r=p.new,s=scene(r.cena_id);if(!s)return;const n=mapFrom(r),ex=s.maps.find(m=>m.id==n.id),L=LAST.m.get(n.id),k=ss(mapRow(n,s.id,r.ordem||0));
  if(ex){if(L&&ss(mapRow(ex,s.id,r.ordem||0))!==L.k)return;if(L&&L.k===k)return;Object.assign(ex,n)}else s.maps.push(n);
- LAST.m.set(n.id,{s:s.id,k});if(!LIB.has(n.i))loadLib();WV++;draw();dockQ()}
+ LAST.m.set(n.id,{s:s.id,k});if(!LIB.has(n.i))loadLib();else if(window.LAD)LAD.puxar();WV++;draw();dockQ()}
 function rtMesa(p){const n=p.new,antes=MESA.cena_ativa,mov=MESA.jogadores_movem,add=MESA.jogadores_adicionam;Object.assign(MESA,n);try{NUCLEO.mesa(n)}catch(e){}
  if(!GER&&n.cena_ativa!==antes)carregarAtiva();
  if(!GER&&n.jogadores_movem!==mov)toast(n.jogadores_movem?'O mestre liberou o movimento.':'O mestre travou o movimento dos jogadores.');
@@ -197,7 +199,7 @@ function rtMemb(p){const r=p.new||p.old;if(!r||r.user_id!==ME.id)return;
  if(p.eventType=='DELETE'){alert('Você não faz mais parte desta mesa.');localStorage.removeItem('mesa_atual');location.href='ficha.html';return}
  if(p.new&&p.new.papel!==ROLE){toast('Seu papel mudou para '+p.new.papel+'. Recarregando…');setTimeout(()=>location.reload(),900)}}
 async function rtArq(p){if(p.eventType=='DELETE'){LIB.delete(p.old.id);dockQ();draw();return}const a=p.new,ex=LIB.get(a.id);
- if(ex){if(!ex._pend){ex.n=a.nome;ex.fid=a.pasta_id||null;ex.fx=a.efeito?1:0;ex.ky=a.atalho||'';ex.k=T2K[a.tipo]||ex.k;ex._k0=ex.k;if(a.miniatura&&!ex.th)ex.th=a.miniatura}dockQ();return}
+ if(ex){if(!ex._pend){ex.n=a.nome;ex.fid=a.pasta_id||null;ex.fx=a.efeito?1:0;ex.ky=a.atalho||'';ex.k=T2K[a.tipo]||ex.k;ex._k0=ex.k;if(a.miniatura&&!ex.th)ex.th=a.miniatura}if(window.LAD){LAD.rec(ex,a);LAD.puxar()}dockQ();return}
  const r=arqRec(a);await signAll([r]);lazyImg(r);LIB.set(r.id,r);dockQ()}
 /* canal privado: o banco só deixa entrar quem é membro da mesa (etapa 21, políticas em realtime.messages) */
 const PRIV=()=>({config:{private:true,presence:{key:String(ME&&ME.id||'')}}});
@@ -244,5 +246,5 @@ async function nuvemMain(){
   if(GER&&!S.scenes.length){const s={id:uid(),n:'Cena 1',maps:[],tok:[],fg:[],walls:[],nt:0,dl:.92,gs:50,gm:1.5,grid:true,fcol:'#000000',fa:.6};S.scenes.push(s);CLOUD=true;await cloudFlush();CLOUD=false}
   const alvo=scene(GER?(localStorage['mesa_cena_'+m.id]||MESA.cena_ativa):MESA.cena_ativa)||(GER?S.scenes[0]:null);
   if(alvo){applyScene(alvo);HS=[snapJ()];if(!S.maps.length&&GER)dkx=true;if(S.maps.length){fit();pedeFit()}}else{esperaJogador(1)}
-  CLOUD=true;ouvir();nuvemPanel();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');await garanteAtiva();
+  CLOUD=true;ouvir();nuvemPanel();if(window.LAD)LAD.depoisLib();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');await garanteAtiva();
  }catch(e){console.error(e);falta('Erro ao abrir a mesa: '+esc((e&&e.message)||e)+'<br><button onclick="location.reload()">Tentar de novo</button>')}}
