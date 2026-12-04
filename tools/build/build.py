@@ -31,6 +31,7 @@ ORDEM = [
     "p07_interior_luzes",
     "p08_fontes_pwa",
     "p09_area_atalhos",
+    "p10_camadas",
 ]
 
 # Módulos do tabletop carregados no fim do <body> (arquivo, versão). Mudou o arquivo? Suba a versão.
@@ -38,7 +39,7 @@ MODULOS = [
     ("sistemas.js", 10), ("mesa-fx.js", 11), ("mesa-musica.js", 11), ("mesa-dados.js", 10),
     ("mesa-presenca.js", 1), ("mesa-area.js", 1), ("mesa-camera.js", 1), ("mesa-historico.js", 1),
     ("mesa-ficha.js", 3), ("mesa-notas.js", 11), ("mesa-interior.js", 4), ("mesa-luzes.js", 2),
-    ("mesa-exportar.js", 10), ("mesa-restaurar.js", 1), ("mesa-ambiente.js", 1), ("mesa-cinema.js", 1),
+    ("mesa-exportar.js", 10), ("mesa-restaurar.js", 1), ("mesa-ambiente.js", 1), ("mesa-cinema.js", 1), ("mesa-camadas.js", 1),
 ]
 
 

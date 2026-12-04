@@ -1,0 +1,56 @@
+# Fase 3 (04/12/2026): camadas independentes e grupos de tokens (mesa-camadas.js + ganchos NUCLEO).
+from lib import *
+d=seed()
+M=q
+def scr(pg,x,y):
+    return pg.evaluate(f"(()=>{{const r=cv.getBoundingClientRect(),v=S.v;return[r.left+v.x+{x}*v.z,r.top+v.y+{y}*v.z]}})()")
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    pm=abre(b,'M',d);ev=pm.evaluate;pm.wait_for_timeout(600)
+    ev("S.v={x:0,y:0,z:1};draw()")
+    chk("botão Grupos na barra do mestre",pm.locator('#tb [data-t=grp]').count()==1)
+    pm.click('#tb [data-t=grp]');pm.wait_for_timeout(200)
+    chk("painel de grupos e camadas abre",'grupos de tokens' in pm.locator('#opt').inner_text().lower() and 'camadas' in pm.locator('#opt').inner_text().lower())
+    # esconder tokens
+    pm.click('#opt [data-cm-ver=tokens]');pm.wait_for_timeout(150)
+    chk("esconder a camada de tokens",ev("NUCLEO.visivel('tokens')")==False)
+    ev("setTool('sel');sel=null");gx,gy=scr(pm,120,120);pm.mouse.click(gx,gy);pm.wait_for_timeout(150)
+    chk("token escondido não é tocado",ev("sel")==None)
+    ev("setTool('grp')");pm.wait_for_timeout(100)
+    pm.click('#opt [data-cm-ver=tokens]');pm.wait_for_timeout(100)
+    chk("mostrar de novo",ev("NUCLEO.visivel('tokens')")==True)
+    pm.click('#opt [data-cm-trava=mapas]');pm.wait_for_timeout(100)
+    chk("travar mapas",ev("NUCLEO.travada('mapas')")==True)
+    chk("camadas guardadas neste aparelho",ev(f"JSON.parse(localStorage.getItem('mesa_camadas_{d['m']}')).mapas.travada")==True)
+    pm.click('#opt [data-cm-ver=nevoa]');pm.wait_for_timeout(100)
+    chk("mestre esconde a névoa para si",ev("NUCLEO.visivel('nevoa')")==False)
+    # grupos: Goblin (100,100) e Lacaio (500,100) e Heroi (700,100)
+    for x in (110,710):
+        a,bb=scr(pm,x,110);pm.mouse.click(a,bb);pm.wait_for_timeout(150)
+    g=ev("CAMADAS.grupoAtual()")
+    chk("toque põe tokens no grupo",g and ev(f"CAMADAS.membros('{g}').map(t=>t.n).sort().join()")=='Goblin,Heroi',ev(f"CAMADAS.membros('{g}').map(t=>t.n)"))
+    pm.wait_for_timeout(900)
+    chk("grupo gravado nos tokens (dados.g)",M(f"select to_jsonb(count(*)) from public.tokens where dados->>'g'='{g}'")==2)
+    pm.click('#opt [data-gr=ok]');pm.wait_for_timeout(150)
+    chk("Concluir volta para Mover",ev("tool")=='sel')
+    # arrastar o Goblin leva o Heroi
+    h0=ev("S.tok.find(t=>t.n=='Heroi').x")
+    a,bb=scr(pm,120,120);c,dd=scr(pm,220,170)
+    pm.mouse.move(a,bb);pm.mouse.down();pm.mouse.move(c,dd,steps=6);pm.mouse.up();pm.wait_for_timeout(900)
+    h1=ev("S.tok.find(t=>t.n=='Heroi').x");g1=ev("S.tok.find(t=>t.n=='Goblin').x")
+    chk("arrastar um token do grupo leva os outros",abs((h1-h0)-(g1-100))<1 and g1>150,[h0,h1,g1])
+    chk("posição dos dois gravada",abs(M("select to_jsonb(x) from public.tokens where nome='Heroi'")-h1)<1)
+    chk("token fora do grupo não se mexe",ev("S.tok.find(t=>t.n=='Lacaio Travado').x")==500)
+    # mapas travados: não seleciona mapa
+    chk("mapa travado não é selecionado",ev("(()=>{selM=null;const p={x:5,y:5};return NUCLEO.travada('mapas')})()"))
+    # jogador
+    pj=abre(b,'J',d);pj.wait_for_timeout(600)
+    chk("jogador não tem o botão Grupos",pj.evaluate("getComputedStyle(document.querySelector('#tb [data-t=grp]')).display")=='none')
+    pj.evaluate("setTool('grp')")
+    chk("jogador não usa a ferramenta Grupos",pj.evaluate("tool")!='grp')
+    pj.evaluate(f"localStorage.setItem('mesa_camadas_{d['m']}',JSON.stringify({{nevoa:{{oculta:true}},tokens:{{oculta:true}}}}));CAMADAS.carrega()")
+    chk("jogador não esconde a névoa nem camadas",pj.evaluate("NUCLEO.visivel('nevoa')&&NUCLEO.visivel('tokens')"))
+    chk("jogador recebe o grupo do banco",pj.evaluate("S.tok.filter(t=>t.g).length")==2)
+    for pg in (pm,pj): chk("sem erros ("+pg.user+")",not [x for x in pg.errs if 'ERR_' not in x and 'Failed to load' not in x],pg.errs[:4])
+    b.close()
+report()

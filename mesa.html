@@ -100,7 +100,7 @@ body.jog [data-t=fog],body.jog [data-t=wall],body.jog [data-t=int],body.jog [dat
 <input type="file" id="fi" multiple accept="image/*" hidden><input type="file" id="fa" multiple accept="audio/*,video/mp4,.mp3,.mp4,.m4a,.ogg,.wav" hidden><input type="file" id="fbk" accept=".mesa" hidden><input type="file" id="fob" multiple webkitdirectory hidden>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=3"></script>
-<script src="mesa-nucleo.js?v=2"></script>
+<script src="mesa-nucleo.js?v=3"></script>
 <script>
 const VIEW=location.hash=='#view';if(VIEW)document.body.classList.add('v');
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),HZ=COARSE?24:16;
@@ -395,17 +395,17 @@ function render(){const cw=cv.clientWidth,ch=cv.clientHeight,Q=S.q=='n'?Math.min
 const sz=(c,k)=>{const a=Math.max(1,Math.round(cw*k)),b=Math.max(1,Math.round(ch*k));if(c.width!=a||c.height!=b){c.width=a;c.height=b;return 1}return 0};sz(cv,Q);
 x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle='#1d2133';x.fillRect(0,0,cv.width,cv.height);x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);
 const VX0=-v.x/v.z,VY0=-v.y/v.z,VX1=(cw-v.x)/v.z,VY1=(ch-v.y)/v.z;
-S.maps.forEach(m=>{const r=mrect(m),im=(LIB.get(m.i)||{}).img;if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;if(im&&im.complete&&im.width)x.drawImage(mip(im,r.w*v.z*Q),r.x,r.y,r.w,r.h);else{x.fillStyle='#242941';x.fillRect(r.x,r.y,r.w,r.h)}});
-NUCLEO.desenha('mapas',x,v,Q,VX0,VY0,VX1,VY1);
-if(S.grid&&g*v.z>=5){const X0=-v.x/v.z,Y0=-v.y/v.z,X1=(cw-v.x)/v.z,Y1=(ch-v.y)/v.z;x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1/v.z;x.beginPath();for(let i=Math.floor(X0/g)*g;i<=X1;i+=g){x.moveTo(i,Y0);x.lineTo(i,Y1)}for(let j=Math.floor(Y0/g)*g;j<=Y1;j+=g){x.moveTo(X0,j);x.lineTo(X1,j)}x.stroke()}
-ordT().forEach(t=>{if(VIEW&&t.hid)return;const m=LIB.get(t.dn&&t.di?t.di:t.i),bw=t.z*g,cx=t.x+bw/2,cy=t.y+bw/2,by=t.y+bw+3;if(t.x+bw<VX0-3*g||t.x>VX1+3*g||t.y+bw+24<VY0||t.y-g>VY1)return;x.globalAlpha=(t.hid?.4:1)*(t.dn&&!t.di?.65:1);
+S.maps.forEach(m=>{if(!NUCLEO.visivel('mapas'))return;const r=mrect(m),im=(LIB.get(m.i)||{}).img;if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;if(im&&im.complete&&im.width)x.drawImage(mip(im,r.w*v.z*Q),r.x,r.y,r.w,r.h);else{x.fillStyle='#242941';x.fillRect(r.x,r.y,r.w,r.h)}});
+if(NUCLEO.visivel('interiores'))NUCLEO.desenha('mapas',x,v,Q,VX0,VY0,VX1,VY1);
+if(S.grid&&NUCLEO.visivel('grade')&&g*v.z>=5){const X0=-v.x/v.z,Y0=-v.y/v.z,X1=(cw-v.x)/v.z,Y1=(ch-v.y)/v.z;x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1/v.z;x.beginPath();for(let i=Math.floor(X0/g)*g;i<=X1;i+=g){x.moveTo(i,Y0);x.lineTo(i,Y1)}for(let j=Math.floor(Y0/g)*g;j<=Y1;j+=g){x.moveTo(X0,j);x.lineTo(X1,j)}x.stroke()}
+ordT().forEach(t=>{if(VIEW&&t.hid)return;if(!NUCLEO.visivel('tokens'))return;const m=LIB.get(t.dn&&t.di?t.di:t.i),bw=t.z*g,cx=t.x+bw/2,cy=t.y+bw/2,by=t.y+bw+3;if(t.x+bw<VX0-3*g||t.x>VX1+3*g||t.y+bw+24<VY0||t.y-g>VY1)return;x.globalAlpha=(t.hid?.4:1)*(t.dn&&!t.di?.65:1);
 if(m&&m.img&&m.img.complete&&m.img.width){const k=Math.min(bw/m.img.width,bw/m.img.height),a=m.img.width*k,h=m.img.height*k;x.save();x.translate(cx,cy);if(t.r||(t.dn&&!t.di))x.rotate(((t.r||0)+(t.dn&&!t.di?90:0))*Math.PI/180);x.drawImage(mip(m.img,a*v.z*Q),-a/2,-h/2,a,h);x.restore()}else{x.fillStyle='#bb99ff';x.fillRect(t.x,t.y,bw,bw)}
 if(t.dn){x.strokeStyle='#e44';x.lineWidth=Math.max(2,bw*.07);x.lineCap='round';x.beginPath();x.moveTo(t.x+bw*.06,t.y+bw*.06);x.lineTo(t.x+bw*.3,t.y+bw*.3);x.moveTo(t.x+bw*.3,t.y+bw*.06);x.lineTo(t.x+bw*.06,t.y+bw*.3);x.stroke()}
 if(!VIEW&&t.bar&&(GER||canEditTok(t))){bar(t.x,by,bw,t.hp/t.pv,'#e44');bar(t.x,by+7,bw,t.mn/t.mm,'#b980ff');if(t.sm>0)bar(t.x,by+14,bw,t.sn/t.sm,'#44aaff')}else if((VIEW||!GER)&&t.sv)bar(t.x,by,bw,t.hp/t.pv,'#e44');
 if(!VIEW){x.font=`${g*.24}px sans-serif`;x.textAlign='center';x.fillStyle='#000';x.fillText(t.n,cx+1/v.z,t.y-3);x.fillStyle='#fff';x.fillText(t.n,cx,t.y-4)}x.globalAlpha=1});
 if(S.nt){const lg=VIEW?S.lg||[]:lightsData(),sig=[QD,WV,lg.map(L=>[L.cx,L.cy,L.R,L.la,L.ld,L.p.length,L.p[0]&&L.p[0][0],L.a].join()).join(';')].join('|');if(sig!==DK){DK=sig;CAM.d.sig=null}camada(CAM.d,dcv,sig,QD,cw,ch,v,(s,ox,oy)=>drawDarkLayer(lg,{z:s,x:ox,y:oy},1));const L=CAM.d;x.save();x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.globalAlpha=pv?S.dl:Math.min(S.dl,.6);x.drawImage(dcv,L.X,L.Y,dcv.width/L.s,dcv.height/L.s);x.restore();NUCLEO.desenha('luz',x,v,Q,lg)}
 const fkey=[QF,WV,S.fcol].join();if(fkey!==FK){FK=fkey;CAM.f.sig=null}if(S.fg.length)camada(CAM.f,fcv,fkey,QF,cw,ch,v,(sc,ox,oy)=>{f.setTransform(1,0,0,1,0,0);f.globalCompositeOperation='source-over';f.clearRect(0,0,fcv.width,fcv.height);f.setTransform(sc,0,0,sc,ox,oy);S.fg.forEach(s=>{f.globalCompositeOperation=s.c?'destination-out':'source-over';f.fillStyle=f.strokeStyle=S.fcol;const P=path(s);if(s.t=='b'){f.lineWidth=s.w;f.lineCap=f.lineJoin='round';f.stroke(P)}else f.fill(P)})});
-if(S.fg.length){const L=CAM.f;x.save();x.globalAlpha=pv?1:S.fa;if(Math.abs(v.z*Q/L.s-1)<1e-6){x.setTransform(1,0,0,1,0,0);x.drawImage(fcv,Math.round((L.X*v.z+v.x)*Q),Math.round((L.Y*v.z+v.y)*Q))}else{x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.drawImage(fcv,L.X,L.Y,fcv.width/L.s,fcv.height/L.s)}x.restore()}
+if(S.fg.length&&(VIEW||!GER||NUCLEO.visivel('nevoa'))){const L=CAM.f;x.save();x.globalAlpha=pv?1:S.fa;if(Math.abs(v.z*Q/L.s-1)<1e-6){x.setTransform(1,0,0,1,0,0);x.drawImage(fcv,Math.round((L.X*v.z+v.x)*Q),Math.round((L.Y*v.z+v.y)*Q))}else{x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.drawImage(fcv,L.X,L.Y,fcv.width/L.s,fcv.height/L.s)}x.restore()}
 NUCLEO.desenha('marcas',x,v);if(!VIEW&&(tool=='wall'||S.nt)){x.save();x.globalAlpha=tool=='wall'?1:.35;x.lineWidth=3/v.z;x.lineCap='round';[['#ffb347',w=>!w.d&&!w.a],['#ff9f43',w=>!w.d&&w.a],['#4fc3ff',w=>w.d&&!w.o],['#6dd36d',w=>w.d&&w.o]].forEach(([c,fn],bi)=>{x.strokeStyle=c;x.setLineDash(bi==3?[6/v.z,5/v.z]:[]);x.beginPath();S.walls.forEach(s=>{if(fn(s)){x.moveTo(s.x1,s.y1);x.lineTo(s.x2,s.y2)}});x.stroke()});x.restore()}
 if(wc&&!VIEW){x.strokeStyle=wc.d?'#4fc3ff':'#ffb347';x.lineWidth=3/v.z;x.setLineDash([8/v.z,5/v.z]);x.beginPath();wc.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.lineTo(mp.x,mp.y);x.stroke();x.setLineDash([])}
 if(!VIEW){const o=(sel&&!canEditTok(sel))?null:(sel||selM);if(o){const r=RC(o),hs=HZ/v.z;x.strokeStyle='#bb99ff';x.lineWidth=2/v.z;x.setLineDash([6/v.z,4/v.z]);x.strokeRect(r.x,r.y,r.w,r.h);x.setLineDash([]);x.fillStyle='#bb99ff';if(sel||!selM.l)x.fillRect(r.x+r.w-hs/2,r.y+r.h-hs/2,hs,hs);if(sel){const q=rotH(sel);x.beginPath();x.moveTo(r.x+r.w/2,r.y);x.lineTo(q.x,q.y);x.stroke();x.beginPath();x.arc(q.x,q.y,hs*.55,0,7);x.fill()}}}
@@ -421,9 +421,9 @@ if(PT.size==2){const[a,b]=[...PT.values()];drag={k:'pinch',d:Math.hypot(a.client
 const p=w(e),pan={k:'pan',sx:e.clientX-S.v.x,sy:e.clientY-S.v.y},now=Date.now(),dbl=now-LT<350&&Math.hypot(e.clientX-LX,e.clientY-LY)<25;LT=now;LX=e.clientX;LY=e.clientY;
 if(e.button>0)drag=pan;
 else if(tool=='sel'){if(sel&&canEditTok(sel)){const q=rotH(sel);if(Math.hypot(p.x-q.x,p.y-q.y)<HZ/S.v.z){drag={k:'rot'};draw();return}}const o=sel?(canEditTok(sel)?sel:null):(selM&&GER&&!selM.l?selM:null);if(o){const r=RC(o),h=HZ/S.v.z;if(Math.abs(p.x-(r.x+r.w))<h&&Math.abs(p.y-(r.y+r.h))<h){drag={k:'rs',o};draw();return}}
-const t=ordT().reverse().find(t=>hit(RCT(t),p));
+const t=NUCLEO.travada('tokens')||!NUCLEO.visivel('tokens')?null:ordT().reverse().find(t=>hit(RCT(t),p));
 if(t){if(sel!==t)tmTab='g';tmOpen=!!(dbl&&sel===t&&canEditTok(t));sel=t;selM=null;if(canMove(t))drag={k:'tok',dx:p.x-t.x,dy:p.y-t.y};else{drag=null;toast(t.lk?'Token travado pelo mestre.':'O mestre travou o movimento dos jogadores.')}if(!HINT&&canEditTok(t)){HINT=1;toast('Dois toques rápidos no token abrem as configurações dele.')}}
-else{const m=GER?[...S.maps].reverse().find(m=>hit(mrect(m),p)):null;if(m&&dbl){selM=m;sel=null;drag=null;tmOpen=true}else if(m&&!m.l){tmOpen=false;selM=m;sel=null;drag={k:'map',dx:p.x-m.x,dy:p.y-m.y}}else{tmOpen=false;sel=selM=null;drag=pan}}ui()}
+else{const m=GER&&!NUCLEO.travada('mapas')&&NUCLEO.visivel('mapas')?[...S.maps].reverse().find(m=>hit(mrect(m),p)):null;if(m&&dbl){selM=m;sel=null;drag=null;tmOpen=true}else if(m&&!m.l){tmOpen=false;selM=m;sel=null;drag={k:'map',dx:p.x-m.x,dy:p.y-m.y}}else{tmOpen=false;sel=selM=null;drag=pan}}ui()}
 else if(tool=='wall')wallDown(p,dbl);
 else if(NUCLEO.F[tool])NUCLEO.down(tool,p,dbl);
 else if(tool=='rul'){ruler={a:p,b:p};drag={k:'rul'}}
@@ -434,7 +434,7 @@ draw()};
 onpointermove=e=>{if(VIEW&&!drag)return;if(PT.has(e.pointerId))PT.set(e.pointerId,e);const p=w(e);mp=p;if(cur&&cur.t=='p')draw();if(!drag)return;
 if(drag.k=='pinch'&&PT.size==2){const[a,b]=[...PT.values()],dd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2,r=cv.getBoundingClientRect(),v=S.v,k=dd/drag.d,wx=(drag.mx-r.left-v.x)/v.z,wy=(drag.my-r.top-v.y)/v.z;v.z*=k;v.x=mx-r.left-wx*v.z;v.y=my-r.top-wy*v.z;drag.d=dd;drag.mx=mx;drag.my=my}
 else if(drag.k=='pan'){S.v.x=e.clientX-drag.sx;S.v.y=e.clientY-drag.sy}
-else if(drag.k=='tok'){sel.x=p.x-drag.dx;sel.y=p.y-drag.dy;sync()}
+else if(drag.k=='tok'){const ox=sel.x,oy=sel.y;sel.x=p.x-drag.dx;sel.y=p.y-drag.dy;NUCLEO.moveu(sel,sel.x-ox,sel.y-oy);sync()}
 else if(drag.k=='map'){selM.x=p.x-drag.dx;selM.y=p.y-drag.dy;sync()}
 else if(drag.k=='rot'){const bw=sel.z*S.gs;let a=Math.atan2(p.y-(sel.y+bw/2),p.x-(sel.x+bw/2))*180/Math.PI+90;if(!e.shiftKey)a=Math.round(a/15)*15;sel.r=((a%360)+360)%360;sync()}
 else if(drag.k=='rs'){const o=drag.o;if(o.s!==undefined){const im=(LIB.get(o.i)||{}).img,bw=im&&im.width||500;o.s=Math.max(.05,(p.x-o.x)/bw)}else o.z=Math.max(.25,Math.round((p.x-o.x)/S.gs*4)/4);sync()}
@@ -680,4 +680,4 @@ for(const q of L){if(!/^(audio\/|video\/mp4)/.test(q.type)&&!/\.(mp3|mp4|m4a|ogg
 const p=curPl();if(tg=='pl'&&p)p.t.push(...ids);if(bad)toast(bad+' arquivo(s) ignorado(s): use mp3, mp4, m4a, ogg ou wav.');save();mpr();if(noDB)toast(NODB)};
 /* início */
 nuvemMain();
-</script><script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=11"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=1"></script><script src="mesa-area.js?v=1"></script><script src="mesa-camera.js?v=1"></script><script src="mesa-historico.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=4"></script><script src="mesa-luzes.js?v=2"></script><script src="mesa-exportar.js?v=10"></script><script src="mesa-restaurar.js?v=1"></script><script src="mesa-ambiente.js?v=1"></script><script src="mesa-cinema.js?v=1"></script></body></html>
+</script><script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=11"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=1"></script><script src="mesa-area.js?v=1"></script><script src="mesa-camera.js?v=1"></script><script src="mesa-historico.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=4"></script><script src="mesa-luzes.js?v=2"></script><script src="mesa-exportar.js?v=10"></script><script src="mesa-restaurar.js?v=1"></script><script src="mesa-ambiente.js?v=1"></script><script src="mesa-cinema.js?v=1"></script><script src="mesa-camadas.js?v=1"></script></body></html>
