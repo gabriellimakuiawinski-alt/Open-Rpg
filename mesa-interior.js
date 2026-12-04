@@ -125,4 +125,8 @@ document.addEventListener('click',e=>{
  if(!b||(!b.closest('#opt')&&!b.closest('#ew')))return;
  e.stopPropagation();agir(b.dataset.int,b.dataset.iid)
 },true);
+
+/* ganchos do núcleo (mesa-nucleo.js): ferramenta Interior e desenho */
+NUCLEO.ferramenta('int',{soMestre:1,opts:()=>INT.opts(),down:(p,d)=>INT.down(p,d),move:p=>INT.move(p),up:(d,p)=>INT.up(d,p)});
+NUCLEO.camada('mapas',(...a)=>INT.draw(...a));NUCLEO.camada('marcas',(x,v)=>INT.marks(x,v));
 })();

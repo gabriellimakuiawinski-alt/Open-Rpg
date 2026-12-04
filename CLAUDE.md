@@ -22,7 +22,7 @@ Site: https://gabriellimakuiawinski-alt.github.io/Open-Rpg/ (GitHub Pages, branc
 - Testes rodam sozinhos no GitHub Actions em todo PR (`tools/tests/ci.sh`); só mesclar com o check verde. Teste novo entra num grupo do `.github/workflows/testes.yml`.
 - Tabela nova com dados de usuário: gatilhos `limite_tamanho` e `limite_ritmo` (etapa 22, docs/banco.md).
 - **Nunca** chave `secret`/`service_role` nem senha de banco no código. Só a chave *publishable* (em `comum.js`). Quem protege os dados é o RLS.
-- **`mesa.html` é GERADO** por `python3 tools/build/build.py` (a partir de `tools/build/original/` + `nuvem.js`). Não edite o `mesa.html` à mão: mude `build.py`/`nuvem.js` ou os módulos `mesa-*.js` e regenere.
+- **`mesa.html` é GERADO** por `python3 tools/build/build.py` (a partir de `tools/build/original/` + `nuvem.js` + as partes de `tools/build/partes/`). Não edite o `mesa.html` à mão. Recurso novo no tabletop: módulo `mesa-*.js` com os ganchos do `NUCLEO` (`mesa-nucleo.js`, docs/mesa.md); `rep()` novo só sem gancho, na parte do assunto. Versões dos módulos: lista `MODULOS` do `build.py`.
 - Mudou CSS/JS? Suba o `?v=N` nas tags (no `index.html`, `ficha.html` e nas injeções do `build.py`), senão o celular fica com cache antigo.
 - Arquivos que o usuário enviar são originais: trabalhe numa cópia.
 - SQL novo: arquivo `schema_etapaN*.sql` **re-executável** (`if not exists`, `create or replace`, `drop policy if exists`). O MCP do Supabase costuma dar "cancelled": o usuário roda o SQL manualmente no SQL Editor. Diga a ordem exata.

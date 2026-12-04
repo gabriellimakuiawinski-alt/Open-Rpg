@@ -1,0 +1,40 @@
+/* Núcleo do tabletop: ganchos para módulos (Fase 2, 04/12/2026).
+   Carregado no <head> do mesa.html, antes do script principal, então sempre existe.
+   Um módulo novo (mesa-*.js) se liga aqui em vez de pedir um rep() novo no build.py:
+
+   NUCLEO.ferramenta(id, {soMestre, opts(), down(p,dbl), move(p), up(drag,pontoSolto)})
+     Ferramenta da barra (botão data-t="<id>"). Enquanto o dedo arrasta, drag.k = id.
+   NUCLEO.camada(ponto, fn)     desenho extra num ponto fixo do quadro:
+     'mapas'  (x,v,Q,VX0,VY0,VX1,VY1)  logo depois dos mapas, antes da grade e dos tokens
+     'marcas' (x,v)                    marcas do mestre, antes das paredes e da régua
+     'luz'    (x,v,Q,lg)               por cima da escuridão (brilho colorido)
+   NUCLEO.fonteLuz(fn)          fn() devolve luzes extras no formato de lightsData():
+     {cx,cy,R,la(graus, 360 = todas as direções),ld(radianos),p:vis(cx,cy,R,S.walls),c:'#cor',a:0..1}
+     luz sem cx/cy/R/p válidos é ignorada
+
+   Um erro dentro de um gancho vai para o console e não derruba o desenho da mesa. */
+(function(){
+  'use strict';
+  const F=Object.create(null),C={mapas:[],marcas:[],luz:[]},LZ=[];
+  const vistos=new Set;/* o mesmo erro a cada quadro encheria o console: mostra uma vez */
+  const erro=(onde,e)=>{try{const k=onde+'|'+(e&&e.message);if(vistos.has(k)||vistos.size>200)return;vistos.add(k);console.error('[NUCLEO] '+onde+': '+(e&&e.message),e)}catch(_){}};
+  /* formato de lightsData(): centro, raio, abertura, direção e polígono de visão (vis()) */
+  const num=n=>typeof n=='number'&&isFinite(n),luzOk=L=>!!L&&num(L.cx)&&num(L.cy)&&num(L.R)&&L.R>0&&Array.isArray(L.p);
+  const N=window.NUCLEO={
+    F,
+    ferramenta(id,def){
+      if(!/^[a-z][a-z0-9_]{0,15}$/.test(id)||!def||typeof def.down!='function')throw new Error('NUCLEO.ferramenta: definição inválida para '+id);
+      if(['sel','fog','rul','wall'].includes(id))throw new Error('NUCLEO.ferramenta: '+id+' é do tabletop');
+      F[id]=def;return def},
+    camada(ponto,fn){if(!C[ponto])throw new Error('NUCLEO.camada: ponto desconhecido '+ponto);if(typeof fn=='function'&&!C[ponto].includes(fn))C[ponto].push(fn)},
+    fonteLuz(fn){if(typeof fn=='function'&&!LZ.includes(fn))LZ.push(fn)},
+    // ---- chamados pelo tabletop (mesa.html) ----
+    soMestre:t=>!!(F[t]&&F[t].soMestre),
+    opts(t){try{return F[t].opts?F[t].opts():''}catch(e){erro('opts '+t,e);return''}},
+    down(t,p,dbl){try{F[t].down(p,dbl)}catch(e){erro('down '+t,e)}},
+    move(t,p){try{F[t].move&&F[t].move(p)}catch(e){erro('move '+t,e)}},
+    up(d,p){try{F[d.k].up&&F[d.k].up(d,p)}catch(e){erro('up '+d.k,e)}},
+    desenha(ponto,...a){const L=C[ponto];for(let i=0;i<L.length;i++){const x=a[0];x.save();try{L[i](...a)}catch(e){erro('camada '+ponto,e)}x.restore()}},
+    luzes(){let r=[];for(const f of LZ){try{const v=f();if(Array.isArray(v))r=r.concat(v.filter(luzOk))}catch(e){erro('luz',e)}}return r}
+  };
+})();

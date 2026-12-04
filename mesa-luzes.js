@@ -113,4 +113,8 @@ document.addEventListener('change',e=>{
  const t=e.target;if(!t.dataset||!('lzi' in t.dataset)||!t.closest('#opt'))return;
  e.stopPropagation();save();opts()
 },true);
+
+/* ganchos do núcleo (mesa-nucleo.js): ferramenta Luz fixa, marcas, brilho e fonte de luz */
+NUCLEO.ferramenta('lz',{soMestre:1,opts:()=>LUZ.opts(),down:p=>LUZ.down(p),move:p=>LUZ.move(p),up:d=>LUZ.up(d)});
+NUCLEO.camada('marcas',(x,v)=>LUZ.marks(x,v));NUCLEO.camada('luz',(...a)=>LUZ.tint(...a));NUCLEO.fonteLuz(()=>LUZ.fixas());
 })();

@@ -2,6 +2,14 @@
 
 Mapa com cenas, tokens, fog/escuridão, paredes e luzes, biblioteca de arquivos, log, anotações do mestre. Base: `tools/build/original/mesa-paranormal-v10.html` + camada de nuvem (`tools/build/nuvem.js`).
 
+## Núcleo e ganchos (04/12/2026, Fase 2)
+`mesa-nucleo.js` é carregado no `<head>` (antes do script principal), então `window.NUCLEO` sempre existe. **Recurso novo no tabletop = módulo `mesa-*.js` que usa estes ganchos**, sem `rep()` novo no `build.py`:
+- `NUCLEO.ferramenta(id,{soMestre,opts(),down(p,dbl),move(p),up(drag,ponto)})` — ferramenta da barra. `id` em minúsculas (até 16 letras); `sel`, `fog`, `rul` e `wall` são do tabletop e não podem ser trocados. Para receber `move`/`up`, o `down` põe `drag={k:id,...}`. `soMestre:1` = jogador não consegue `setTool(id)` (o botão ainda precisa de `body.jog [data-t=id]{display:none}` no CSS do módulo). O botão (`<button data-t="id">`) ainda é estático no `build.py` para interior e luzes; módulo novo pode criar o próprio.
+- `NUCLEO.camada(ponto,fn)` — desenho extra: `'mapas'` `(x,v,Q,VX0,VY0,VX1,VY1)` logo depois dos mapas (antes de grade e tokens); `'marcas'` `(x,v)` marcas do mestre (antes das paredes e da régua); `'luz'` `(x,v,Q,lg)` por cima da escuridão. Cada gancho roda entre `save()`/`restore()`.
+- `NUCLEO.fonteLuz(fn)` — luzes extras no formato de `lightsData()` (`{cx,cy,R,la,ld,p:vis(...),c,a}`); fora do formato é ignorada.
+- Erro dentro de um gancho vai uma vez para o console (`[NUCLEO] ...`) e não derruba o desenho. Interior (`int`) e Luz fixa (`lz`) já usam os ganchos. Teste t56.
+- O `build.py` agora é só o orquestrador: corta o original por **assinatura de linha** (não por número) e aplica as partes de `tools/build/partes/` na ordem de `ORDEM` (cabeçalho, nuvem, permissões, ficha/dados, desempenho, luz pelo inventário, interior/luzes, fontes/PWA, área/atalhos). A lista de módulos e versões fica em `MODULOS`. Ver docs/arquitetura.md.
+
 ## Módulos (carregados por `?v=N` injetado em `build.py`)
 - `mesa-fx.js` — canvas `#fx` por cima do mapa: `MesaFX.onda/burst`, anel de seleção, poeira, cortina ao trocar de cena, overlay do resultado de dado (lê o 1º segmento antes do `<br>` em `#log`). Desligado com `prefers-reduced-motion`.
 - `mesa-ficha.js` — ficha e inventário no tabletop: no menu do token ligado a ficha (campanha OP), dono e mestre rolam perícia, atacam/rolam dano, equipam e usam itens (grava `personagens.dados` lendo o mais recente antes). Usa `SIS` (mesmos números da ficha). `PERS` agora guarda o `dados` completo.
