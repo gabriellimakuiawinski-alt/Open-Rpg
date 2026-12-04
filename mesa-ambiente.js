@@ -4,6 +4,8 @@
    - sons de ambiente: até 4 faixas em laço ao mesmo tempo, cada uma com volume, entrando e saindo suave
    - presets prontos e presets do mestre
    O que vale fica em mesas.ambiente (só o mestre grava; os jogadores recebem pelo tempo real da mesa).
+   - áudio espacial (Fase 4): fontes de som presas num ponto do mapa (cachoeira, fogueira, rádio…); cada um ouve
+     mais alto quanto mais perto o seu token estiver (o mestre ouve pelo centro da tela). Ferramenta "Som no mapa".
    Usa só os ganchos do NUCLEO (mesa-nucleo.js). */
 (function(){
 'use strict';
@@ -33,9 +35,12 @@ function limpa(a){a=a&&typeof a=='object'&&!Array.isArray(a)?a:{};
   const sons=(Array.isArray(a.sons)?a.sons:[]).filter(x=>x&&uuidOk(x.id)).slice(0,4).map(x=>({id:x.id,vol:num(x.vol,.6)}));
   const pres=(Array.isArray(a.presets)?a.presets:[]).slice(0,20).map(p=>({n:String(p&&p.n||'').slice(0,40),clima:ok(p&&p.clima,CLIMAS),int:num(p&&p.int,.5),hora:ok(p&&p.hora,HORAS),
     sons:(Array.isArray(p&&p.sons)?p.sons:[]).filter(x=>x&&uuidOk(x.id)).slice(0,4).map(x=>({id:x.id,vol:num(x.vol,.6)}))})).filter(p=>p.n);
-  return{clima:ok(a.clima,CLIMAS),int:num(a.int,.5),hora:ok(a.hora,HORAS),sons,presets:pres,fade:a.fade===false?false:true}}
+  const nn=(v,d)=>typeof v=='number'&&isFinite(v)?v:d;
+  const fontes=(Array.isArray(a.fontes)?a.fontes:[]).filter(x=>x&&uuidOk(x.id)&&uuidOk(x.som)&&uuidOk(x.cena)).slice(0,12)
+    .map(x=>({id:x.id,som:x.som,cena:x.cena,x:Math.max(-1e6,Math.min(1e6,nn(x.x,0))),y:Math.max(-1e6,Math.min(1e6,nn(x.y,0))),r:Math.max(1,Math.min(60,nn(x.r,8))),vol:num(x.vol,.8)}));
+  return{clima:ok(a.clima,CLIMAS),int:num(a.int,.5),hora:ok(a.hora,HORAS),sons,presets:pres,fade:a.fade===false?false:true,fontes}}
 let A=limpa(null);
-function aplica(novo){const ant=A;A=limpa(novo);if(A.clima!==ant.clima||A.int!==ant.int)reinicia();tinta();sons();painel();pilula()}
+function aplica(novo){const ant=A;A=limpa(novo);if(A.clima!==ant.clima||A.int!==ant.int)reinicia();tinta();sons();fontes();painel();pilula()}
 
 /* ---------- gravar (só o mestre da mesa) ---------- */
 let gt=0;
@@ -43,7 +48,7 @@ function grava(){if(!DONO)return;clearTimeout(gt);gt=setTimeout(async()=>{
   const{error}=await sb.from('mesas').update({ambiente:A}).eq('id',MESA.id).select('id');
   if(error){if(/ambiente/.test(error.message||''))toast('A ambientação precisa do SQL da etapa 26 no Supabase.');else toast('Não salvei a ambientação: '+error.message)}
   else NUCLEO.envia('ambiente',{v:Date.now()})},250)}
-function muda(f){f(A);A=limpa(A);reinicia();tinta();sons();painel();pilula();grava()}
+function muda(f){f(A);A=limpa(A);reinicia();tinta();sons();fontes();painel();pilula();grava()}
 
 /* ---------- tela: filtro de hora e partículas ---------- */
 let tint=null,cvp=null,ctx=null,P=[],raf=0,ult=0,flash=0;
@@ -155,16 +160,65 @@ function desliza(e){const t=e.target;if(t.dataset.ambVol!=null){e.stopPropagatio
 let pil=null;
 function pilula(){
   if(DONO||(typeof VIEW!='undefined'&&VIEW))return;
-  const tem=!!(A.clima||A.hora||A.sons.length);
+  const tem=!!(A.clima||A.hora||A.sons.length||A.fontes.some(x=>x.cena===S.cur));
   if(!pil){pil=document.createElement('div');pil.id='mx-ambp';pil.className='hid';document.body.append(pil);
     pil.addEventListener('input',e=>{if(e.target.dataset.v!=null){volAmb=+e.target.value;ls.set('mesa_vol_ambiente',volAmb);sons()}});
     pil.addEventListener('change',e=>{if(e.target.dataset.q!=null){qual=e.target.value;ls.set('mesa_clima_qual',qual);reinicia()}})}
   pil.classList.toggle('hid',!tem);if(!tem)return;
   const c=(CLIMAS.find(x=>x[0]===A.clima)||[])[1],h=(HORAS.find(x=>x[0]===A.hora)||[])[1];
-  pil.innerHTML=`<span class="nm">${esc([A.clima?c:'',A.hora?h:'',A.sons.length?'sons de ambiente':''].filter(Boolean).join(' · '))}</span>`
-    +(A.sons.length?`<input type="range" min="0" max="1" step="0.05" value="${volAmb}" data-v aria-label="Volume do ambiente">`:'')
+  pil.innerHTML=`<span class="nm">${esc([A.clima?c:'',A.hora?h:'',A.sons.length||A.fontes.some(x=>x.cena===S.cur)?'sons de ambiente':''].filter(Boolean).join(' · '))}</span>`
+    +(A.sons.length||A.fontes.length?`<input type="range" min="0" max="1" step="0.05" value="${volAmb}" data-v aria-label="Volume do ambiente">`:'')
     +(A.clima?`<select data-q aria-label="Qualidade dos efeitos">${QUAL.map(([k,n])=>`<option value="${k}" ${qual===k?'selected':''}>Efeitos: ${n}</option>`).join('')}</select>`:'')
     +(bloqueado?'<small>toque na tela para ouvir</small>':'')}
+
+/* ---------- áudio espacial: fontes de som no mapa ---------- */
+const FT=new Map; // id -> {a:Audio, som}
+function ouvinte(){
+  const g=S.gs||50,meu=typeof ME!='undefined'&&ME?ME.id:null;
+  if(!(typeof GER!='undefined'&&GER)&&meu){ // o token do jogador: o da ficha dele, senão um que ele pôs
+    const t=S.tok.find(t=>t.pj&&typeof PERS!='undefined'&&PERS.get&&(PERS.get(t.pj)||{}).user_id===meu)||S.tok.find(t=>t.cb===meu&&!t.hid);
+    if(t){const z=(t.z||1)*g;return{x:t.x+z/2,y:t.y+z/2}}}
+  const v=S.v,w=(typeof cv!='undefined'&&cv.clientWidth)||innerWidth,h=(typeof cv!='undefined'&&cv.clientHeight)||innerHeight;
+  return{x:(w/2-v.x)/v.z,y:(h/2-v.y)/v.z}}
+function volFonte(f,o){const g=S.gs||50,d=Math.hypot(f.x-o.x,f.y-o.y)/g,k=Math.max(0,1-d/f.r);return mudoGeral()?0:f.vol*volAmb*Math.pow(k,1.5)}
+async function fontes(){
+  if(typeof VIEW!='undefined'&&VIEW)return;
+  const aqui=A.fontes.filter(f=>f.cena===S.cur),ids=new Set(aqui.map(f=>f.id));
+  for(const[id,o]of FT)if(!ids.has(id)||o.som!==(aqui.find(f=>f.id===id)||{}).som){FT.delete(id);rampa(o.a,0,800,()=>{try{o.a.pause()}catch(e){}})}
+  for(const f of aqui){if(FT.has(f.id))continue;const o={a:new Audio(),som:f.som};o.a.loop=true;o.a.volume=0;FT.set(f.id,o);
+    try{o.a.src=await urlDe(f.som);if(FT.get(f.id)!==o)continue;await o.a.play()}catch(e){if(e&&e.name=='NotAllowedError')bloqueado=true}}
+  espacial()}
+let espT=0;
+function espacial(){clearTimeout(espT);if(!FT.size)return;const o=ouvinte();
+  for(const f of A.fontes){const t=FT.get(f.id);if(t)rampa(t.a,volFonte(f,o),300)}
+  espT=setTimeout(espacial,350)}
+let fsel=null;
+NUCLEO.ferramenta('som3d',{soMestre:1,
+  opts(){const AU_=audios(),f=fsel&&A.fontes.find(x=>x.id===fsel);
+    return`<h5>Som no mapa</h5><p class="m">Toque no mapa para pôr uma fonte de som. Quem está perto ouve mais alto (o jogador ouve pelo token dele).</p>
+${f?`<label>Som <select data-f3="som">${AU_.map(x=>`<option value="${esc(x.id)}" ${x.id===f.som?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+<label>Alcance (quadrados) <input type="number" min="1" max="60" step="1" value="${f.r}" data-f3="r"></label>
+<label>Volume <input type="range" min="0" max="1" step="0.05" value="${f.vol}" data-f3="vol"></label>
+<div class="q"><button data-f3a="tira">Tirar esta fonte</button></div>`:AU_.length?'':'<p class="m">Envie um áudio na aba de música primeiro.</p>'}
+<p class="m">${A.fontes.filter(x=>x.cena===S.cur).length} fonte(s) nesta cena (máximo 12 na mesa).</p>`},
+  down(p){const g=S.gs||50,perto=A.fontes.find(f=>f.cena===S.cur&&Math.hypot(f.x-p.x,f.y-p.y)<g*.6);
+    if(perto){fsel=perto.id;drag={k:'som3d',id:perto.id};refazOpt();return}
+    const AU_=audios();if(!AU_.length){toast('Envie um áudio na aba de música primeiro.');return}if(A.fontes.length>=12){toast('Máximo de 12 fontes de som na mesa.');return}
+    const id=crypto.randomUUID?crypto.randomUUID():null;if(!id)return;
+    muda(a=>{a.fontes.push({id,som:AU_[0].id,cena:S.cur,x:p.x,y:p.y,r:8,vol:.8})});fsel=id;drag={k:'som3d',id};refazOpt()},
+  move(p){const f=drag&&A.fontes.find(x=>x.id===drag.id);if(f){f.x=p.x;f.y=p.y;draw()}},
+  up(d){if(d&&d.id){A=limpa(A);grava();espacial()}}});
+NUCLEO.botao('som3d',{titulo:'Som no mapa',soMestre:1,svg:'<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'});
+const refazOpt=()=>{try{if(typeof window.opts=='function')window.opts()}catch(e){}};
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.f3||!t.closest('#opt'))return;e.stopPropagation();const f=A.fontes.find(x=>x.id===fsel);if(!f)return;
+  const k=t.dataset.f3;muda(a=>{const g=a.fontes.find(x=>x.id===fsel);if(g)g[k]=k=='som'?t.value:+t.value});refazOpt()},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.f3=='vol'&&t.closest('#opt')){const f=A.fontes.find(x=>x.id===fsel);if(f){f.vol=+t.value;espacial();grava()}}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#opt [data-f3a]');if(!b)return;e.stopPropagation();if(b.dataset.f3a=='tira'){muda(a=>{a.fontes=a.fontes.filter(x=>x.id!==fsel)});fsel=null;refazOpt()}},true);
+NUCLEO.camada('marcas',(x,v)=>{if(typeof GER=='undefined'||!GER||(typeof VIEW!='undefined'&&VIEW))return;const g=S.gs||50;
+  for(const f of A.fontes){if(f.cena!==S.cur)continue;x.beginPath();x.arc(f.x,f.y,f.r*g,0,6.283);x.fillStyle=f.id===fsel?'rgba(255,210,63,.08)':'rgba(120,200,255,.06)';x.fill();x.setLineDash([8/v.z,6/v.z]);x.lineWidth=1.5/v.z;x.strokeStyle=f.id===fsel?'#ffd23f':'#78c8ff';x.stroke();x.setLineDash([]);
+    x.beginPath();x.arc(f.x,f.y,9/v.z,0,6.283);x.fillStyle=f.id===fsel?'#ffd23f':'#78c8ff';x.fill()}});
+// trocar de cena muda o que se ouve
+let cenaVista=null;setInterval(()=>{if(typeof S=='undefined')return;if(S.cur!==cenaVista){cenaVista=S.cur;fontes();pilula()}},700);
 
 /* ---------- estilo ---------- */
 const st=document.createElement('style');st.textContent=`
@@ -184,7 +238,7 @@ NUCLEO.recebe('ambiente',async()=>{ // só um aviso: o que vale é o banco
 NUCLEO.aoConectar(()=>{doBanco()});
 // o painel de música é refeito pelo tabletop: recoloca o bloco quando ele some
 setInterval(()=>{if(DONO&&document.getElementById('mp')&&!document.getElementById('mx-amb'))painel()},1500);
-window.AMBIENTE={estado:()=>JSON.parse(JSON.stringify(A)),particulas:()=>P.length,qualidade:()=>qual,tocando:()=>[...TOC.keys()],aplica,
+window.AMBIENTE={fontesTocando:()=>[...FT.keys()],volFonte:id=>{const o=FT.get(id);return o?o.a.volume:null},ouvinte,estado:()=>JSON.parse(JSON.stringify(A)),particulas:()=>P.length,qualidade:()=>qual,tocando:()=>[...TOC.keys()],aplica,
   volume:id=>{const o=TOC.get(id);return o?o.a.volume:null},PRESETS,HORAS,CLIMAS};
 if(typeof MESA!='undefined'&&MESA)doBanco();
 })();

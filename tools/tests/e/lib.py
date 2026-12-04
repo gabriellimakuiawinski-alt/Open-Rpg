@@ -60,6 +60,7 @@ def abre(b,user,d,wait=True):
     ctx=b.new_context(viewport={"width":1100,"height":800},bypass_csp=not CSP_ON);ctx.add_init_script(CSP_REC)
     ctx.route("**/@supabase/supabase-js@2**",lambda r:r.fulfill(status=200,content_type="application/javascript",body=MOCK))
     ctx.add_init_script("localStorage.setItem('me','%s')"%U[user])
+    ctx.add_init_script("try{localStorage.setItem('tutorial_mesa','1');localStorage.setItem('tutorial_inicio','1')}catch(e){}")
     ctx.expose_function("pgcall",lambda s:json.dumps(pgx.handle(json.loads(s)),default=str))
     pg=ctx.new_page();pg.errs=[];pg.ctx=ctx;pg.user=user
     pg.on("pageerror",lambda e:pg.errs.append(str(e)))

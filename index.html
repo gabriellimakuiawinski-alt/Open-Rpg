@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=11">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=11">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}
@@ -315,7 +315,7 @@ section{margin-top:38px}
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=3"></script>
 <script src="som.js?v=9"></script>
-<script src="sfl-dados.js?v=2"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=2"></script>
+<script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=2"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=2"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px;font-size:16px">Não consegui carregar o login. Confira a internet e se o arquivo <b>comum.js</b> está na mesma pasta deste arquivo.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db;
@@ -325,7 +325,7 @@ const $=s=>document.querySelector(s),
 esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
 uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)}),
 PAPEL={mestre:'Mestre',admin:'Admin',jogador:'Jogador'},
-SISN={op:'Ordem Paranormal',sfl:'Search For Light',modular:'Modular'},nomeSis=c=>SISN[c&&c.sistema]||(c&&'sistema' in c?'Ordem Paranormal':'Ordem Paranormal'),
+SISN={op:'Ordem Paranormal',sfl:'Search For Light',modular:'Modular',proprio:'Sistema próprio'},nomeSis=c=>SISN[c&&c.sistema]||(c&&'sistema' in c?'Ordem Paranormal':'Ordem Paranormal'),
 ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?',
 plural=(n,a,b)=>n+' '+(n==1?a:b),
 atras=d=>{const s=(Date.now()-new Date(d))/1000;if(s<90)return'agora há pouco';const m=s/60;if(m<60)return'há '+Math.round(m)+' min';const h=m/60;if(h<24)return'há '+Math.round(h)+' h';const dd=Math.round(h/24);return dd==1?'ontem':dd<30?'há '+dd+' dias':'em '+new Date(d).toLocaleDateString('pt-BR')};
@@ -532,7 +532,7 @@ function renderCamp(id){
   const corpo=aba=='mesas'?abaMesas(c,pp):aba=='grupo'?abaGrupo(c,pp):aba=='pedidos'?abaPedidos(c):aba=='combate'?abaCombate(c):abaFichas(c,pp);
   return`${topo()}<a class="volta" href="#/">${IC.volta}Início</a>
 <div class="cab"><span class="etq">${esc(PAPEL[pp])}</span><h1>${esc(c.nome)}</h1><p>Você é ${esc(PAPEL[pp].toLowerCase())} · ${plural(ng,'pessoa','pessoas')} · sistema <b>${esc(nomeSis(c))}</b></p>
-<div class="acoes" style="margin-top:10px">${pp=='mestre'?`<a class="btn papel-b" href="mestre.html?camp=${c.id}">Central do mestre</a>`:''}<a class="btn papel-b" href="loja.html?camp=${c.id}">${pp=='mestre'?'Lojas e dinheiro':'Loja'}</a><a class="btn papel-b" href="quadro.html?camp=${c.id}">Quadro de investigação</a>${pp=='mestre'?`<a class="btn papel-b" href="inimigos.html">Inimigos</a>`:''}${pp=='mestre'?`<button class="btn papel-b" data-a="sistema">Sistema e regras</button>`:''}</div></div>
+<div class="acoes" style="margin-top:10px">${pp=='mestre'?`<a class="btn papel-b" href="mestre.html?camp=${c.id}">Central do mestre</a><a class="btn papel-b" href="sistema.html?camp=${c.id}">Sistema próprio</a>`:c.sistema=='proprio'?`<a class="btn papel-b" href="sistema.html?camp=${c.id}">Ver o sistema</a>`:''}<a class="btn papel-b" href="loja.html?camp=${c.id}">${pp=='mestre'?'Lojas e dinheiro':'Loja'}</a><a class="btn papel-b" href="quadro.html?camp=${c.id}">Quadro de investigação</a>${pp=='mestre'?`<a class="btn papel-b" href="inimigos.html">Inimigos</a>`:''}${pp=='mestre'?`<button class="btn papel-b" data-a="sistema">Sistema e regras</button>`:''}</div></div>
 <div class="divisorias abas" role="tablist">${A.map(([k,n,q])=>`<button role="tab" class="${aba==k?'on':''}" aria-selected="${aba==k}" data-a="aba" data-t="${k}">${n}<small>${q}</small></button>`).join('')}</div>
 <div class="folha papel" id="corpo">${corpo}</div>`}
 
@@ -542,6 +542,7 @@ function desenhar(forcaAnim){
   const r=rota(),chave=r.t+(r.id||''),mudou=chave!=rotaAnt;rotaAnt=chave;
   const app=$('#app'),y=scrollY;
   app.innerHTML=r.t=='c'?renderCamp(r.id):renderHome();
+  if(r.t!='c'&&!desenhar.tut){desenhar.tut=1;setTimeout(()=>{if(rota().t!='c')tutorialInicio(false)},1800)}
   app.classList.toggle('pre',mudou||forcaAnim);
   if(mudou&&r.t=='c')app.classList.add('entra-pg');else app.classList.remove('entra-pg');
   requestAnimationFrame(()=>requestAnimationFrame(()=>app.classList.remove('pre')));
@@ -593,7 +594,7 @@ const minhasCampsMestre=()=>S.camps.filter(c=>meuPapel(c.id)=='mestre'),minhasCa
 
 async function novaCamp(){
   let novo=null;
-  await pedir({titulo:'Nova campanha',texto:'A campanha reúne o grupo e as fichas de todos. Você será o mestre.',campos:[{id:'nome',rot:'Nome da campanha',ph:'Ex.: Sombras de Ravenna'},{id:'sistema',rot:'Sistema',val:'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre, tudo editável)']],ajuda:v=>v=='op'?'NEX, PV/PE/SAN, Defesa, carga e luz se calculam sozinhos.':v=='sfl'?'Classes, trilhas, origens, poderes, Medo e Infecção. Moeda: euro.':'Você e os jogadores montam a ficha do jeito que quiserem.'},{id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:[],se:['sistema','op']}],ok:'Criar campanha',carimbo:'Arquivada',validar:v=>v.nome?'':'Dê um nome à campanha.'},
+  await pedir({titulo:'Nova campanha',texto:'A campanha reúne o grupo e as fichas de todos. Você será o mestre.',campos:[{id:'nome',rot:'Nome da campanha',ph:'Ex.: Sombras de Ravenna'},{id:'sistema',rot:'Sistema',val:'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre, tudo editável)'],['proprio','Sistema próprio (você monta)']],ajuda:v=>v=='op'?'NEX, PV/PE/SAN, Defesa, carga e luz se calculam sozinhos.':v=='sfl'?'Classes, trilhas, origens, poderes, Medo e Infecção. Moeda: euro.':v=='proprio'?'Depois de criar, monte atributos, barras e rolagens em Sistema próprio, na página da campanha.':'Você e os jogadores montam a ficha do jeito que quiserem.'},{id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:[],se:['sistema','op']}],ok:'Criar campanha',carimbo:'Arquivada',validar:v=>v.nome?'':'Dê um nome à campanha.'},
     async v=>{const id=uuid();let{error}=await db.from('campanhas').insert({id,nome:v.nome,mestre_id:ME.id,sistema:v.sistema});
       if(error&&/sistema|column/i.test(error.message||'')){({error}=await db.from('campanhas').insert({id,nome:v.nome,mestre_id:ME.id}));if(!error)setTimeout(()=>aviso('Para escolher o sistema, rode o <b>schema_etapa5.sql</b> no Supabase.'),900)}
       if(error)throw error;novo=id;if(v.sistema=='sfl'){await db.from('campanhas').update({config:{moeda:'€',catalogoLivre:true}}).eq('id',id)}
@@ -631,10 +632,18 @@ async function entrar(){
   await carregar();aba='fichas';location.hash=dest;desenhar();aviso('Você entrou na campanha.')}
 
 async function menu(){
-  return janela(`<div class="conta"><h3>${esc(ME.nome)}</h3><p>${esc(ME.email||'')}</p><button class="btn perigo" data-sair>Sair da conta</button><button class="fino" data-x>Fechar</button></div>`)}
+  return janela(`<div class="conta"><h3>${esc(ME.nome)}</h3><p>${esc(ME.email||'')}</p>${window.APARENCIA?APARENCIA.painel():''}<button class="btn" data-tutorial>Ver o tutorial</button><button class="btn perigo" data-sair>Sair da conta</button><button class="fino" data-x>Fechar</button></div>`)}
+/* tutorial da página inicial (tutorial.js) */
+function tutorialInicio(forcar){if(!window.TUTORIAL)return;TUTORIAL.inicia('inicio',[
+  {sel:'.topo .selo',titulo:'Bem-vindo ao Open RPG',texto:'Toque no dado para rolar um d20 a qualquer hora. Este tour mostra o básico em poucos passos.'},
+  {sel:'.hero',titulo:'Continuar de onde parou',texto:'A última mesa que você abriu aparece aqui. Um toque e você volta para ela.'},
+  {sel:'section .titulo',titulo:'Campanhas',texto:'A campanha junta o grupo e as fichas. Dentro dela ficam o quadro de investigação, a loja e, para o mestre, a Central e o sistema próprio.'},
+  {sel:'.topo .radio',titulo:'Som',texto:'Liga e desliga a trilha e os efeitos desta página.'},
+  {sel:'.topo .cracha',titulo:'Sua conta',texto:'Aqui você troca a aparência (cores e letras maiores), vê este tutorial de novo e sai da conta.'}],{forcar})}
 $('#jan').addEventListener('click',async e=>{
   if(e.target.closest('[data-x]')&&fecha&&!e.target.closest('form'))fecha(null);
-  if(e.target.closest('[data-sair]')){await Mesa.sair()}});
+  if(e.target.closest('[data-sair]')){await Mesa.sair()}
+  if(e.target.closest('[data-tutorial]')){fecha&&fecha(null);setTimeout(()=>tutorialInicio(true),250)}});
 
 function rolar(){
   const s=$('.selo');if(!s)return;s.classList.remove('gira');void s.offsetWidth;s.classList.add('gira');
@@ -684,7 +693,7 @@ async function acao(a,d){
   if(a=='sistema'){if(!('sistema' in c)){aviso('Rode o <b>schema_etapa5.sql</b> no Supabase para escolher o sistema.');return}
     const k=c.config||{},sn=[['1','Sim'],['0','Não']];
     await pedir({titulo:'Sistema e regras',texto:'Trocar o sistema muda a ficha de todos nesta campanha. Nada é apagado: dá para voltar.',campos:[
-      {id:'sistema',rot:'Sistema',val:c.sistema||'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre)']]},
+      {id:'sistema',rot:'Sistema',val:c.sistema||'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre)'],['proprio','Sistema próprio (você monta)']]},
       {id:'moeda',rot:'Símbolo do dinheiro',val:k.moeda||(c.sistema=='sfl'?'€':'R$'),ph:'R$'},
       {id:'determinacao',rot:'Regra de Determinação (PD no lugar de PE e SAN)',val:k.determinacao?'1':'0',opcoes:sn},
       {id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:k.complementos||[],se:['sistema','op']},
