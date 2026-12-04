@@ -48,3 +48,7 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 - Tabletop: o salvamento compara a mesa inteira (todas as cenas, inclusive névoa) a cada mudança (`diffs()` em `nuvem.js`). Com muitas cenas de névoa grande pode pesar no celular; dá para comparar só a cena atual quando a mudança é só de token.
 - Tabletop: o tempo real de `tokens` e `mapas_cena` não tem filtro por mesa (o banco já filtra pelo RLS, o cliente ignora o resto). Só pesa com muitas mesas abertas ao mesmo tempo.
 - Supabase: "Leaked password protection" (senhas vazadas) é uma opção do painel Auth, não SQL.
+
+## Fase 3 (04/12/2026, em andamento)
+- **Quadro de investigação v2** (etapa 25, PR da Fase 3): etiquetas, busca, linha do tempo, nota privada, revelar para um jogador, fios com estilo/cor/texto, histórico de descobertas. **Pendente do usuário:** rodar `schema_etapa25_quadro_v2_celular.sql`. Ficou de fora: áudio no quadro (o prompt cita; precisa decidir se vai no Storage).
+- Próximas da Fase 3: ambientação (várias trilhas, transição, clima e partículas com qualidade, presets), direção cinematográfica, agrupamento e camadas independentes.
