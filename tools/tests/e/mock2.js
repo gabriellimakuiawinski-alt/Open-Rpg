@@ -10,7 +10,7 @@
    insert(p){q.op='insert';q.payload=p;return b},upsert(p,o){q.op='upsert';q.payload=p;q.conflict=o&&o.onConflict;return b},
    update(p){q.op='update';q.payload=p;return b},delete(){q.op='delete';return b},
    eq(k,v){q.F.push(['eq',k,v]);return b},in(k,v){q.F.push(['in',k,v]);return b},
-   order(c,o){q.ord.push([c,!(o&&o.ascending===false)]);return b},
+   order(c,o){q.ord.push([c,!(o&&o.ascending===false)]);return b},limit(n){q.lim=n;return b},
    maybeSingle(){one=1;return b},single(){one=2;return b},
    then(a,r){window.__calls.push(q.op+' '+table);return call({kind:'q',q}).then(res=>{if(res.error)return {data:null,error:res.error};let d=res.data;if(one)d=d&&d.length?d[0]:null;return{data:d,error:null}}).then(a,r)}};
   return b}
