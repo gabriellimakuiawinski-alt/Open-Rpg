@@ -34,7 +34,8 @@ def handle(req):
         if op=='select':
             o=(' order by '+', '.join(c+('' if a else ' desc') for c,a in q['ord'])) if q['ord'] else ''
             cols=re.sub(r"(\w+):(\w+)->(\w+)",r"\2->'\3' as \1",q['cols'])
-            return run(u,agg(f"select {cols} from public.{t}{where(q['F'])}{o}"))
+            lim=(' limit '+str(int(q['lim']))) if q.get('lim') else ''
+            return run(u,agg(f"select {cols} from public.{t}{where(q['F'])}{o}{lim}"))
         if op in('insert','upsert'):
             rows=q['payload'] if isinstance(q['payload'],list) else [q['payload']]
             cols=list(rows[0].keys());cs=', '.join(cols)
