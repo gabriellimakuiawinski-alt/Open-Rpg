@@ -18,10 +18,16 @@
    NUCLEO.aoConectar(fn)        o canal da mesa entrou (também depois de reconectar)
    NUCLEO.aoMudarMesa(fn)       a linha da mesa mudou no banco (tempo real); fn(linhaNova)
 
+   NUCLEO.botao(id, {titulo, svg, soMestre})  cria o botão da ferramenta na barra (depois de Luzes fixas)
+   NUCLEO.defineCamada(nome, {visivel, travada})  camadas: 'mapas', 'interiores', 'grade', 'tokens', 'nevoa'
+     visivel=false esconde só neste aparelho; travada=true impede tocar/selecionar (mapas e tokens).
+     A névoa só some para o mestre/admin (para o jogador ela sempre aparece).
+   NUCLEO.aoMoverToken(fn)      fn(token, dx, dy) enquanto um token é arrastado (ex.: grupos)
+
    Um erro dentro de um gancho vai para o console e não derruba o desenho da mesa. */
 (function(){
   'use strict';
-  const F=Object.create(null),C={mapas:[],marcas:[],luz:[]},LZ=[],RX=Object.create(null),CON=[],MES=[];
+  const F=Object.create(null),C={mapas:[],marcas:[],luz:[]},LZ=[],RX=Object.create(null),CON=[],MES=[],CAMS=Object.create(null),MOV=[];
   const vistos=new Set;/* o mesmo erro a cada quadro encheria o console: mostra uma vez */
   const erro=(onde,e)=>{try{const k=onde+'|'+(e&&e.message);if(vistos.has(k)||vistos.size>200)return;vistos.add(k);console.error('[NUCLEO] '+onde+': '+(e&&e.message),e)}catch(_){}};
   /* formato de lightsData(): centro, raio, abertura, direção e polígono de visão (vis()) */
@@ -38,6 +44,19 @@
     envia(tipo,dados){try{if(!window.CHM)return false;window.CHM.send({type:'broadcast',event:'mod',payload:{t:tipo,d:dados}});return true}catch(e){erro('envia '+tipo,e);return false}},
     aoConectar(fn){if(typeof fn=='function')CON.push(fn)},
     aoMudarMesa(fn){if(typeof fn=='function')MES.push(fn)},
+    botao(id,o){if(!F[id])throw new Error('NUCLEO.botao: registre a ferramenta '+id+' antes');o=o||{};
+      const pôr=()=>{const tb=document.getElementById('tb');if(!tb){setTimeout(pôr,200);return}if(tb.querySelector(`[data-t="${id}"]`))return;
+        const b=document.createElement('button');b.dataset.t=id;b.title=String(o.titulo||id);b.setAttribute('aria-label',b.title);
+        if(o.svg)b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+o.svg+'</svg>';
+        b.onclick=()=>{try{setTool(id)}catch(e){erro('botao '+id,e)}};
+        const ref=tb.querySelector('[data-t="lz"]')||tb.querySelector('hr');ref&&ref.after?ref.after(b):tb.append(b);
+        if(o.soMestre){const st=document.createElement('style');st.textContent=`body.jog [data-t="${id}"]{display:none!important}`;document.head.append(st)}};
+      document.readyState=='loading'?addEventListener('DOMContentLoaded',pôr):pôr()},
+    defineCamada(nome,o){CAMS[nome]={visivel:o&&o.visivel!==false,travada:!!(o&&o.travada)};try{WV++;draw()}catch(e){}},
+    visivel:nome=>!CAMS[nome]||CAMS[nome].visivel,
+    travada:nome=>!!(CAMS[nome]&&CAMS[nome].travada),
+    aoMoverToken(fn){if(typeof fn=='function')MOV.push(fn)},
+    moveu(t,dx,dy){if(!dx&&!dy)return;for(const f of MOV){try{f(t,dx,dy)}catch(e){erro('aoMoverToken',e)}}},
     // ---- chamados pelo tabletop (mesa.html) ----
     rx(p){if(!p||typeof p!='object'||typeof p.t!='string'||!RX[p.t])return;for(const f of RX[p.t]){try{f(p.d)}catch(e){erro('recebe '+p.t,e)}}},
     conectou(){for(const f of CON){try{f()}catch(e){erro('aoConectar',e)}}},
