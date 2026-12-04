@@ -100,7 +100,7 @@ body.jog [data-t=fog],body.jog [data-t=wall],body.jog [data-t=int],body.jog [dat
 <input type="file" id="fi" multiple accept="image/*" hidden><input type="file" id="fa" multiple accept="audio/*,video/mp4,.mp3,.mp4,.m4a,.ogg,.wav" hidden><input type="file" id="fbk" accept=".mesa" hidden><input type="file" id="fob" multiple webkitdirectory hidden>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=3"></script>
-<script src="mesa-nucleo.js?v=1"></script>
+<script src="mesa-nucleo.js?v=2"></script>
 <script>
 const VIEW=location.hash=='#view';if(VIEW)document.body.classList.add('v');
 const COARSE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),HZ=COARSE?24:16;
@@ -303,7 +303,7 @@ function rtMapa(p){if(p.eventType=='DELETE'){const id=p.old&&p.old.id;S.scenes.f
  const r=p.new,s=scene(r.cena_id);if(!s)return;const n=mapFrom(r),ex=s.maps.find(m=>m.id==n.id),L=LAST.m.get(n.id),k=ss(mapRow(n,s.id,r.ordem||0));
  if(ex){if(L&&ss(mapRow(ex,s.id,r.ordem||0))!==L.k)return;if(L&&L.k===k)return;Object.assign(ex,n)}else s.maps.push(n);
  LAST.m.set(n.id,{s:s.id,k});if(!LIB.has(n.i))loadLib();WV++;draw();dockQ()}
-function rtMesa(p){const n=p.new,antes=MESA.cena_ativa,mov=MESA.jogadores_movem,add=MESA.jogadores_adicionam;Object.assign(MESA,n);
+function rtMesa(p){const n=p.new,antes=MESA.cena_ativa,mov=MESA.jogadores_movem,add=MESA.jogadores_adicionam;Object.assign(MESA,n);try{NUCLEO.mesa(n)}catch(e){}
  if(!GER&&n.cena_ativa!==antes)carregarAtiva();
  if(!GER&&n.jogadores_movem!==mov)toast(n.jogadores_movem?'O mestre liberou o movimento.':'O mestre travou o movimento dos jogadores.');
  if(!GER&&n.jogadores_adicionam!==add)toast(n.jogadores_adicionam?'Agora você pode enviar imagens.':'O mestre bloqueou o envio de imagens.');
@@ -319,9 +319,9 @@ async function rtArq(p){if(p.eventType=='DELETE'){LIB.delete(p.old.id);dockQ();d
 /* canal privado: o banco só deixa entrar quem é membro da mesa (etapa 21, políticas em realtime.messages) */
 const PRIV=()=>({config:{private:true,presence:{key:String(ME&&ME.id||'')}}});
 function ouvir(){if(!sb.channel)return;const T=(table,extra)=>({event:'*',schema:'public',table,...(extra||{})});
- (window.CHM=sb.channel('mesa:'+MESA.id,PRIV())).on('broadcast',{event:'musica'},p=>{try{window.MusicaSync&&MusicaSync.rx(p.payload)}catch(e){}}).on('broadcast',{event:'dado'},p=>{try{window.DadoRx&&DadoRx(p.payload)}catch(e){}}).on('broadcast',{event:'camera'},p=>{try{window.CAMERA&&CAMERA.rx(p.payload)}catch(e){}}).on('broadcast',{event:'area'},p=>{try{window.AREA&&AREA.rx(p.payload)}catch(e){}}).on('presence',{event:'sync'},()=>{try{window.Presenca&&Presenca.sync()}catch(e){}}).on('postgres_changes',T('tokens'),rtTok).on('postgres_changes',T('cenas',{filter:'mesa_id=eq.'+MESA.id}),rtCena).on('postgres_changes',T('mapas_cena'),rtMapa)
+ (window.CHM=sb.channel('mesa:'+MESA.id,PRIV())).on('broadcast',{event:'musica'},p=>{try{window.MusicaSync&&MusicaSync.rx(p.payload)}catch(e){}}).on('broadcast',{event:'dado'},p=>{try{window.DadoRx&&DadoRx(p.payload)}catch(e){}}).on('broadcast',{event:'camera'},p=>{try{window.CAMERA&&CAMERA.rx(p.payload)}catch(e){}}).on('broadcast',{event:'area'},p=>{try{window.AREA&&AREA.rx(p.payload)}catch(e){}}).on('broadcast',{event:'mod'},p=>{try{NUCLEO.rx(p.payload)}catch(e){}}).on('presence',{event:'sync'},()=>{try{window.Presenca&&Presenca.sync()}catch(e){}}).on('postgres_changes',T('tokens'),rtTok).on('postgres_changes',T('cenas',{filter:'mesa_id=eq.'+MESA.id}),rtCena).on('postgres_changes',T('mapas_cena'),rtMapa)
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'mesas',filter:'id=eq.'+MESA.id},rtMesa).on('postgres_changes',T('membros',{filter:'mesa_id=eq.'+MESA.id}),rtMemb)
- .on('postgres_changes',T('arquivos',{filter:'mesa_id=eq.'+MESA.id}),rtArq).on('postgres_changes',{event:'INSERT',schema:'public',table:'mesa_historico',filter:'mesa_id=eq.'+MESA.id},p=>{try{window.Historico&&Historico.rx(p)}catch(e){}});if(MESA.campanha_id)window.CHM.on('postgres_changes',{event:'UPDATE',schema:'public',table:'personagens',filter:'campanha_id=eq.'+MESA.campanha_id},rtPers);window.CHM.subscribe(st=>{if(st=='SUBSCRIBED'){try{window.MusicaSync&&MusicaSync.conectou()}catch(e){}try{window.Presenca&&Presenca.entrou()}catch(e){}if(ouvir.ok)resync();ouvir.ok=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT')cs('tempo real caiu',1)})}
+ .on('postgres_changes',T('arquivos',{filter:'mesa_id=eq.'+MESA.id}),rtArq).on('postgres_changes',{event:'INSERT',schema:'public',table:'mesa_historico',filter:'mesa_id=eq.'+MESA.id},p=>{try{window.Historico&&Historico.rx(p)}catch(e){}});if(MESA.campanha_id)window.CHM.on('postgres_changes',{event:'UPDATE',schema:'public',table:'personagens',filter:'campanha_id=eq.'+MESA.campanha_id},rtPers);window.CHM.subscribe(st=>{if(st=='SUBSCRIBED'){try{window.MusicaSync&&MusicaSync.conectou()}catch(e){}try{NUCLEO.conectou()}catch(e){}try{window.Presenca&&Presenca.entrou()}catch(e){}if(ouvir.ok)resync();ouvir.ok=1}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT')cs('tempo real caiu',1)})}
 
 /* ---------- painel da sala e escolha da mesa ---------- */
 function nuvemPanel(){const el=document.getElementById('pl');if(!el||!MESA)return;const a=scene(MESA.cena_ativa),pap={mestre:'GM',admin:'ADM',jogador:'JOG'}[ROLE];
@@ -680,4 +680,4 @@ for(const q of L){if(!/^(audio\/|video\/mp4)/.test(q.type)&&!/\.(mp3|mp4|m4a|ogg
 const p=curPl();if(tg=='pl'&&p)p.t.push(...ids);if(bad)toast(bad+' arquivo(s) ignorado(s): use mp3, mp4, m4a, ogg ou wav.');save();mpr();if(noDB)toast(NODB)};
 /* início */
 nuvemMain();
-</script><script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=10"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=1"></script><script src="mesa-area.js?v=1"></script><script src="mesa-camera.js?v=1"></script><script src="mesa-historico.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=4"></script><script src="mesa-luzes.js?v=2"></script><script src="mesa-exportar.js?v=10"></script><script src="mesa-restaurar.js?v=1"></script></body></html>
+</script><script src="sistemas.js?v=10"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=11"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=1"></script><script src="mesa-area.js?v=1"></script><script src="mesa-camera.js?v=1"></script><script src="mesa-historico.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=4"></script><script src="mesa-luzes.js?v=2"></script><script src="mesa-exportar.js?v=10"></script><script src="mesa-restaurar.js?v=1"></script><script src="mesa-ambiente.js?v=1"></script></body></html>
