@@ -86,7 +86,7 @@ function desenha(){
   if(ABA=='atalhos'){
     const c=encodeURIComponent(CID);
     corpo=`<div class="atalhos"><a href="index.html#/c/${c}">Campanha<small>Mesas, fichas, grupo, pedidos e combate</small></a><a href="quadro.html?camp=${c}">Quadro de investigação<small>Pistas, documentos e fios</small></a><a href="loja.html?camp=${c}">Lojas e dinheiro<small>O que está à venda e quanto cada um tem</small></a><a href="inimigos.html">Inimigos<small>Bestiário e criaturas próprias</small></a><a href="regras.html">Regras do livro<small>Condições, perigos e cálculos</small></a></div>
-<h3 style="font:400 18px var(--maq);margin:22px 0 8px">Cópia de segurança</h3><p class="m" style="margin:0 0 8px">Baixa tudo da Central (diário, missões, NPCs, anotações e calendário) num arquivo.</p><button data-a="exportar">Exportar a Central</button>`}
+<h3 style="font:400 18px var(--maq);margin:22px 0 8px">Cópia de segurança</h3><p class="m" style="margin:0 0 8px">Baixa tudo da Central (diário, missões, NPCs, anotações e calendário) num arquivo.</p><button data-a="exportar">Exportar a Central</button> <button data-a="importar">Importar de um backup</button><p class="m" style="margin:8px 0 0">Importar só acrescenta: o que já existe igual fica como está, nada é apagado.</p>`}
   else{
     const L=ordenados();
     corpo=(ABA=='evento'?`<div class="hoje"><label for="hj">Hoje no jogo:</label><input class="busca" id="hj" placeholder="ex.: 14/03/2024" value="${esc((CAMP.config||{}).hojeJogo||'')}"><button data-a="hoje">Salvar</button></div>`:'')+
@@ -147,6 +147,22 @@ function exportar(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'}));
   a.download=('central-'+(CAMP.nome||'campanha')).replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,60)+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
+// importar: acrescenta as entradas do arquivo (pula as iguais às que já existem)
+async function importar(f){
+  let j=null;try{j=JSON.parse(await f.text())}catch(e){}
+  if(!j||j.tipo!=='central-do-mestre'||!Array.isArray(j.entradas)){toast('Esse arquivo não é um backup da Central.');return}
+  {const r=await db.from('mestre_entradas').select('*').eq('campanha_id',CID);if(!r.error)ITENS=r.data||[]} // compara com o que está no banco agora
+  const chave=x=>x.tipo+'|'+x.titulo+'|'+JSON.stringify(x.dados||{});
+  const ja=new Set(ITENS.map(chave)),TIPOS=Object.keys(CAMPOS);
+  const novos=j.entradas.filter(x=>x&&TIPOS.includes(x.tipo)&&typeof x.titulo=='string'&&!ja.has(chave(x))).slice(0,2000)
+    .map(x=>({campanha_id:CID,tipo:x.tipo,titulo:x.titulo.slice(0,300),dados:(x.dados&&typeof x.dados=='object')?x.dados:{}}));
+  if(!novos.length){toast('Nada novo para importar: tudo já está na Central.');return}
+  let n=0;
+  for(let i=0;i<novos.length;i+=100){const r=await db.from('mestre_entradas').insert(novos.slice(i,i+100)).select('*');
+    if(r.error){toast('Parei no meio: '+(r.error.message||r.error)+` (${n} importadas).`);break}ITENS.push(...(r.data||[]));n+=(r.data||[]).length}
+  if(n)toast(`Importei ${n} entrada(s).`+(j.entradas.length>n?` ${j.entradas.length-n} já existiam.`:''));
+  if(!(CAMP.config||{}).hojeJogo&&j.hojeJogo){const cfg={...(CAMP.config||{}),hojeJogo:String(j.hojeJogo).slice(0,40)};const r=await db.from('campanhas').update({config:cfg}).eq('id',CID).select('config');if(!r.error&&r.data&&r.data[0])CAMP.config=r.data[0].config}
+  desenha()}
 document.addEventListener('click',e=>{
   const t=e.target;if(t.matches&&t.matches('input[data-passo]'))return;
   const b=t.closest('[data-aba],[data-ed],[data-a],[data-dafich]');if(!b)return;
@@ -154,7 +170,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.ed){abrir(ITENS.find(x=>x.id==b.dataset.ed));return}
   if(b.dataset.dafich){const f=FICHAS.find(x=>x.id==b.dataset.dafich);if(f){ABA='npc';abrir(null,{ficha:f.id});const i=$('#md [data-c=titulo]');if(i)i.value=f.nome||''}return}
   const a=b.dataset.a;
-  if(a=='novo')abrir(null);else if(a=='fechar')fechar();else if(a=='salvar')salvar();else if(a=='apagar')apagar();else if(a=='hoje')salvarHoje();else if(a=='exportar')exportar()});
+  if(a=='novo')abrir(null);else if(a=='fechar')fechar();else if(a=='salvar')salvar();else if(a=='apagar')apagar();else if(a=='hoje')salvarHoje();else if(a=='exportar')exportar();else if(a=='importar'){let i=document.getElementById('imp');if(!i){i=document.createElement('input');i.type='file';i.id='imp';i.accept='.json,application/json';i.hidden=true;document.body.append(i);i.onchange=()=>{const f=i.files&&i.files[0];i.value='';if(f)importar(f)}}i.click()}});
 document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.passo;if(p){const[id,i]=p.split(':');passo(id,+i,e.target.checked)}});
 document.addEventListener('input',e=>{if(e.target.id=='q'){Q=e.target.value;desenha()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#md'))fechar()});

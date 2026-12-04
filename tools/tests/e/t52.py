@@ -65,6 +65,14 @@ with sync_playwright() as p:
     with pg.expect_download() as dl: pg.click('[data-a=exportar]')
     j=json.load(open(dl.value.path()))
     chk("exportar a Central traz as entradas",j['tipo']=='central-do-mestre' and len(j['entradas'])==6 and j['hojeJogo']=='15/03/2024',(j.get('tipo'),len(j.get('entradas',[]))))
+    # importar o próprio backup: nada novo; depois de apagar uma anotação, ela volta
+    pg.click('[data-a=importar]');pg.set_input_files('#imp',dl.value.path());pg.wait_for_timeout(800)
+    chk("importar o mesmo backup não duplica",q(f"select to_jsonb(count(*)) from public.mestre_entradas where campanha_id='{C}'")==6)
+    pgx.admin(f"delete from public.mestre_entradas where campanha_id='{C}' and titulo='Músicas'")
+    pg.click('[data-a=importar]');pg.set_input_files('#imp',dl.value.path());pg.wait_for_timeout(800)
+    chk("importar devolve a anotação apagada",q(f"select to_jsonb(count(*)) from public.mestre_entradas where campanha_id='{C}' and titulo='Músicas'")==1)
+    open('/tmp/naoe2.json','w').write('{"tipo":"mesa"}');pg.click('[data-a=importar]');pg.set_input_files('#imp','/tmp/naoe2.json');pg.wait_for_timeout(400)
+    chk("arquivo que não é da Central é recusado",'não é um backup da Central' in pg.inner_text('#toast'))
     pg.screenshot(path='/tmp/open-rpg-shots/t52_central.png')
     chk("sem erros de script",not errs and not pg.errs,errs+pg.errs)
     # permissões: admin e jogador não veem nada

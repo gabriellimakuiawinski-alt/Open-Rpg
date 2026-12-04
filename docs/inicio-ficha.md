@@ -19,7 +19,7 @@
 - Não renderize sem `OP.calc` antes; `OP.depois(f)` diz se precisa redesenhar (redesenha no `change` para não perder o foco).
 
 ## mestre.html — Central do mestre (03/12/2026, etapa 23)
-Botão "Central do mestre" no cabeçalho da campanha (só o mestre). Abas **Diário** (sessões: data, o que aconteceu, ganchos), **Missões** (situação, objetivo, passos com caixinha — "[x]" no começo da linha = feito — e barra de progresso), **NPCs** (quem é, onde está, facção, situação, relação, segredo, ficha de NPC ligada; fichas de NPC soltas aparecem para adicionar), **Anotações**, **Calendário** ("Hoje no jogo" + eventos em linha do tempo, passados em cinza) e **Atalhos** (campanha, quadro, lojas, inimigos, regras e "Exportar a Central" em JSON). Busca em cada aba. Teste t52.
+Botão "Central do mestre" no cabeçalho da campanha (só o mestre). Abas **Diário** (sessões: data, o que aconteceu, ganchos), **Missões** (situação, objetivo, passos com caixinha — "[x]" no começo da linha = feito — e barra de progresso), **NPCs** (quem é, onde está, facção, situação, relação, segredo, ficha de NPC ligada; fichas de NPC soltas aparecem para adicionar), **Anotações**, **Calendário** ("Hoje no jogo" + eventos em linha do tempo, passados em cinza) e **Atalhos** (campanha, quadro, lojas, inimigos, regras, "Exportar a Central" em JSON e "Importar de um backup": só acrescenta o que não existe igual — compara com o banco na hora — e preenche "Hoje no jogo" se estiver vazio). Busca em cada aba. Teste t52.
 
 ## ficha.html
 - Seções: info, atributos, stats (PV/PE/SAN…), perícias, inventário, poderes, **Documentos** (imagens comprimidas por `comprime()`, `verDoc()`, sem peso), notas.
