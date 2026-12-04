@@ -17,8 +17,13 @@ Páginas estáticas, sem framework, sem build para o resto (só `mesa.html` é g
 - `tools/` — gerador e testes (docs/testes.md).
 
 ## Como o `mesa.html` é feito
-`tools/build/build.py` lê `tools/build/original/mesa-paranormal-v10.html` (tabletop original, local/IndexedDB), corta trechos por número de linha (com asserts de assinatura), troca o armazenamento por `tools/build/nuvem.js` (camada Supabase) e aplica `rep()` (substituições de texto) e injeta `<link>`/`<script>` com `?v=N`. Saída: `mesa.html` na raiz.
-- Para mudar comportamento do tabletop: `rep()` no `build.py`, trecho em `nuvem.js`, ou um módulo `mesa-*.js`. Preferir módulo novo quando possível.
+`tools/build/build.py` (orquestrador, desde 04/12/2026):
+1. lê `tools/build/original/mesa-paranormal-v10.html` (tabletop original, local/IndexedDB) e corta trechos por **assinatura** (texto único da linha; `linha()` falha se a assinatura sumir ou repetir);
+2. troca o armazenamento local por `tools/build/nuvem.js` (camada Supabase);
+3. aplica as partes de `tools/build/partes/pNN_*.py`, cada uma com `aplicar(b)` e `b.rep(a, b, n=1)` (o trecho tem que aparecer exatamente n vezes), na ordem da lista `ORDEM` (algumas dependem do texto deixado pela anterior);
+4. injeta os módulos da lista `MODULOS` (`arquivo, versão`) no fim do `<body>`. `mesa-nucleo.js` vai no `<head>` (parte p01).
+Saída: `mesa.html` na raiz. A divisão em partes foi conferida byte a byte (mesmo `mesa.html` de antes).
+- Para mudar comportamento do tabletop: **primeiro** um módulo `mesa-*.js` com os ganchos do `NUCLEO` (docs/mesa.md, "Núcleo e ganchos"); se não houver gancho, `b.rep()` na parte do assunto (ou parte nova em `ORDEM`), ou trecho em `nuvem.js`.
 - Se um `rep()` falhar, o texto original não bate: leia o trecho no original antes de ajustar.
 
 ## Cache
