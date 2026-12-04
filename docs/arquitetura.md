@@ -26,6 +26,10 @@ Saída: `mesa.html` na raiz. A divisão em partes foi conferida byte a byte (mes
 - Para mudar comportamento do tabletop: **primeiro** um módulo `mesa-*.js` com os ganchos do `NUCLEO` (docs/mesa.md, "Núcleo e ganchos"); se não houver gancho, `b.rep()` na parte do assunto (ou parte nova em `ORDEM`), ou trecho em `nuvem.js`.
 - Se um `rep()` falhar, o texto original não bate: leia o trecho no original antes de ajustar.
 
+## Aparência e tutorial (04/12/2026, Fase 4)
+- `temas.js` vai no `<head>` de **todas** as páginas (no tabletop pela parte p01): temas Dossiê (padrão), Sépia quente, Azul noturno e Contraste alto, trocando só as variáveis de cor do `tema.css`/`tema-mesa.css`; "Letras maiores" (`body{zoom:1.12}`, nunca no tabletop). Guardado no aparelho (`localStorage` `tema` e `letras_maiores`). API `window.APARENCIA` (`painel()` devolve o bloco com os botões). Escolhe no menu da conta (início) e em Menu > "Aparência e janelas" (mesa).
+- `tutorial.js`: `TUTORIAL.inicia(chave, passos, {forcar})` — balões que apontam para um elemento (passo sem elemento na tela é pulado), Voltar/Próximo/Pular, setas e Esc; abre sozinho uma vez por aparelho (`localStorage tutorial_<chave>`). Tutoriais: `inicio` (index.html) e `mesa` (`mesa-janelas.js`). Os testes marcam os dois como vistos no `lib.py`/`lib2.py`.
+
 ## Cache
 Supabase JS **hospedado no próprio site** desde 03/12/2026: `libs/@supabase/supabase-js@2.118.0/supabase.js` (cópia exata do pacote do npm, conferida pelo hash; licença MIT ao lado). A pasta é `libs/` e não `vendor/` de propósito: o GitHub Pages (Jekyll) pode ignorar pastas `vendor/`. Antes vinha do jsDelivr; agora nenhum script vem de fora. Para atualizar: `npm pack @supabase/supabase-js@<versão>`, copie `dist/umd/supabase.js` para uma pasta nova `libs/@supabase/supabase-js@<versão>/`, troque o caminho em todas as páginas e no `build.py`, e ajuste a versão no `tools/tests/ci.sh` (a checagem compara com o npm). Os testes trocam esse arquivo pelo `mock2.js` (rota `**/@supabase/supabase-js@2**`).
 

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tema.css?v=11">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=11">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}
@@ -315,7 +315,7 @@ section{margin-top:38px}
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=3"></script>
 <script src="som.js?v=9"></script>
-<script src="sfl-dados.js?v=2"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=2"></script>
+<script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=2"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=2"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px;font-size:16px">Não consegui carregar o login. Confira a internet e se o arquivo <b>comum.js</b> está na mesma pasta deste arquivo.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db;
@@ -542,6 +542,7 @@ function desenhar(forcaAnim){
   const r=rota(),chave=r.t+(r.id||''),mudou=chave!=rotaAnt;rotaAnt=chave;
   const app=$('#app'),y=scrollY;
   app.innerHTML=r.t=='c'?renderCamp(r.id):renderHome();
+  if(r.t!='c'&&!desenhar.tut){desenhar.tut=1;setTimeout(()=>{if(rota().t!='c')tutorialInicio(false)},1800)}
   app.classList.toggle('pre',mudou||forcaAnim);
   if(mudou&&r.t=='c')app.classList.add('entra-pg');else app.classList.remove('entra-pg');
   requestAnimationFrame(()=>requestAnimationFrame(()=>app.classList.remove('pre')));
@@ -631,10 +632,18 @@ async function entrar(){
   await carregar();aba='fichas';location.hash=dest;desenhar();aviso('Você entrou na campanha.')}
 
 async function menu(){
-  return janela(`<div class="conta"><h3>${esc(ME.nome)}</h3><p>${esc(ME.email||'')}</p><button class="btn perigo" data-sair>Sair da conta</button><button class="fino" data-x>Fechar</button></div>`)}
+  return janela(`<div class="conta"><h3>${esc(ME.nome)}</h3><p>${esc(ME.email||'')}</p>${window.APARENCIA?APARENCIA.painel():''}<button class="btn" data-tutorial>Ver o tutorial</button><button class="btn perigo" data-sair>Sair da conta</button><button class="fino" data-x>Fechar</button></div>`)}
+/* tutorial da página inicial (tutorial.js) */
+function tutorialInicio(forcar){if(!window.TUTORIAL)return;TUTORIAL.inicia('inicio',[
+  {sel:'.topo .selo',titulo:'Bem-vindo ao Open RPG',texto:'Toque no dado para rolar um d20 a qualquer hora. Este tour mostra o básico em poucos passos.'},
+  {sel:'.hero',titulo:'Continuar de onde parou',texto:'A última mesa que você abriu aparece aqui. Um toque e você volta para ela.'},
+  {sel:'section .titulo',titulo:'Campanhas',texto:'A campanha junta o grupo e as fichas. Dentro dela ficam o quadro de investigação, a loja e, para o mestre, a Central e o sistema próprio.'},
+  {sel:'.topo .radio',titulo:'Som',texto:'Liga e desliga a trilha e os efeitos desta página.'},
+  {sel:'.topo .cracha',titulo:'Sua conta',texto:'Aqui você troca a aparência (cores e letras maiores), vê este tutorial de novo e sai da conta.'}],{forcar})}
 $('#jan').addEventListener('click',async e=>{
   if(e.target.closest('[data-x]')&&fecha&&!e.target.closest('form'))fecha(null);
-  if(e.target.closest('[data-sair]')){await Mesa.sair()}});
+  if(e.target.closest('[data-sair]')){await Mesa.sair()}
+  if(e.target.closest('[data-tutorial]')){fecha&&fecha(null);setTimeout(()=>tutorialInicio(true),250)}});
 
 function rolar(){
   const s=$('.selo');if(!s)return;s.classList.remove('gira');void s.offsetWidth;s.classList.add('gira');
