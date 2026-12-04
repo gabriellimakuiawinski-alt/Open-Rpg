@@ -62,7 +62,7 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 
 ## Estado em 04/12/2026 (fim do dia)
 - Fases 0 a 3 do roadmap feitas e publicadas; Fase 4 publicada menos dois itens. **Todos os SQLs até a etapa 29 estão rodados** (conferido no banco).
-- **Névoa no servidor feita** (etapa 30). **Pendente do usuário: rodar `schema_etapa30_nevoa_servidor.sql`** (ou `_celular.sql`). Sem ela o site funciona como antes (o mapa não é cortado).
+- **Névoa no servidor feita** (etapa 30). Etapa 30 rodada pelo MCP em 04/12/2026 (conferido: 4 colunas, 3 funções, 3 políticas do Storage).
 - Falta (decisão do usuário): **dividir `cidade.html`** (o mapa está fechado ao público; precisa reabrir para testar).
 - Pendente no painel do Supabase: desligar "Allow public access" em Realtime > Settings; opcional: proteção contra senhas vazadas.
 - SQL pelo celular: o editor do Supabase acrescenta `_crypto_aead_det_decrypt` no fim do texto colado; avise o usuário para apagar antes do Run.
