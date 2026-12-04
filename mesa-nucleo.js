@@ -12,10 +12,16 @@
      {cx,cy,R,la(graus, 360 = todas as direções),ld(radianos),p:vis(cx,cy,R,S.walls),c:'#cor',a:0..1}
      luz sem cx/cy/R/p válidos é ignorada
 
+   NUCLEO.recebe(tipo, fn)      mensagem do canal da mesa (evento 'mod'); fn(dados). Quem envia: NUCLEO.envia(tipo, dados).
+     ATENÇÃO: qualquer membro da mesa pode enviar no canal. Use só como aviso ("algo mudou");
+     o que vale (quem pode o quê) tem que vir do banco. Nunca ponha HTML recebido no innerHTML.
+   NUCLEO.aoConectar(fn)        o canal da mesa entrou (também depois de reconectar)
+   NUCLEO.aoMudarMesa(fn)       a linha da mesa mudou no banco (tempo real); fn(linhaNova)
+
    Um erro dentro de um gancho vai para o console e não derruba o desenho da mesa. */
 (function(){
   'use strict';
-  const F=Object.create(null),C={mapas:[],marcas:[],luz:[]},LZ=[];
+  const F=Object.create(null),C={mapas:[],marcas:[],luz:[]},LZ=[],RX=Object.create(null),CON=[],MES=[];
   const vistos=new Set;/* o mesmo erro a cada quadro encheria o console: mostra uma vez */
   const erro=(onde,e)=>{try{const k=onde+'|'+(e&&e.message);if(vistos.has(k)||vistos.size>200)return;vistos.add(k);console.error('[NUCLEO] '+onde+': '+(e&&e.message),e)}catch(_){}};
   /* formato de lightsData(): centro, raio, abertura, direção e polígono de visão (vis()) */
@@ -28,7 +34,14 @@
       F[id]=def;return def},
     camada(ponto,fn){if(!C[ponto])throw new Error('NUCLEO.camada: ponto desconhecido '+ponto);if(typeof fn=='function'&&!C[ponto].includes(fn))C[ponto].push(fn)},
     fonteLuz(fn){if(typeof fn=='function'&&!LZ.includes(fn))LZ.push(fn)},
+    recebe(tipo,fn){if(!/^[a-z][a-z0-9_]{0,23}$/.test(tipo)||typeof fn!='function')throw new Error('NUCLEO.recebe: tipo inválido '+tipo);(RX[tipo]=RX[tipo]||[]).push(fn)},
+    envia(tipo,dados){try{if(!window.CHM)return false;window.CHM.send({type:'broadcast',event:'mod',payload:{t:tipo,d:dados}});return true}catch(e){erro('envia '+tipo,e);return false}},
+    aoConectar(fn){if(typeof fn=='function')CON.push(fn)},
+    aoMudarMesa(fn){if(typeof fn=='function')MES.push(fn)},
     // ---- chamados pelo tabletop (mesa.html) ----
+    rx(p){if(!p||typeof p!='object'||typeof p.t!='string'||!RX[p.t])return;for(const f of RX[p.t]){try{f(p.d)}catch(e){erro('recebe '+p.t,e)}}},
+    conectou(){for(const f of CON){try{f()}catch(e){erro('aoConectar',e)}}},
+    mesa(n){for(const f of MES){try{f(n)}catch(e){erro('aoMudarMesa',e)}}},
     soMestre:t=>!!(F[t]&&F[t].soMestre),
     opts(t){try{return F[t].opts?F[t].opts():''}catch(e){erro('opts '+t,e);return''}},
     down(t,p,dbl){try{F[t].down(p,dbl)}catch(e){erro('down '+t,e)}},

@@ -7,6 +7,10 @@ const uuidOk=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let pronto=false,ult=null;
+/* transição suave (Fase 3, ambientação): ligada por padrão; o mestre desliga em Ambientação */
+const suave=()=>{try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return false}catch(e){}return!(window.AMBIENTE&&AMBIENTE.estado().fade===false)};
+function rampa(a,alvo,ms){return new Promise(ok=>{clearInterval(a._r);const de=a.volume,t0=performance.now();if(!ms){a.volume=alvo;return ok()}
+  a._r=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,de+(alvo-de)*k));if(k>=1){clearInterval(a._r);ok()}},40)})}
 const send=p=>{if(!pronto||!window.CHM)return;try{window.CHM.send({type:'broadcast',event:'musica',payload:p})}catch(e){}};
 
 /* ======================= MESTRE ======================= */
@@ -23,6 +27,9 @@ async function publicar(){
   send(e)}
 function agenda(){clearTimeout(tm);tm=setTimeout(publicar,120)}
 function mestre(){
+  if(typeof mgo=='function'&&!mgo._suave){const orig=mgo;
+    mgo=function(i){if(!suave()||AU.paused||!AU.src){AU.volume=S.mp.vol;return orig.call(this,i)}
+      rampa(AU,0,700).then(()=>{orig.call(this,i);AU.volume=0;rampa(AU,S.mp.vol,1000)})};mgo._suave=1}
   ['play','pause','seeked','ended','loadedmetadata'].forEach(ev=>AU.addEventListener(ev,agenda));
   setInterval(()=>{if(tx&&!AU.paused)publicar()},4000);
   // interruptor no painel de música
@@ -74,12 +81,14 @@ async function rx(p){
   try{
     if(!cur||cur.id!==p.id){
       const o=await urlDe(p.id);if(meu!==seq)return;
-      cur={id:p.id,n:o.n||p.n};PA.src=o.url;
+      if(cur&&!PA.paused&&suave()){await rampa(PA,0,700);if(meu!==seq)return}
+      cur={id:p.id,n:o.n||p.n};PA.src=o.url;PA._entra=suave();if(PA._entra)PA.volume=0;
       await new Promise(ok=>{const f=()=>{PA.removeEventListener('loadedmetadata',f);ok()};PA.addEventListener('loadedmetadata',f);setTimeout(ok,4000)})}
     if(meu!==seq)return;
     if(p.playing){
       if(Math.abs(PA.currentTime-p.pos)>2.5)try{PA.currentTime=p.pos}catch(e){}
       if(PA.paused){try{await PA.play();bloq=false}catch(e){bloq=true}}
+      if(PA._entra){PA._entra=false;rampa(PA,mudo?0:vol,1200)}else if(!PA._r)PA.volume=mudo?0:vol;
     }else{PA.pause();if(Math.abs(PA.currentTime-p.pos)>.5)try{PA.currentTime=p.pos}catch(e){}}
   }catch(e){console.warn('música',e.message)}
   ui()}
