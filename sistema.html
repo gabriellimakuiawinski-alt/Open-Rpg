@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sistema próprio · Open RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tema.css?v=11">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);min-height:100vh}
+header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px dashed #ffffff22;position:sticky;top:0;z-index:5}
+header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:underline dashed;text-underline-offset:5px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1;min-width:140px}
+main{max-width:900px;margin:0 auto;padding:14px 14px 80px}
+button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:9px 13px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
+button:active{transform:translateY(2px);box-shadow:none}button.on{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button.perigo{background:#b3412e;color:#fff;box-shadow:0 3px 0 #6b1e12}
+.card{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:14px;margin:0 0 14px;box-shadow:0 2px 0 #0003,0 10px 16px -10px #000}
+.card h2{margin:0 0 8px;font:400 20px var(--maq)}.card .m{font:400 13px var(--maq);color:var(--tinta2);margin:4px 0}
+.ln{display:grid;gap:6px;align-items:end;margin:6px 0;padding:6px 0;border-bottom:1px dashed #0002}
+.ln.a{grid-template-columns:90px 1fr 70px 70px 70px auto}.ln.r{grid-template-columns:90px 1fr 1.4fr 50px auto}.ln.d{grid-template-columns:90px 1fr 1.4fr auto}.ln.l{grid-template-columns:1fr 1.2fr 110px auto}.ln.c{grid-template-columns:1fr auto}
+.ln label{display:flex;flex-direction:column;font:400 11px var(--maq);color:var(--tinta2)}
+.ln input{background:transparent;color:var(--caneta);border:0;border-bottom:2px dashed var(--lapis);padding:6px 2px;font:500 15px var(--corpo);min-width:0;width:100%}
+.ln input[type=color]{height:34px;padding:0;border:0}
+.erro{color:#a3201a;font:400 12px var(--maq);grid-column:1/-1}.ok{color:#3f7d3a;font:400 12px var(--maq);grid-column:1/-1}
+.bts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.aviso{background:#f2df7c;color:#3d3510;padding:10px 12px;border-radius:3px;margin:0 0 12px;font:400 14px var(--maq)}
+@media (max-width:640px){.ln.a,.ln.r,.ln.d,.ln.l{grid-template-columns:1fr 1fr}}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;transition:transform .35s;z-index:30;max-width:92vw}
+#toast.show{transform:translate(-50%,0) rotate(-2deg)}
+.vazio{padding:24px;border:2px dashed #ffffff33;border-radius:4px;text-align:center;opacity:.9}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
+<header><a id="vc" href="index.html">Início</a><h1>Sistema próprio</h1></header>
+<main id="app"><p class="vazio">Carregando…</p></main><div id="toast"></div><input type="file" id="arq" accept="application/json,.json" hidden>
+<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
+<script src="comum.js?v=3"></script>
+<script src="formula.js?v=1"></script><script src="sistema-proprio.js?v=1"></script>
+<script>
+/* sistema.html — editor do "Sistema próprio" da campanha (Fase 4, 04/12/2026). Só o mestre grava (campanhas.config.proprio).
+   Os outros membros veem a definição só para leitura. Tudo é texto (esc) e as fórmulas passam pelo FORMULA. */
+if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login.</p>';throw new Error('Mesa indisponível')}
+const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CID=new URLSearchParams(location.search).get('camp');
+let ME=null,CAMP=null,DEF=null,MEU=false,tt,gt,salvo=true;
+function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4000)}
+const vazio=()=>PRO.limpa({nome:'Meu sistema',atributos:[{id:'FOR',n:'Força',pad:0,min:-5,max:10}],recursos:[{id:'PV',n:'Vida',max:'10+FOR',cor:'#e44444'}],derivados:[],rolagens:[{n:'Teste de Força',f:'1d20+FOR',g:'Testes'}],campos:[{n:'Conceito'}]});
+function I(lista,i,k,v,rot,ex=''){return`<label>${rot}<input data-l="${lista}" data-i="${i}" data-k="${k}" value="${esc(v)}" ${ex} ${MEU?'':'disabled'}></label>`}
+function prev(f,dado){if(!f)return'';const v=PRO.varsPadrao(DEF);try{if(dado){const r=FORMULA.rola(f,PRO.calc(DEF,{pro:{}}).v,()=>.5);return`<span class="ok">exemplo: ${esc(r.total)}</span>`}
+  return`<span class="ok">com os valores iniciais: ${esc(FORMULA.calcula(f,PRO.calc(DEF,{pro:{}}).v))}</span>`}catch(e){return`<span class="erro">${esc(e.message)}</span>`}}
+function desenha(){
+  const d=DEF,tira=(l,i)=>MEU?`<button data-tira="${l}" data-i="${i}" aria-label="Tirar">Tirar</button>`:'',add=(l,t)=>MEU?`<button data-add="${l}">${t}</button>`:'';
+  const usando=CAMP.sistema==='proprio',erros=PRO.confere(d);
+  $('#app').innerHTML=`${usando?'':`<p class="aviso">${MEU?'A campanha ainda não usa este sistema. Quando estiver pronto, toque em <b>Usar nesta campanha</b>.':'A campanha não usa o sistema próprio.'}</p>`}
+${MEU?'':'<p class="aviso">Só o mestre muda o sistema. Você está vendo como ele funciona.</p>'}
+<section class="card"><h2>Sistema</h2><div class="ln c"><label>Nome<input data-nome value="${esc(d.nome)}" ${MEU?'':'disabled'}></label></div>
+${MEU?`<p class="m">Comece de um modelo (troca tudo):</p><div class="bts">${Object.entries(PRO.MODELOS).map(([k,m])=>`<button data-modelo="${k}">${esc(m.nome)}</button>`).join('')}</div>`:''}
+<p class="m">Nas fórmulas use as siglas (ex.: <b>10+FOR*2</b>), <b>min</b>, <b>max</b>, <b>piso</b>, <b>teto</b>, <b>arred</b>. Nas rolagens use dados: <b>1d20+FOR</b>, <b>2d6</b>, <b>4d6k3</b> (fica com os 3 maiores). O máximo de um recurso vira a sigla <b>ID_MAX</b>.</p>
+${erros.length?`<p class="erro">${erros.map(esc).join('<br>')}</p>`:'<p class="ok">Tudo certo com as fórmulas.</p>'}</section>
+<section class="card"><h2>Atributos</h2><p class="m">Números que o jogador preenche na ficha.</p>${d.atributos.map((a,i)=>`<div class="ln a">${I('atributos',i,'id',a.id,'Sigla','maxlength=12')}${I('atributos',i,'n',a.n,'Nome','maxlength=40')}${I('atributos',i,'pad',a.pad,'Inicial','type=number')}${I('atributos',i,'min',a.min,'Mín.','type=number')}${I('atributos',i,'max',a.max,'Máx.','type=number')}${tira('atributos',i)}</div>`).join('')}${add('atributos','Novo atributo')}</section>
+<section class="card"><h2>Recursos (barras)</h2><p class="m">Vida, mana, sanidade… O máximo vem de uma fórmula.</p>${d.recursos.map((r,i)=>`<div class="ln r">${I('recursos',i,'id',r.id,'Sigla','maxlength=12')}${I('recursos',i,'n',r.n,'Nome','maxlength=40')}${I('recursos',i,'max',r.max,'Máximo (fórmula)','maxlength=200')}${I('recursos',i,'cor',r.cor,'Cor','type=color')}${tira('recursos',i)}${prev(r.max)}</div>`).join('')}${add('recursos','Novo recurso')}</section>
+<section class="card"><h2>Valores calculados</h2><p class="m">Defesa, modificadores… calculados sozinhos.</p>${d.derivados.map((x,i)=>`<div class="ln d">${I('derivados',i,'id',x.id,'Sigla','maxlength=12')}${I('derivados',i,'n',x.n,'Nome','maxlength=40')}${I('derivados',i,'f',x.f,'Fórmula','maxlength=200')}${tira('derivados',i)}${prev(x.f)}</div>`).join('')}${add('derivados','Novo valor')}</section>
+<section class="card"><h2>Rolagens</h2><p class="m">Botões de rolar na ficha.</p>${d.rolagens.map((x,i)=>`<div class="ln l">${I('rolagens',i,'n',x.n,'Nome','maxlength=60')}${I('rolagens',i,'f',x.f,'Rolagem','maxlength=200')}${I('rolagens',i,'g',x.g,'Grupo','maxlength=30')}${tira('rolagens',i)}${prev(x.f,1)}</div>`).join('')}${add('rolagens','Nova rolagem')}</section>
+<section class="card"><h2>Campos de texto</h2>${d.campos.map((x,i)=>`<div class="ln c">${I('campos',i,'n',x.n,'Nome do campo','maxlength=40')}${tira('campos',i)}</div>`).join('')}${add('campos','Novo campo')}</section>
+<section class="card"><h2>Guardar e levar</h2><div class="bts">${MEU?`<button class="on" data-a="usar" ${usando?'disabled':''}>${usando?'Em uso nesta campanha':'Usar nesta campanha'}</button>`:''}<button data-a="exportar">Exportar sistema</button>${MEU?'<button data-a="importar">Importar sistema</button>':''}</div>
+<p class="m" id="estado">${MEU?(salvo?'Salvo.':'Salvando…'):''}</p></section>`}
+function salva(){if(!MEU)return;salvo=false;const e=$('#estado');if(e)e.textContent='Salvando…';clearTimeout(gt);gt=setTimeout(async()=>{
+  const r=await db.from('campanhas').select('config').eq('id',CID).maybeSingle();const config={...((r.data&&r.data.config)||{}),proprio:PRO.limpa(DEF)};
+  const{data,error}=await db.from('campanhas').update({config}).eq('id',CID).select('id');salvo=!error&&data&&data.length;const e2=$('#estado');if(e2)e2.textContent=salvo?'Salvo.':'Não salvei: '+(error?error.message:'sem permissão')},500)}
+document.addEventListener('input',e=>{const t=e.target;if(!MEU)return;
+  if('nome' in t.dataset){DEF.nome=t.value.slice(0,60);salva();return}
+  const l=t.dataset.l;if(!l)return;const o=DEF[l][+t.dataset.i];if(!o)return;const k=t.dataset.k;o[k]=t.type=='number'?+t.value:t.value;salva()});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.l){DEF=PRO.limpa(DEF);desenha()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.modelo&&MEU){if(!confirm('Trocar o sistema inteiro pelo modelo "'+PRO.MODELOS[d.modelo].nome+'"?'))return;DEF=PRO.limpa(JSON.parse(JSON.stringify(PRO.MODELOS[d.modelo])));salva();desenha();return}
+  if(d.add&&MEU){const novo={atributos:{id:'NOVO',n:'Atributo',pad:0,min:0,max:10},recursos:{id:'REC',n:'Recurso',max:'10',cor:'#6dd36d'},derivados:{id:'VAL',n:'Valor',f:'0'},rolagens:{n:'Rolagem',f:'1d20',g:''},campos:{n:'Campo'}}[d.add];
+    if(novo){DEF[d.add].push(novo);DEF=PRO.limpa(DEF);salva();desenha()}return}
+  if(d.tira&&MEU){DEF[d.tira].splice(+d.i,1);salva();desenha();return}
+  if(d.a=='usar'&&MEU){if(!confirm('Usar o sistema próprio nesta campanha? A ficha de todos passa a seguir este sistema (nada é apagado: dá para voltar em Sistema e regras).'))return;
+    clearTimeout(gt);const r=await db.from('campanhas').select('config').eq('id',CID).maybeSingle();const config={...((r.data&&r.data.config)||{}),proprio:PRO.limpa(DEF)};
+    const{data,error}=await db.from('campanhas').update({sistema:'proprio',config}).eq('id',CID).select('id');
+    if(error||!data.length){toast(error&&/sistema/.test(error.message||'')?'Falta rodar o SQL da etapa 28 no Supabase.':'Não consegui: '+esc(error?error.message:'sem permissão'));return}
+    CAMP.sistema='proprio';salvo=true;toast('Pronto! A campanha usa o sistema próprio.');desenha();return}
+  if(d.a=='exportar'){const u=URL.createObjectURL(new Blob([JSON.stringify({openrpg_sistema:1,...PRO.limpa(DEF)},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=(DEF.nome||'sistema').replace(/[^\w-]+/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+  if(d.a=='importar'&&MEU){$('#arq').click();return}});
+$('#arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{if(f.size>200000)throw new Error('Arquivo grande demais.');const j=JSON.parse(await f.text());if(!j||!j.openrpg_sistema)throw new Error('Esse arquivo não é um sistema exportado do Open RPG.');
+    if(!confirm('Trocar o sistema atual pelo do arquivo "'+String(j.nome||'').slice(0,60)+'"?'))return;DEF=PRO.limpa(j);salva();desenha();toast('Sistema importado.')}catch(err){toast(esc(err.message||'Arquivo inválido.'))}};
+(async()=>{
+  try{
+    if(!CID){$('#app').innerHTML='<p class="vazio">Abra pela página da campanha.</p>';return}
+    const u=await Mesa.exigirLogin();ME={id:u.id};
+    const c=await db.from('campanhas').select('id,nome,mestre_id,sistema,config').eq('id',CID).maybeSingle();
+    if(!c.data){$('#app').innerHTML='<p class="vazio">Campanha não encontrada ou você não participa dela.</p>';return}
+    CAMP=c.data;MEU=CAMP.mestre_id===ME.id;$('#vc').href='index.html#/c/'+CID;$('#vc').textContent=CAMP.nome;document.title='Sistema · '+CAMP.nome;
+    DEF=CAMP.config&&CAMP.config.proprio?PRO.limpa(CAMP.config.proprio):vazio();desenha();
+  }catch(e){$('#app').innerHTML=`<p class="vazio">Não consegui abrir: ${esc(e.message||e)}</p>`}
+})();
+</script></body></html>
