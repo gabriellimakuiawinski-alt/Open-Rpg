@@ -58,11 +58,11 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 - **Áudio espacial** (etapa 29): fontes de som no mapa com volume pela distância. Etapa 29 rodada e publicada (04/12/2026).
 - **Temas, janelas e tutorial** (sem SQL): `temas.js`, `tutorial.js`, `mesa-janelas.js`.
 - **Névoa no servidor** (etapa 30, `mesa-ladrilhos.js`): o mestre corta o mapa em pedaços e o jogador só baixa os pedaços que a névoa mostra (escolha do usuário: "mapa em pedaços"). Ideias: contar também a escuridão; tirar o mapa inteiro de quem já tinha baixado antes do corte (hoje só ao recarregar).
-- Falta da Fase 4: dividir a cidade (`cidade.html` reaberto em 06/12/2026, sem botão; dá para testar).
+- Falta da Fase 4: dividir a cidade (`cidade.html` reaberto em 06/12/2026, botão só em campanha SFL; dá para testar).
 
 ## Estado em 04/12/2026 (fim do dia)
 - Fases 0 a 3 do roadmap feitas e publicadas; Fase 4 publicada menos dois itens. **Todos os SQLs até a etapa 29 estão rodados** (conferido no banco).
 - **Névoa no servidor feita** (etapa 30). Etapa 30 rodada pelo MCP em 04/12/2026 (conferido: 4 colunas, 3 funções, 3 políticas do Storage).
-- Falta (decisão do usuário): **dividir `cidade.html`** (mapa reaberto em 06/12/2026, só pelo endereço `cidade.html?camp=<id>`, sem botão).
+- Falta (decisão do usuário): **dividir `cidade.html`** (mapa reaberto em 06/12/2026; botão só nas campanhas SFL).
 - Pendente no painel do Supabase: desligar "Allow public access" em Realtime > Settings; opcional: proteção contra senhas vazadas.
 - SQL pelo celular: o editor do Supabase acrescenta `_crypto_aead_det_decrypt` no fim do texto colado; avise o usuário para apagar antes do Run.
