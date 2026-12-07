@@ -1,6 +1,6 @@
 # Mapa da cidade (cidade.html)
 
-Mapa 3D de uma cidade (HTML único, three.js embutido) ligado à campanha: `cidade.html?camp=<id>`. Botão "Mapa da cidade" no menu da campanha (`index.html`). Funciona como mapa de jogo: o jogador vê só o que o grupo já explorou e onde o grupo está agora.
+Mapa 3D de uma cidade (HTML único, three.js embutido) ligado à campanha: `cidade.html?camp=<id>`. Sem botão no menu da campanha (tirado em 03/12/2026): abre só pelo endereço direto. Reaberto em 06/12/2026. Funciona como mapa de jogo: o jogador vê só o que o grupo já explorou e onde o grupo está agora.
 
 ## Quem vê o quê
 - **Mestre/admin** (`campanha_membros.papel`): edita tudo (bairros, locais, zonas, rumores, clima, hora, névoa, régua), vê segredos e locais escondidos. Grava em `cidade_mapa` (completo) e publica em `cidade_jogador` a versão sem segredos (`ORpublico` em `cidade.html`): sem `segredo`, rumores, encontros, locais/zonas `mestre`, link de battlemap; bairros não explorados saem sem descrição.
