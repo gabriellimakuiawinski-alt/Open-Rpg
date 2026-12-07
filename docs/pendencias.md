@@ -66,3 +66,6 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 - Falta (decisão do usuário): **dividir `cidade.html`** (mapa reaberto em 06/12/2026; botão só nas campanhas SFL).
 - Pendente no painel do Supabase: desligar "Allow public access" em Realtime > Settings; opcional: proteção contra senhas vazadas.
 - SQL pelo celular: o editor do Supabase acrescenta `_crypto_aead_det_decrypt` no fim do texto colado; avise o usuário para apagar antes do Run.
+
+## Mapa da cidade SFL 2 (07/12/2026)
+Feito (sem SQL): bases das facções, territórios com níveis, interruptor de territórios para os jogadores, subsolo dos Anárquicos, castelo secreto fora da cidade (docs/cidade.md, pacote v9). Ideias: interiores prontos (cenas) para os prédios da Base, a fortaleza e o salão das assembleias; NPCs de exemplo (Andres Vaher, Armin Välk, Kaur Sild, Jaan Raud, Tanel Kivisaar) como marcadores escondidos; desenhar a área de influência com polígono em vez de círculo. Dividir o `cidade.html` continua pendente.
