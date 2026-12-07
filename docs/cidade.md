@@ -39,3 +39,4 @@ Lore: cofre `SFL` (pastas `Facções/` e `Mundo/`). Tudo no `cidade.html`, bloco
 - **Subsolo dos Anárquicos**: camada "Subsolo dos Anárquicos (túneis)". Montado só na primeira vez que abre (`v9BuildSub`, camada 1 da câmera, chão transparente). O jogador só vê a opção quando o mestre revela o local `ana_subsolo`.
 - **Atalhos**: botões "Renegados", "Anárquicos" e "Muralha e porto" em Explorar de perto.
 - **Teste**: `tools/tests/e/t65.py` (abre o mapa com backend simulado; locais e zonas novos, segredos fora da versão pública, interruptor de territórios, jogador, migração).
+- **Rampa do portão (07/12/2026)**: o Centro Histórico fica ~30 m acima da avenida. `H()` agora é `Hbase()` + a rampa `RAMPA` (176 m, ~17%): a Pärnu maantee sobe em aterro reto até o portão da muralha, com laje, muros de arrimo, parapeito e postes (`v9Rampa`). A rampa termina antes da rua da py 300, então nenhuma rua fica bloqueada.

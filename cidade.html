@@ -1938,7 +1938,17 @@ function reliefPx(px,py){
   const dc=(py-coastPx(px))*5,dr=py>85?(Math.abs(px-riverPx(py))-23)*4:1e9;
   return (amp*fbm(px*.0045+11,py*.0055+4,3)+(22+16*out)*broad*flatP+16*ridge*ridge*(west+out+.5*south)*flatP+rise)*sstep(15,200,Math.min(dc,dr))*sstep(.9,1.6,lakeF(px,py));
 }
+/* v9b (07/12/2026): rampa de acesso ao portão da muralha. O Centro Histórico fica ~30 m acima da
+   avenida; a avenida passa a subir em aterro (com muros de arrimo) até o portão. Perfil reto no meio,
+   para o calçamento e os objetos ficarem certinhos em cima. */
+const RAMPA={L:176,w1:17,w2:24,y0:null,y1:null};
+function rampaY(z){if(RAMPA.y0===null){RAMPA.y0=Hbase(HC[0],HC[1]-4);RAMPA.y1=Hbase(HC[0],HC[1]-4+RAMPA.L)}return RAMPA.y0+(RAMPA.y1-RAMPA.y0)*(z-(HC[1]-4))/RAMPA.L}
 function H(x,z){
+  const h=Hbase(x,z),gx=Math.abs(x-HC[0]),dz=z-(HC[1]-4);
+  if(gx>=RAMPA.w2||dz<=0||dz>=RAMPA.L)return h;
+  const w=sstep(RAMPA.w2,RAMPA.w1,gx);return h+(Math.max(h,rampaY(z))-h)*w;
+}
+function Hbase(x,z){
   const [px,py]=P(x,z),k=plateauK(px,py);
   if(waterPx(px,py))return -6+24*k;
   let h=3;
@@ -6021,8 +6031,17 @@ function v9Casa(b,forte){const d=b.d,F=v9F(b.x,b.z,b.a,d),y0=H(b.x,b.z);
   if(V9.rr()<.25){const [x,z]=F.P(-b.w/2,b.dp/2+3.5);box(x,z,2.6,.9,1.2,b.a,V9C.WOOD,d);pushA(roofs,x,H(x,z)+2.2,z,3,.6,2,b.a,v9S(v9P(V9C.TARP),.1),d);v9placa(x,H(x,z)+1.2,z+.6,b.a,2.4,'TROCA')}
   const n=1+Math.floor(V9.rr()*3);for(let i=0;i<n;i++){const [x,z]=F.P(v9R(-b.w/2,b.w/2),b.dp/2+v9R(1.5,3));v9pessoa(x,z,d)}
 }
+/* rampa do portão: laje calçada, muros de arrimo com parapeito e postes */
+function v9Rampa(){
+  const d=1,z0=HC[1]-4,L=RAMPA.L,x0=HC[0],y0=rampaY(z0),y1=rampaY(z0+L),th=Math.atan2(y0-y1,L),len=Math.hypot(L,y0-y1),hh=3;
+  boxA(x0,(y0+y1)/2-.06-hh*Math.cos(th),z0+L/2-hh*Math.sin(th),RAMPA.w1*2+1.4,hh,len,0,[.40,.39,.36],d,th,0);
+  for(const s of [-1,1]){const wx=x0+s*(RAMPA.w1+.4);
+    for(let t=0;t<L;t+=6){const z=z0+t+3,top=rampaY(z)+1.1,bot=Math.min(Hbase(x0+s*(RAMPA.w2+2),z),Hbase(wx,z))-1;if(top-bot<1.6)continue;
+      boxA(wx,bot,z,1.3,top-bot,6.05,0,v9S([.56,.53,.47],.04),d);if(t%24===0)boxA(wx,top,z,1.6,.35,1.6,0,[.48,.45,.40],d)}
+    for(let t=20;t<L-20;t+=40){const z=z0+t,y=rampaY(z)+1.1;boxA(wx,y,z,.2,5,.2,0,V9C.DARK,d);boxA(wx-s*.6,y+5,z,1.3,.15,.3,0,V9C.DARK,d)}}
+}
 function genV9(){
-  v9BaseProps();v9ForteProps();v9Rodoviaria();v9AnaProps();v9Tribais();v9Porto();v9Castelo();v9Comunidades();
+  v9Rampa();v9BaseProps();v9ForteProps();v9Rodoviaria();v9AnaProps();v9Tribais();v9Porto();v9Castelo();v9Comunidades();
 }
 
 /* ---------- subsolo dos Anárquicos: modo de visualização separado, montado só quando aberto ---------- */
