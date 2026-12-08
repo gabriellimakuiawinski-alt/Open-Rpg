@@ -121,6 +121,9 @@
   #rotaBox{display:none;position:fixed;left:14px;bottom:90px;padding:12px 14px;width:240px;z-index:7}
   #v8help{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;padding:18px 20px;width:min(380px,92vw)}#v8help h2{margin:0 0 10px}.hk{display:flex;gap:10px;align-items:center;margin:5px 0;font-size:14px}.hk kbd{min-width:52px;text-align:center;font:700 12px "Barlow Condensed";letter-spacing:.1em;background:#22252c;border:1px solid #ffffff2a;border-radius:4px;padding:3px 6px}
   #v8quick{display:none}
+  #btnLimpo{position:fixed;left:14px;bottom:14px;z-index:30;padding:8px 12px;font-size:13px}
+  body.limpo #labels,body.limpo #top,body.limpo #sideToggle,body.limpo #side,body.limpo #info,body.limpo #compass,body.limpo #hint,body.limpo #orBack,body.limpo #v8help,body.limpo #v8quick,body.limpo #mapScale,body.limpo #rotaBox,body.limpo #rulerBox,body.limpo #fogBox{display:none!important}
+  @media (max-width:760px){#btnLimpo{left:auto;right:10px;bottom:auto;top:62px}}
   @media (max-width:760px){
     #sideToggle{display:none!important}
     #v8quick{display:flex;position:fixed;left:10px;right:10px;bottom:12px;gap:8px;z-index:8}#v8quick .btn{flex:1;padding:12px 4px;font-size:14px;min-height:46px;background:rgba(14,15,18,.92);border:1px solid #ffffff2a;backdrop-filter:blur(6px)}
@@ -1737,6 +1740,7 @@ return {THREE, MapControls};
     <path d="M22 5 L27 22 L22 19 L17 22 Z" fill="#ff5b4f"/><path d="M22 39 L27 22 L22 25 L17 22 Z" fill="#cfc9bd"/>
     <text x="22" y="14.5" text-anchor="middle" font-size="7" font-family="Barlow Condensed" font-weight="700" fill="#fff">N</text></svg>
 </div>
+<button id="btnLimpo" class="panel btn" title="Esconde painéis, nomes, zonas e bordas (tecla O)">Esconder tudo</button>
 <div id="hint" class="panel"><b>WASD</b> ou <b>arrastar</b> move · <b>Botão direito</b> gira · <b>Roda</b> zoom · <b>Clique</b> num distrito ou ícone · <b>R</b> volta</div>
 <a class="orback" id="orBack" href="index.html">‹ Campanha</a>
 <div id="rotaBox" class="panel"><b>Nova rota</b><div id="rotaN" style="font-size:12px;color:var(--mut);margin:4px 0 8px">0 pontos</div><div class="btns"><button class="btn acc" id="rotaOk">Concluir</button><button class="btn" id="rotaUndo">Desfazer</button><button class="btn" id="rotaOff">Cancelar</button></div></div>
@@ -4799,7 +4803,7 @@ function computeCentroids(){const acc=Array.from({length:ND},()=>[0,0,0]);
   centroids[0]=W(650,120);centroids[1]=W(500,440);centroids[5]=W(670,650);centroids[2]=W(1200,215);centroids[6]=W(380,850);}
 
 const hexV=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b]};
-let previousColors=[];
+let previousColors=[];let v9limpo=false;
 function refresh(updateInterface=true){
   const fc=DATA.distritos.map(d=>hexV((FACCOES[d.faccao]||FACCOES.nen).cor));
   const colorKeys=DATA.distritos.map((d,i)=>[
@@ -4825,12 +4829,12 @@ function refresh(updateInterface=true){
       }
       arr[i*3]=r;arr[i*3+1]=g;arr[i*3+2]=b}
     if(dirty)m.instanceColor.needsUpdate=true}
-  overlayMesh.visible=st.hov>=0||st.sel>=0||st.mode!==0||pview()&&DATA.distritos.some(d=>!d.descoberto);
+  overlayMesh.visible=!v9limpo&&(st.sel>=0||st.mode!==0||pview()&&DATA.distritos.some(d=>!d.descoberto));
   const u=overlayMat.uniforms;u.hov.value=st.hov;u.sel.value=st.sel;u.mode.value=st.mode;u.pview.value=pview()?1:0;
   DATA.distritos.forEach((d,i)=>{u.fcol.value[i].set(...fc[i]);u.disc.value[i]=d.descoberto?1:0;u.dang.value[i]=(d.perigo-1)/4});
   borderMeshes.forEach((m,i)=>{const U=m.material.uniforms;const on=i===st.sel,hv=i===st.hov;
     U.uColor.value.set(on||hv?0x8fdcff:0xffffff);U.uW.value=on?2.4:hv?1.9:1.25;U.uOp.value=on?1:hv?.95:(st.noite?.55:.78);m.renderOrder=on?12:hv?11:10;
-    m.visible=$('lyDist').checked||on});
+    m.visible=!v9limpo&&($('lyDist').checked||on)});
   if(updateInterface){renderLabels();renderLists()}
   v7Refresh();
   needsFrame=true;
@@ -5164,7 +5168,7 @@ function loop(now){
   const cameraMoved=controls.update()||wasFlying||cameraDirty||keyMoved;
   updateDepthPrecision();
   controls.target.x=THREE.MathUtils.clamp(controls.target.x,-3300,3300);controls.target.z=THREE.MathUtils.clamp(controls.target.z,-2650,3700);controls.target.y=0;
-  if(hoverReq){const [x,y]=hoverReq;hoverReq=null;const r=pickAt(x,y);if(r.d!==st.hov){st.hov=r.d;refresh(false)}}
+  hoverReq=null; // sem destaque ao passar o mouse (07/12/2026)
   const changingLight=lightBusy();
   const runningTrain=monoRoot.visible&&DATA.monotrilho.trechos.includes('operacional');
   if(!needsFrame&&!cameraMoved&&!changingLight&&now-lastFrame<(wxActive?33:runningTrain||st.noite?32:120)){
@@ -5523,6 +5527,9 @@ $('nevoaTudo').onclick=()=>{fogFill(true);fogDone()};
 $('nevoaNada').onclick=()=>{fogFill(false);fogDone()};
 $('lyZonas').addEventListener('change',()=>v7Refresh(true));
 $('lySub').addEventListener('change',e=>v9Subsolo(e.target.checked));
+function v9SetLimpo(on){v9limpo=on;document.body.classList.toggle('limpo',on);$('btnLimpo').textContent=on?'Mostrar tudo':'Esconder tudo';zoneGroup.visible=!on;refresh(false);needsFrame=true}
+$('btnLimpo').addEventListener('click',()=>v9SetLimpo(!v9limpo));
+addEventListener('keydown',e=>{if((e.key==='o'||e.key==='O')&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))v9SetLimpo(!v9limpo)});
 $('terrJog').addEventListener('change',e=>{if(!masterNow()){e.target.checked=DATA.territoriosJog!==false;return}DATA.territoriosJog=e.target.checked;save();zoneKey='';v7Refresh(true);renderLists();toast(e.target.checked?'Jogadores veem os territórios':'Territórios escondidos dos jogadores')});
 $('btnNovaZona').addEventListener('click',()=>{if(!masterNow())return;setTool(null);st.placing={kind:'zona'};document.body.classList.add('placing');$('side').classList.remove('open');toast('Clique no mapa para posicionar a zona')});
 
