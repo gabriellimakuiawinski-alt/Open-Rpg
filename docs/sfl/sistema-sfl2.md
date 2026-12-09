@@ -144,7 +144,7 @@ Cada jogador escolhe uma linha na criação e começa com o Nível 1. [PROPOSTA]
 | Cassetete | 1d6 | 20 ×2 | n/a | Atordoa 1 rodada |
 | Marreta (2 mãos) | 1d12 | 20 ×3 | Lenta: ataca 1 vez a cada 2 rodadas | Atordoa 1 rodada |
 | Objeto improvisado (frigideira, perna de cadeira) | 1d4 | 20 ×2 | Quebra em 1 natural | n/a |
-| Taser | 1d4 | 20 ×2 | Alcance curto; sem dano a infectados com armadura | Atordoa 1 rodada |
+| Taser | 1d4 | 20 ×2 | Alcance curto | Atordoa 1 rodada |
 
 #### Cortante
 
@@ -152,7 +152,7 @@ Cada jogador escolhe uma linha na criação e começa com o Nível 1. [PROPOSTA]
 |---|---|---|---|---|
 | Canivete | 1d4 | 19–20 ×2 | Cabe no bolso | n/a |
 | Faca de cozinha | 1d4 | 19–20 ×2 | n/a | n/a |
-| Faca de combate | 1d6 | 19–20 ×2 | Silenciosa; +1d6 em ataque furtivo | Sangramento |
+| Faca de combate | 1d6 | 19–20 ×2 | Silenciosa; +1d6 e crítico 18–20 em ataque furtivo | Sangramento |
 | Machadinha | 1d8 | 20 ×3 | n/a | n/a |
 | Facão ou machete | 1d8 | 19–20 ×2 | n/a | Sangramento |
 | Machado (2 mãos) | 1d10 | 20 ×3 | Quebra portas | Sangramento |
@@ -182,7 +182,7 @@ Cada jogador escolhe uma linha na criação e começa com o Nível 1. [PROPOSTA]
 | Pistola .45 | 1d10 | 19–20 ×2 | Pente de 8; Alerta +1 | Atordoa 1 rodada |
 | Revólver .38 | 1d8 | 19–20 ×2 | 6 tiros; recarga lenta; Alerta +1 | n/a |
 | Revólver .357 | 1d12 | 20 ×3 | 6 tiros; recarga lenta; Alerta +2 | Derruba |
-| Pistola de sinalização | 1d6 de fogo | 20 ×2 | 1 tiro; Alerta +1; ilumina a área | Queima: 1d4 por rodada por 3 rodadas |
+| Pistola de sinalização | 1d6 de fogo | 20 ×2 | 1 tiro; ilumina a área | Queima: 1d4 por rodada por 3 rodadas |
 | Escopeta de cano duplo | 2d6 | 20 ×3 | Curto alcance (cerca de 10 m); 2 tiros; Alerta +2 | Derruba |
 | Rifle de caça | 1d10+2 | 20 ×3 | Longo alcance; Alerta +1 | Sangramento |
 

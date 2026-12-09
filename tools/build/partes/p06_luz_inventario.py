@@ -21,5 +21,7 @@ def aplicar(b):
         "else if(k=='lc'||k=='ll'){const m=k=='lc';if(sel.lo&&isCone(sel)==m)sel.lo=0;else if(luzAuto(sel)){const z=luzInv(sel,m?'c':'l');if(!z){toast(m?'Sem lanterna no inventário da ficha.':'Sem lampião no inventário da ficha.');return}sel.lo=1;sel.lm=m?'c':'l';sel.lz=z;if(m&&!(sel.la>0&&sel.la<360))sel.la=60}else{sel.lo=1;")
     b.rep("if(!sel.lz)sel.lz=m?10:6}}else if(k=='rl'", "if(!sel.lz)sel.lz=m?10:6}}else if(k=='rl'")
 
-    b.rep("Rolar iniciativa (AGI)", "Rolar iniciativa (${SISM==='sfl'?'Reflexo':'AGI'})")
+    b.rep("Rolar iniciativa (AGI)", "Rolar iniciativa ('+(SISM==='sfl'?'Reflexo':'AGI')+')")
     b.rep("t.rol=ordem(t.ini).b", "t.rol=SISM==='sfl'?MesaSFL.iniciativa(t):ordem(t.ini).b")
+    # SFL (08/12/2026): no menu do token, PE vira Fôlego e SAN some (o resto do SFL fica no painel de mesa-sfl.js)
+    b.rep("${N('mn','mm','PE')}<br>${N('sn','sm','SAN')}", "${N('mn','mm',SISM==='sfl'?'Fôlego':'PE')}${SISM==='sfl'?'':'<br>'+N('sn','sm','SAN')}")

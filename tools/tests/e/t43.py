@@ -55,7 +55,7 @@ with sync_playwright() as p:
     for i in range(3): pg.click('[data-act="sfl-poder"][data-nv="2"]');pg.wait_for_timeout(200)
     chk("Infecção 4 = Inquieto",pg.evaluate(D+".faixa[1]")=='Inquieto',pg.evaluate(D+".faixa[1]"))
     for i in range(2): pg.click('[data-act="sfl-poder"][data-nv="2"]');pg.wait_for_timeout(200)
-    chk("Infecção 6 = Instável (d12 no aviso)",pg.evaluate(D+".faixa[1]")=='Instável' and 'role d12' in pg.inner_text('#toast, .toast, body'),pg.evaluate(D+".faixa[1]"))
+    chk("Infecção 6 = Instável (d12 no aviso)",pg.evaluate(D+".faixa[1]")=='Instável' and 'descontrole d12' in pg.inner_text('#toast, .toast, body'),pg.evaluate(D+".faixa[1]"))
     # inventário: catálogo
     pg.click('[data-tab=i]');pg.click('[data-act="sfl-cat"]');pg.wait_for_timeout(300)
     chk("catálogo tem armas, armaduras e consumíveis",pg.locator('#md .cat-i').count()>=58,pg.locator('#md .cat-i').count())
@@ -85,7 +85,13 @@ with sync_playwright() as p:
     chk("vantagem +1 dado, desvantagem −1",all(x==[3,1] for x in r))
     # botões rolam e mostram resultado
     pg.click('[data-act="sfl-atk"][data-i="1"]');pg.wait_for_timeout(300)
-    chk("ataque mostra resultado",'Arco curto' in pg.inner_text('body') and '=' in pg.inner_text('body'))
+    chk("arco sem flechas não atira",'Sem flechas' in pg.inner_text('#toast'),pg.inner_text('#toast'))
+    pg.evaluate("SIS.sfl.poeItem(curF(),'Flechas ou virotes',10);SFL.calc(curF());render()");pg.wait_for_timeout(200)
+    pg.click('[data-act="sfl-atk"][data-i="1"]');pg.wait_for_timeout(300)
+    chk("ataque mostra resultado",'Arco curto' in pg.inner_text('#toast') and '=' in pg.inner_text('#toast'),pg.inner_text('#toast'))
+    chk("o tiro gasta 1 flecha",pg.evaluate("SIS.sflm.reserva(curF(),'Flechas ou virotes')")==9)
+    pg.click('[data-act="sfl-atk"][data-i="2"]');pg.wait_for_timeout(300)
+    chk("fuzil sem munição não atira",'munição' in pg.inner_text('#toast'),pg.inner_text('#toast'))
     pg.click('[data-act="sfl-esq"]');pg.wait_for_timeout(300)
     chk("esquiva gasta 1 Fôlego",pg.evaluate("curF().stats[1].cur")==6,pg.evaluate("curF().stats[1].cur"))
     pg.click('[data-tab=p]');pg.wait_for_timeout(300)

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Testes automáticos (GitHub Actions ou qualquer máquina com Postgres 16, psql e o Chromium do Playwright).
 #   bash tools/tests/ci.sh banco-local    sobe o Postgres de teste em /tmp/pgtest (porta 54329) e cria os papéis
-#   bash tools/tests/ci.sh checagens      mesa.html gerado está em dia + supabase.js igual ao do npm
-#   bash tools/tests/ci.sh permissoes     testes SQL de permissão (run3, perm4 a perm11)
+#   bash tools/tests/ci.sh checagens      mesa.html gerado está em dia + supabase.js igual ao do npm + regras do SFL (node)
+#   bash tools/tests/ci.sh permissoes     testes SQL de permissão (run3, perm4 a perm12)
 #   bash tools/tests/ci.sh e2e t1 t2 ...  testes de navegador (cada um num banco recém-criado)
 # Sai com erro se algum teste falhar. Falhas só de rede (fontes do Google bloqueadas, net::ERR_...) não contam.
 set -u
@@ -28,10 +28,11 @@ checagens)
   V=libs/@supabase/supabase-js@2.118.0/supabase.js
   d=$(mktemp -d); (cd "$d" && npm pack @supabase/supabase-js@2.118.0 >/dev/null 2>&1 && tar xzf supabase-supabase-js-2.118.0.tgz)
   if cmp -s "$d/package/dist/umd/supabase.js" "$V"; then echo "ok   $V igual ao pacote do npm"; else echo "XX   $V diferente do pacote do npm"; falhou=1; fi
-  rm -rf "$d";;
+  rm -rf "$d"
+  out=$(node tools/tests/u/sfl-motor.test.js 2>&1); echo "regras SFL (node): $(echo "$out" | tail -1)"; echo "$out" | grep -q '^PASSOU' || { echo "$out" | grep XX; falhou=1; };;
 permissoes)
   out=$(bash "$T/m/run3.sh" 2>&1); echo "$out" | tail -1; echo "$out" | grep -q "falhas: 0" || { echo "$out" | grep "XX"; falhou=1; }
-  for f in perm4 perm5 perm6 perm7 perm8 perm9 perm10 perm11; do
+  for f in perm4 perm5 perm6 perm7 perm8 perm9 perm10 perm11 perm12; do
     bash "$T/t/mkdb.sh" >/dev/null || { echo "XX mkdb"; exit 1; }
     out=$($P -d e2e -f "$T/m/$f.sql" 2>&1)
     ok=$(echo "$out" | grep -c '^  ok'); xx=$(echo "$out" | grep -c '^  XX'); er=$(echo "$out" | grep -c 'ERROR')

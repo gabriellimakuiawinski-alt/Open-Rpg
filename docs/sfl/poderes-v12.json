@@ -8,55 +8,95 @@
         "nv": 1,
         "n": "Garras",
         "custo": 1,
-        "d": "desarmado vira 1d8 e ignora armadura leve"
+        "d": "desarmado vira 1d8 e ignora armadura leve",
+        "teste": "ataque",
+        "melee": true,
+        "dano": "1d8",
+        "ign": "leve",
+        "duracao": "cena",
+        "nota": "desarmado vira 1d8 e ignora armadura leve",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Salto",
         "custo": 1,
-        "d": "salta até 6 m, ignora terreno difícil e ataca ao pousar; o ataque do pouso causa +1d6"
+        "d": "salta até 6 m, ignora terreno difícil e ataca ao pousar; o ataque do pouso causa +1d6",
+        "teste": "ataque",
+        "melee": true,
+        "arma": true,
+        "extra": "1d6",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Mandíbula",
         "custo": 1,
-        "d": "ataque desarmado de 1d6 que agarra o alvo se acertar"
+        "d": "ataque desarmado de 1d6 que agarra o alvo se acertar",
+        "teste": "ataque",
+        "melee": true,
+        "dano": "1d6",
+        "cond": "agarrado",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Investida",
         "custo": 1,
-        "d": "move até o dobro e ataca, sem gastar Fôlego; se acertar, o alvo cai"
+        "d": "move até o dobro e ataca, sem gastar Fôlego; se acertar, o alvo cai",
+        "teste": "ataque",
+        "melee": true,
+        "arma": true,
+        "cond": "derrubado",
+        "semFolego": true,
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Reflexo felino",
         "custo": 1,
-        "d": "uma vez por rodada, contra ataques corpo a corpo, a esquiva não gasta Fôlego e ganha +1 dado"
+        "d": "uma vez por rodada, contra ataques corpo a corpo, a esquiva não gasta Fôlego e ganha +1 dado",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
-        "n": "recuam por 2 rodadas; Medo +1 Rugido",
+        "n": "Rugido",
         "custo": 2,
-        "d": "Presença + Vontade; comuns e virais"
+        "d": "Presença + Vontade; comuns e virais recuam por 2 rodadas; Medo +1",
+        "teste": "mente",
+        "dt": 15,
+        "cond": "recuam 2 rodadas",
+        "medo": 1
       },
       {
         "nv": 3,
         "n": "Frenesi",
         "custo": 2,
-        "d": "duas ações de ataque por rodada, por 3 rodadas; Medo +1"
+        "d": "duas ações de ataque por rodada, por 3 rodadas; Medo +1",
+        "teste": "livre",
+        "medo": 1
       },
       {
         "nv": 3,
         "n": "Dilacerar",
         "custo": 2,
-        "d": "uma vez por cena, ataque com +2d6 de dano e sangramento de 2"
+        "d": "uma vez por cena, ataque com +2d6 de dano e sangramento de 2",
+        "teste": "ataque",
+        "melee": true,
+        "arma": true,
+        "extra": "2d6",
+        "cond": "sangramento 2",
+        "limite": "cena",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Caçada",
         "custo": 2,
-        "d": "rastreia uma presa a até 100 m e sabe a direção dela durante a cena; vantagem em Percepção e Atletismo ao persegui-la por uma cena"
+        "d": "rastreia uma presa a até 100 m e sabe a direção dela durante a cena; vantagem em Percepção e Atletismo ao persegui-la por uma cena",
+        "teste": "livre",
+        "medo": 0
       }
     ],
     "trilhas": [
@@ -81,7 +121,9 @@
         "Cheiro de sangue: vantagem em Percepção para achar feridos e sabe os PV atuais de quem está a 10 m",
         "Banquete (2): uma vez por sessão, ao devorar um inimigo caído, recupera 2d6 PV; Medo +2"
       ]
-    ]
+    ],
+    "fraqueza": "Fome. No fim de uma cena em que usou poderes, gaste 1 Suprimento de comida; sem comer, você fica com desvantagem em Vontade até se alimentar.",
+    "custoUso": {}
   },
   {
     "id": "sentidos",
@@ -92,55 +134,73 @@
         "nv": 1,
         "n": "Faro",
         "custo": 1,
-        "d": "vantagem em Percepção e Sobrevivência para achar infectados e rastro"
+        "d": "vantagem em Percepção e Sobrevivência para achar infectados e rastro",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Olhos de breu",
         "custo": 1,
-        "d": "enxerga no escuro até 15 m sem desvantagem e vê criaturas escondidas nele"
+        "d": "enxerga no escuro até 15 m sem desvantagem e vê criaturas escondidas nele",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Ouvido fino",
         "custo": 1,
-        "d": "não pode ser surpreendido e ganha +1 dado na iniciativa"
+        "d": "não pode ser surpreendido e ganha +1 dado na iniciativa",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Vibração",
         "custo": 1,
-        "d": "sente criaturas num raio de 10 m"
+        "d": "sente criaturas num raio de 10 m",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Antecipar",
         "custo": 1,
-        "d": "uma vez por rodada, +1 dado em esquiva ou contra-ataque"
+        "d": "uma vez por rodada, +1 dado em esquiva ou contra-ataque",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Rastro quente",
         "custo": 2,
-        "d": "vê por uma cena o caminho que uma criatura fez nas últimas horas e quantos eram"
+        "d": "vê por uma cena o caminho que uma criatura fez nas últimas horas e quantos eram",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Mapa",
         "custo": 2,
-        "d": "uma vez por cena, o mestre descreve onde estão os infectados num raio de 20 m"
+        "d": "uma vez por cena, o mestre descreve onde estão os infectados num raio de 20 m",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Ponto fraco",
         "custo": 2,
-        "d": "uma vez por cena, o mestre revela os PV e uma fraqueza de um alvo, e seu próximo ataque contra ele ganha +1 dado"
+        "d": "uma vez por cena, o mestre revela os PV e uma fraqueza de um alvo, e seu próximo ataque contra ele ganha +1 dado",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Sentir o perigo",
         "custo": 2,
-        "d": "uma vez por sessão, você evita uma emboscada ou armadilha; Medo +1"
+        "d": "uma vez por sessão, você evita uma emboscada ou armadilha; Medo +1",
+        "teste": "livre",
+        "medo": 1
       }
     ],
     "trilhas": [
@@ -165,7 +225,9 @@
         "Achados: +1 Suprimento ao saquear um local",
         "Faro absoluto (2): uma vez por sessão, o mestre indica o caminho mais seguro até um objetivo"
       ]
-    ]
+    ],
+    "fraqueza": "Sobrecarga. Barulho alto (tiro, explosão) ou luz forte (UV, flash) perto de você dá desvantagem em testes até o fim da rodada seguinte.",
+    "custoUso": {}
   },
   {
     "id": "carne-viva",
@@ -176,55 +238,83 @@
         "nv": 1,
         "n": "Fechar feridas",
         "custo": 1,
-        "d": "recupera 1d6 PV como ação de movimento"
+        "d": "recupera 1d6 PV como ação de movimento",
+        "teste": "livre",
+        "cura": "1d6",
+        "alvo": "si",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Sangue lento",
         "custo": 1,
-        "d": "ignora sangramento por uma cena"
+        "d": "ignora sangramento por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Tolerância",
         "custo": 1,
-        "d": "vantagem em Corpo contra veneno, doença e dor"
+        "d": "vantagem em Corpo contra veneno, doença e dor",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Pele dura",
         "custo": 1,
-        "d": "+2 de armadura por uma cena"
+        "d": "+2 de armadura por uma cena",
+        "teste": "livre",
+        "armadura": 2,
+        "duracao": "cena",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Regeneração",
         "custo": 2,
-        "d": "por uma cena, recupera 1 PV no início de cada rodada"
+        "d": "por uma cena, recupera 1 PV no início de cada rodada",
+        "teste": "livre",
+        "nota": "recupera 1 PV no início de cada rodada",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Cura em outro",
         "custo": 1,
-        "d": "toca um aliado e ele recupera 1d6 PV; a Infecção dele sobe 1"
+        "d": "toca um aliado e ele recupera 1d6 PV; a Infecção dele sobe 1",
+        "teste": "livre",
+        "cura": "1d6",
+        "alvo": "aliado",
+        "infAlvo": 1,
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Não cair",
         "custo": 2,
-        "d": "em 0 PV, volta com 1d6 PV, uma vez por sessão"
+        "d": "em 0 PV, volta com 1d6 PV, uma vez por sessão",
+        "teste": "livre",
+        "levanta": "1d6",
+        "limite": "sessão",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Corpo sem dor",
         "custo": 2,
-        "d": "por uma cena, ignora penalidades de ferimento e sofre −1 de dano"
+        "d": "por uma cena, ignora penalidades de ferimento e sofre −1 de dano",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Carne remendada",
         "custo": 2,
-        "d": "uma vez por cena, ao sofrer crítico, reduz o dano à metade"
+        "d": "uma vez por cena, ao sofrer crítico, reduz o dano à metade",
+        "teste": "livre",
+        "medo": 0
       }
     ],
     "trilhas": [
@@ -249,7 +339,9 @@
         "Último suspiro: ao cair, faz uma ação antes de desmaiar",
         "Teimosia (2): uma vez por sessão, repete um teste de Vontade falho"
       ]
-    ]
+    ],
+    "fraqueza": "a cura cobra. Quando um poder seu recupera PV, a carne volta errada e você ganha +1 de Infecção extra (no máximo +1 por cena).",
+    "custoUso": {}
   },
   {
     "id": "eco",
@@ -260,55 +352,82 @@
         "nv": 1,
         "n": "Chamado",
         "custo": 1,
-        "d": "atrai um grupo de infectados a um ponto, DT 15"
+        "d": "atrai um grupo de infectados a um ponto, DT 15",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Isca",
         "custo": 1,
-        "d": "um infectado comum ou viral próximo ataca o alvo que você indicar por uma rodada"
+        "d": "um infectado comum ou viral próximo ataca o alvo que você indicar por uma rodada",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Sussurro",
         "custo": 1,
-        "d": "sabe a intenção de um infectado (atacar, fugir, ignorar); uma vez por cena, muda \"atacar\" para \"ignorar\" por uma rodada (Vontade DT 15)"
+        "d": "sabe a intenção de um infectado (atacar, fugir, ignorar); uma vez por cena, muda \"atacar\" para \"ignorar\" por uma rodada (Vontade DT 15)",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Calar",
         "custo": 1,
-        "d": "infectados comuns e virais ignoram você por uma rodada"
+        "d": "infectados comuns e virais ignoram você por uma rodada",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Redirecionar",
         "custo": 1,
-        "d": "faz um infectado atacar outro por uma rodada"
+        "d": "faz um infectado atacar outro por uma rodada",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Rebanho",
         "custo": 2,
-        "d": "comuns a até 10 m seguem você sem atacar enquanto você andar devagar"
+        "d": "comuns a até 10 m seguem você sem atacar enquanto você andar devagar",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Comando",
         "custo": 2,
-        "d": "controla 1 infectado comum por uma cena (não afeta voláteis nem únicos)"
+        "d": "controla 1 infectado comum por uma cena (não afeta voláteis nem únicos)",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Horda amiga",
         "custo": 2,
-        "d": "um grupo de comuns ataca um alvo por 2 rodadas"
+        "d": "um grupo de comuns ataca um alvo por 2 rodadas",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Voz do volátil",
         "custo": 2,
-        "d": "controla 1 volátil por uma rodada; Medo +1"
+        "d": "controla 1 volátil por uma rodada; Medo +1",
+        "teste": "mente",
+        "dt": 15,
+        "medo": 1
       }
     ],
     "trilhas": [
@@ -333,7 +452,11 @@
         "Chamado único: afeta um infectado único por uma rodada",
         "Elo (3): uma vez por sessão, por uma cena, vê pelos olhos de um infectado e o faz parar por uma rodada; Medo +1"
       ]
-    ]
+    ],
+    "fraqueza": "atrai atenção. O Alerta sobe +1 a cada uso (em ambiente fechado, o mestre decide quem ouve).",
+    "custoUso": {
+      "alerta": 1
+    }
   },
   {
     "id": "sombra",
@@ -344,55 +467,76 @@
         "nv": 1,
         "n": "Passo leve",
         "custo": 1,
-        "d": "vantagem em Furtividade no escuro; seu movimento não sobe o Alerta no escuro"
+        "d": "vantagem em Furtividade no escuro; seu movimento não sobe o Alerta no escuro",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Sumir",
         "custo": 1,
-        "d": "esconde-se como ação de movimento, mesmo sob observação, por uma rodada"
+        "d": "esconde-se como ação de movimento, mesmo sob observação, por uma rodada",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Mão fantasma",
         "custo": 1,
-        "d": "vantagem em furto e fechaduras, sem barulho"
+        "d": "vantagem em furto e fechaduras, sem barulho",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Vulto",
         "custo": 1,
-        "d": "some da vista de quem não te encara; ataque furtivo +1d6"
+        "d": "some da vista de quem não te encara; ataque furtivo +1d6",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Passos mudos",
         "custo": 1,
-        "d": "seu movimento não sobe o Alerta por uma cena"
+        "d": "seu movimento não sobe o Alerta por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Salto de sombra",
         "custo": 2,
-        "d": "atravessa até 9 m entre dois pontos escuros"
+        "d": "atravessa até 9 m entre dois pontos escuros",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Névoa",
         "custo": 2,
-        "d": "escurece uma área de 5 m por uma cena"
+        "d": "escurece uma área de 5 m por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Fantasma",
         "custo": 2,
-        "d": "por uma cena, comuns e virais só percebem você a menos de 3 m ou se você atacar"
+        "d": "por uma cena, comuns e virais só percebem você a menos de 3 m ou se você atacar",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Golpe da sombra",
         "custo": 2,
-        "d": "ataque furtivo com +2d6; Medo +1"
+        "d": "ataque furtivo com +2d6; Medo +1",
+        "teste": "ataque",
+        "arma": true,
+        "extra": "2d6",
+        "furtivo": true,
+        "medo": 1
       }
     ],
     "trilhas": [
@@ -417,7 +561,9 @@
         "Sumir no escuro: ao cair a 0 PV no escuro, some e reaparece com 1 PV a 6 m (1 por sessão)",
         "Véu (3): uma vez por sessão, por uma cena, ninguém pode mirar em você a mais de 5 m; Medo +1"
       ]
-    ]
+    ],
+    "fraqueza": "sofre com UV. Sob luz UV você tem desvantagem e sofre 1d4 de dano por rodada.",
+    "custoUso": {}
   },
   {
     "id": "espinho",
@@ -428,60 +574,98 @@
         "nv": 1,
         "n": "Espinho de osso",
         "custo": 1,
-        "d": "ataque à distância, 1d8, alcance 12 m"
+        "d": "ataque à distância, 1d8, alcance 12 m",
+        "teste": "ataque",
+        "melee": false,
+        "dano": "1d8",
+        "alcance": 12,
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Cuspe de ácido",
         "custo": 1,
-        "d": "alcance 6 m, 1d6, e o alvo perde 1 de armadura até o fim da cena"
+        "d": "alcance 6 m, 1d6, e o alvo perde 1 de armadura até o fim da cena",
+        "teste": "ataque",
+        "melee": false,
+        "dano": "1d6",
+        "alcance": 6,
+        "cond": "−1 de armadura até o fim da cena",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Espinho sinalizador",
         "custo": 1,
-        "d": "dispara um espinho luminoso ou sonoro até 30 m para marcar um ponto, avisar o grupo ou distrair infectados, sem subir o Alerta"
+        "d": "dispara um espinho luminoso ou sonoro até 30 m para marcar um ponto, avisar o grupo ou distrair infectados, sem subir o Alerta",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Rajada",
         "custo": 2,
-        "d": "dois ataques de Espinho de osso na mesma ação; o segundo com desvantagem"
+        "d": "dois ataques de Espinho de osso na mesma ação; o segundo com desvantagem",
+        "teste": "ataque",
+        "melee": false,
+        "dano": "1d8",
+        "alcance": 12,
+        "ataques": 2,
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Fio de osso",
         "custo": 1,
-        "d": "dispara um fio de até 10 m que prende um alvo comum (DT 15 de Corpo), puxa um objeto leve ou serve de ponto de escalada"
+        "d": "dispara um fio de até 10 m que prende um alvo comum (DT 15 de Corpo), puxa um objeto leve ou serve de ponto de escalada",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Mira de predador",
         "custo": 1,
-        "d": "como ação de movimento, ganha vantagem no próximo ataque à distância e dobra o alcance dele"
+        "d": "como ação de movimento, ganha vantagem no próximo ataque à distância e dobra o alcance dele",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Chuva de agulhas",
         "custo": 2,
-        "d": "área de 3 m a até 10 m; 1d6 em todos; Alerta +1"
+        "d": "área de 3 m a até 10 m; 1d6 em todos; Alerta +1",
+        "teste": "ataque",
+        "melee": false,
+        "dano": "1d6",
+        "alcance": 10,
+        "area": 3,
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Espinho perfurante",
         "custo": 2,
-        "d": "2d6, ignora armadura; custa 2 PV em vez de 1"
+        "d": "2d6, ignora armadura; custa 2 PV em vez de 1",
+        "teste": "ataque",
+        "melee": false,
+        "dano": "2d6",
+        "alcance": 12,
+        "ign": "toda",
+        "pv": 2,
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Barreira de espinhos",
         "custo": 2,
-        "d": "parede de 3 m que bloqueia a passagem de comuns por uma cena; Medo +1"
+        "d": "parede de 3 m que bloqueia a passagem de comuns por uma cena; Medo +1",
+        "teste": "livre",
+        "medo": 1
       }
     ],
     "trilhas": [
       [
-        "Franco- atirador (precisão)",
+        "Francoatirador (precisão)",
         "Olho firme: +1 dado ao mirar com uma ação e +1 de dano",
         "Longo alcance: +50% de alcance em todos os espinhos e ignora cobertura leve",
         "Ponto fraco: o crítico à distância ignora armadura",
@@ -501,7 +685,11 @@
         "Presa: um alvo preso fica com desvantagem em ataques",
         "Ninho (2): uma vez por sessão, área de 6 m vira terreno difícil e causa 1d4 por rodada"
       ]
-    ]
+    ],
+    "fraqueza": "o corpo paga. Cada uso custa 1 PV, que a armadura não reduz.",
+    "custoUso": {
+      "pv": 1
+    }
   },
   {
     "id": "veloz",
@@ -512,55 +700,75 @@
         "nv": 1,
         "n": "Corrida",
         "custo": 1,
-        "d": "dobra o seu movimento por uma cena"
+        "d": "dobra o seu movimento por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Escalada",
         "custo": 1,
-        "d": "escala superfícies verticais sem teste por uma cena"
+        "d": "escala superfícies verticais sem teste por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Passo de gato",
         "custo": 1,
-        "d": "cai até 9 m sem dano e escala até 3 m sem teste; vantagem em equilíbrio e parkour"
+        "d": "cai até 9 m sem dano e escala até 3 m sem teste; vantagem em equilíbrio e parkour",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Bater e sair",
         "custo": 1,
-        "d": "ataca e se move sem sofrer reação do alvo"
+        "d": "ataca e se move sem sofrer reação do alvo",
+        "teste": "ataque",
+        "arma": true,
+        "nota": "move depois sem sofrer reação do alvo",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Aceleração",
         "custo": 2,
-        "d": "ganha +1 ação de movimento por rodada, por 3 rodadas"
+        "d": "ganha +1 ação de movimento por rodada, por 3 rodadas",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Atalho",
         "custo": 1,
-        "d": "vence um muro ou um vão de até 6 m sem teste e pode levar um aliado junto"
+        "d": "vence um muro ou um vão de até 6 m sem teste e pode levar um aliado junto",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Relâmpago",
         "custo": 2,
-        "d": "por uma cena, +2 dados de iniciativa e uma ação extra na primeira rodada"
+        "d": "por uma cena, +2 dados de iniciativa e uma ação extra na primeira rodada",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Passo de vento",
         "custo": 2,
-        "d": "o grupo a até 3 m foge junto com você sem teste; Medo +1"
+        "d": "o grupo a até 3 m foge junto com você sem teste; Medo +1",
+        "teste": "livre",
+        "medo": 1
       },
       {
         "nv": 3,
         "n": "Esquiva total",
         "custo": 2,
-        "d": "uma vez por cena, +3 dados numa esquiva"
+        "d": "uma vez por cena, +3 dados numa esquiva",
+        "teste": "livre",
+        "medo": 0
       }
     ],
     "trilhas": [
@@ -582,69 +790,101 @@
         "Duelista (combate)",
         "Golpe rápido: +1 dado e +1 de dano no primeiro ataque da cena",
         "Evasão: a esquiva custa 1 Fôlego a menos",
-        "Contra-ataque veloz: o contra- ataque causa +1d6",
+        "Contra-ataque veloz: o contra-ataque causa +1d6",
         "Golpe triplo (3): uma vez por sessão, três ataques numa só ação, o terceiro com desvantagem; Medo +1"
       ]
-    ]
+    ],
+    "fraqueza": "fôlego queimado. Cada uso gasta 1 de Fôlego; com Fôlego 0 você não usa poderes e tem desvantagem em Corpo até descansar.",
+    "custoUso": {
+      "pe": 1
+    }
   },
   {
     "id": "vinculo",
     "n": "Vínculo",
-    "t": "o seu dom se divide. Você cuida do grupo, assume a dor dos outros e carrega a Infecção que eles não aguentam. Cada poder seu liga você a um aliado por uma cena: no Nível 1 você FRAQUEZA DO VÍNCULO: dor compartilhada. Quando um aliado ligado sofre 5 PV ou mais de dano de uma vez, você sofre 1d4 de dano.",
+    "t": "o seu dom se divide. Você cuida do grupo, assume a dor dos outros e carrega a Infecção que eles não aguentam. Cada poder seu liga você a um aliado por uma cena: no Nível 1 você mantém 1 aliado ligado, no Nível 2, até 2, e no Nível 3, até 3. FRAQUEZA DO VÍNCULO: dor compartilhada. Quando um aliado ligado sofre 5 PV ou mais de dano de uma vez, você sofre 1d4 de dano.",
     "niveis": [
       {
         "nv": 1,
         "n": "Elo",
         "custo": 1,
-        "d": "liga você a um aliado a 10 m; os dois se ouvem e se sentem a qualquer distância durante a cena"
+        "d": "liga você a um aliado a 10 m; os dois se ouvem e se sentem a qualquer distância durante a cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Cuidar",
         "custo": 1,
-        "d": "toca um aliado e ele recupera 1d6 PV; a Infecção dele não sobe"
+        "d": "toca um aliado e ele recupera 1d6 PV; a Infecção dele não sobe",
+        "teste": "livre",
+        "cura": "1d6",
+        "alvo": "aliado",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Calma contagiosa",
         "custo": 1,
-        "d": "baixa 1 de Medo de um aliado a 5 m, sem teste"
+        "d": "baixa 1 de Medo de um aliado a 5 m, sem teste",
+        "teste": "livre",
+        "medoAlvo": -1,
+        "alvo": "aliado",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Dividir o dom",
         "custo": 2,
-        "d": "empresta a um aliado ligado um poder de Nível 1 seu por uma cena; a Infecção é paga por você"
+        "d": "empresta a um aliado ligado um poder de Nível 1 seu por uma cena; a Infecção é paga por você",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Tomar a dor",
         "custo": 1,
-        "d": "como reação, recebe metade do dano que atingiria um aliado ligado"
+        "d": "como reação, recebe metade do dano que atingiria um aliado ligado",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Segurar o dom",
         "custo": 1,
-        "d": "baixa 1 de Infecção de um aliado ligado e sobe 1 a sua"
+        "d": "baixa 1 de Infecção de um aliado ligado e sobe 1 a sua",
+        "teste": "livre",
+        "infAlvo": -1,
+        "infSi": 1,
+        "alvo": "aliado",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Coro",
         "custo": 2,
-        "d": "liga até 3 aliados por uma cena; todos ganham +1 dado nas reações"
+        "d": "liga até 3 aliados por uma cena; todos ganham +1 dado nas reações",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Trazer de volta",
         "custo": 2,
-        "d": "um aliado ligado a 0 PV levanta com 1d6 PV; você sofre 1d4 de dano"
+        "d": "um aliado ligado a 0 PV levanta com 1d6 PV; você sofre 1d4 de dano",
+        "teste": "livre",
+        "alvo": "aliado",
+        "levanta": "1d6",
+        "danoSi": "1d4",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Carregar juntos",
         "custo": 2,
-        "d": "passa até 3 pontos de Infecção de aliados ligados para você, com o consentimento deles; Medo +1"
+        "d": "passa até 3 pontos de Infecção de aliados ligados para você, com o consentimento deles; Medo +1",
+        "teste": "livre",
+        "medo": 1
       }
     ],
     "trilhas": [
@@ -669,7 +909,9 @@
         "Aviso: avisa todos os ligados de um perigo, e ninguém é surpreendido",
         "Despertar (2): um aliado Instável ao seu lado rola o dado de descontrole com uma face a mais"
       ]
-    ]
+    ],
+    "fraqueza": "dor compartilhada. Quando um aliado ligado sofre 5 PV ou mais de dano de uma vez, você sofre 1d4 de dano.",
+    "custoUso": {}
   },
   {
     "id": "mente",
@@ -680,55 +922,73 @@
         "nv": 1,
         "n": "Ler a cena",
         "custo": 1,
-        "d": "o mestre responde com sim, não ou uma palavra a uma pergunta sobre o lugar (onde há perigo, qual saída é mais segura, o que está fora do lugar)"
+        "d": "o mestre responde com sim, não ou uma palavra a uma pergunta sobre o lugar (onde há perigo, qual saída é mais segura, o que está fora do lugar)",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Plano",
         "custo": 1,
-        "d": "como ação de movimento, um aliado ganha +1 dado no próximo teste dele"
+        "d": "como ação de movimento, um aliado ganha +1 dado no próximo teste dele",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Mapa mental",
         "custo": 1,
-        "d": "lembra e desenha qualquer lugar que viu; vantagem em orientação e em achar rota; o grupo ganha +1 dado em fuga nesse lugar"
+        "d": "lembra e desenha qualquer lugar que viu; vantagem em orientação e em achar rota; o grupo ganha +1 dado em fuga nesse lugar",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Antecipar o plano",
         "custo": 2,
-        "d": "o grupo rola a iniciativa com +1 dado"
+        "d": "o grupo rola a iniciativa com +1 dado",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Análise",
         "custo": 1,
-        "d": "depois de observar um infectado por uma rodada, o mestre revela os PV e as fraquezas dele"
+        "d": "depois de observar um infectado por uma rodada, o mestre revela os PV e as fraquezas dele",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Plano reserva",
         "custo": 1,
-        "d": "uma vez por cena, depois de um teste falho de um aliado, ele repete e fica com o novo resultado"
+        "d": "uma vez por cena, depois de um teste falho de um aliado, ele repete e fica com o novo resultado",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Cenário perfeito",
         "custo": 2,
-        "d": "uma vez por cena, declara um plano; se o grupo o cumprir, todos têm vantagem nos testes dele"
+        "d": "uma vez por cena, declara um plano; se o grupo o cumprir, todos têm vantagem nos testes dele",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Ordem de batalha",
         "custo": 2,
-        "d": "aliados trocam de lugar e ganham +1 de armadura por uma cena"
+        "d": "aliados trocam de lugar e ganham +1 de armadura por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Previsão",
         "custo": 2,
-        "d": "uma vez por sessão, o mestre avisa quando o grupo vai cair numa emboscada, armadilha ou traição; ninguém a até 5 m de você é surpreendido; Medo +1"
+        "d": "uma vez por sessão, o mestre avisa quando o grupo vai cair numa emboscada, armadilha ou traição; ninguém a até 5 m de você é surpreendido; Medo +1",
+        "teste": "livre",
+        "medo": 1
       }
     ],
     "trilhas": [
@@ -753,7 +1013,11 @@
         "Otimizar: uma vez por descanso longo, 1 Suprimento rende o dobro",
         "Plano mestre (2): uma vez por sessão, o grupo tem um plano pronto e ganha +1 dado em todos os testes da primeira cena"
       ]
-    ]
+    ],
+    "fraqueza": "enxaqueca. Cada uso dá 1 ponto de Enxaqueca até o fim da cena; com 3 pontos você fica com desvantagem em Mente e Percepção até um descanso curto.",
+    "custoUso": {
+      "enxaqueca": 1
+    }
   },
   {
     "id": "toxina",
@@ -764,55 +1028,80 @@
         "nv": 1,
         "n": "Veneno de lâmina",
         "custo": 1,
-        "d": "a arma ganha veneno por uma cena; quem for ferido sofre +1d4 de dano e sangramento de 1"
+        "d": "a arma ganha veneno por uma cena; quem for ferido sofre +1d4 de dano e sangramento de 1",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Fumaça",
         "custo": 1,
-        "d": "nuvem de 3 m por uma cena que bloqueia a visão; vantagem em Furtividade e fuga dentro dela"
+        "d": "nuvem de 3 m por uma cena que bloqueia a visão; vantagem em Furtividade e fuga dentro dela",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 1,
         "n": "Antídoto vivo",
         "custo": 1,
-        "d": "com um toque, remove um veneno ou doença leve de alguém, que ganha +2 em Corpo contra eles por uma cena"
+        "d": "com um toque, remove um veneno ou doença leve de alguém, que ganha +2 em Corpo contra eles por uma cena",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Granada ácida",
         "custo": 2,
-        "d": "arremesso em área de 3 m, 1d8; o ácido também dissolve uma fechadura ou corrente"
+        "d": "arremesso em área de 3 m, 1d8; o ácido também dissolve uma fechadura ou corrente",
+        "teste": "ataque",
+        "melee": false,
+        "dano": "1d8",
+        "alcance": 10,
+        "area": 3,
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Fabricar",
         "custo": 1,
-        "d": "com 1 Suprimento e um descanso curto, cria 2 bandagens ou 1 isca de infectados"
+        "d": "com 1 Suprimento e um descanso curto, cria 2 bandagens ou 1 isca de infectados",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 2,
         "n": "Esporos",
         "custo": 2,
-        "d": "área de 3 m; comuns e virais ficam desorientados e atacam com desvantagem por 1 rodada"
+        "d": "área de 3 m; comuns e virais ficam desorientados e atacam com desvantagem por 1 rodada",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Peste",
         "custo": 2,
-        "d": "um ataque causa 2d6 e 1d4 por 3 rodadas; Medo +1"
+        "d": "um ataque causa 2d6 e 1d4 por 3 rodadas; Medo +1",
+        "teste": "ataque",
+        "melee": true,
+        "dano": "2d6",
+        "cond": "1d4 por rodada por 3 rodadas",
+        "medo": 1
       },
       {
         "nv": 3,
         "n": "Cura para tudo",
         "custo": 2,
-        "d": "uma vez por sessão, com 1 Suprimento, cria um estabilizador que baixa 2 de Infecção de alguém"
+        "d": "uma vez por sessão, com 1 Suprimento, cria um estabilizador que baixa 2 de Infecção de alguém",
+        "teste": "livre",
+        "medo": 0
       },
       {
         "nv": 3,
         "n": "Nuvem mortal",
         "custo": 2,
-        "d": "área de 3 m por 3 rodadas; comuns e virais dentro sofrem 1d4 por rodada"
+        "d": "área de 3 m por 3 rodadas; comuns e virais dentro sofrem 1d4 por rodada",
+        "teste": "livre",
+        "medo": 0
       }
     ],
     "trilhas": [
@@ -837,6 +1126,8 @@
         "Quarentena: isola uma área de 3 m e impede que a doença passe; os infectados dentro ficam lentos",
         "Vacina (2): uma vez por sessão, baixa 1 de Infecção de um aliado e ele refaz um teste de descontrole"
       ]
-    ]
+    ],
+    "fraqueza": "intoxicação. No fim de uma cena em que usou poderes, você sofre 1d4 de dano que a armadura não reduz (1d6 se estiver com Infecção 6 ou mais).",
+    "custoUso": {}
   }
 ]
