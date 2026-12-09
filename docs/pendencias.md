@@ -72,3 +72,7 @@ Feito (sem SQL): bases das facções, territórios com níveis, interruptor de t
 
 ## SFL livro do Jogador V1.2 completo (08/12/2026)
 Feito: catálogo V1.2 (10 classes de infectado, classes humanas, trilhas e origens conferidas), motor `sfl-motor.js`, ficha e mesa (ver `docs/sfl/motor-v12.md`), etapa 31 no banco. **Rodar a etapa 31** (`schema_etapa31_sfl_acoes_celular.sql`) antes de publicar. Decisões abertas para o mestre confirmar: faixa da Infecção depois de pagar, reação fixa 10 com empate do defensor, volta com 9 da transformação, números sugeridos dos infectados. Ideias: base com cômodos e materiais, bestiário do SFL com fichas do mestre, zonas de escuridão e UV desenhadas no mapa, reputação mudando preço na loja.
+
+
+## Cidade: só o descoberto aparece para o jogador (08/12/2026)
+Feito (sem SQL): caixa "Descoberto pelos jogadores" nos locais, botões por bairro, lista/busca/Explorar de perto filtrados, versão pública só com o descoberto (docs/cidade.md, v10). O mestre precisa abrir o mapa uma vez para regravar a versão dos jogadores. Ideia: marcar descoberto também em NPCs e rotas.

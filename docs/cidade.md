@@ -4,6 +4,7 @@ Mapa 3D de uma cidade (HTML único, three.js embutido) ligado à campanha: `cida
 
 ## Quem vê o quê
 - **Mestre/admin** (`campanha_membros.papel`): edita tudo (bairros, locais, zonas, rumores, clima, hora, névoa, régua), vê segredos e locais escondidos. Grava em `cidade_mapa` (completo) e publica em `cidade_jogador` a versão sem segredos (`ORpublico` em `cidade.html`): sem `segredo`, rumores, encontros, locais/zonas `mestre`, link de battlemap; bairros não explorados saem sem descrição.
+- **Locais descobertos (v10, 08/12/2026)**: cada local tem `descoberto` (caixa "Descoberto pelos jogadores" no editor do local; só o mestre marca). O jogador só vê o local com `descoberto:true`, sem `mestre` e dentro de bairro explorado (`locDesc`/`locVis`): mapa, lista, busca e versão pública (`ORpublico` tira os outros). Bairro não explorado some da lista de bairros (no mapa continua escuro). No editor do bairro: "Descobrir todos os locais deste bairro" / "Esconder todos". `visitado` (grupo passou perto) **não** descobre sozinho. Migração `migrateV10` (flag `locDescV10`): mapas antigos tornam descobertos só os locais já visitados, e o mestre regrava a versão pública ao abrir. Atalhos de "Explorar de perto" seguem `V10_SHOT` (bairro explorado ou um local descoberto); sem nenhum, a seção some.
 - **Jogador**: só leitura. Lê `cidade_jogador` + `cidade_grupo`. Atualiza sozinho (realtime) quando o mestre muda algo ou move o grupo.
 - Primeiro acesso do mestre: nasce com o mapa padrão, névoa ligada e todos os bairros "não explorados".
 
