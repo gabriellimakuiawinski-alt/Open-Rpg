@@ -350,7 +350,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
         return botao(m.id, m.n, `${m.d} · materiais: ${Object.entries(m.mat).map(([k, q]) => q + ' ' + k.split('|').join(' ou ')).join(', ')}${ja ? ' · já instalada' : falta.length ? ' · faltam ' + falta.join(', ') : ''}`, ja || cheio || (falta.length && !podeMec(f))) }).join('') || '<p class="m">Nenhuma modificação serve nesta arma.</p>',
       (b, fecha) => { const m = R.dados.mods.find(x => x.id == b.dataset.k), falta = R.faltaMat(f, m.mat); fecha();
         const instala = gasta => { if (gasta) R.gastaMat(f, m.mat); const alvo = f.inv.items.find(x => x === it); if (!alvo) return; alvo.mods = (alvo.mods || []).concat(m.id); calc(f); touch(f); render(); toast(`${esc(m.n)} instalada em ${esc(it.n)}.${gasta ? '' : ' (sem gastar materiais)'}`) };
-        if (falta.length) { if (confirm(`Faltam ${falta.join(', ')}. Instalar mesmo assim, sem gastar materiais? (só o mestre)`)) instala(false); return }
+        if (falta.length) { pergunta({ titulo: 'Modificação', texto: `Faltam ${falta.join(', ')}. Instalar mesmo assim, sem gastar materiais? (só o mestre)`, sim: 'Instalar', perigo: false }).then(ok => { if (ok) instala(false) }); return }
         ondeFaz('Onde vai instalar?', 'Sem teste.', 'Técnica DT 15; precisa de kit de ferramentas.', base => {
           if (base) return instala(true);
           if (!R.temMat(f, 'Kit de ferramentas')) { toast('Fora da base precisa de um <b>kit de ferramentas</b> no inventário.'); return }
@@ -382,7 +382,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
       const outros = f._camp ? ALL.filter(x => x.id != f.id && x._camp == f._camp && x.sfl) : [];
       const aplica = async alvo => {
         const ax = alvo || f, sx = ax.sfl || {};
-        if (sx.tratado && !confirm('Esse ferimento já foi tratado (bandagem é uma vez por ferimento). Usar mesmo assim? (o mestre decide)')) return;
+        if (sx.tratado && !await pergunta({ titulo: 'Ferimento já tratado', texto: 'Bandagem é uma vez por ferimento. Usar mesmo assim? (o mestre decide)', sim: 'Usar mesmo assim', perigo: false })) return;
         const c = cDT(f, 'Medicina'), r = rola(f, 'Medicina (' + it.n + (alvo ? ' em ' + (alvo.nome || 'aliado') : '') + ')', c.at, c.b, it.uso == 'kit' ? 1 : 0, 'DT 15'); menos();
         if (r.total < 15) return fim(`Medicina ${r.total} (DT 15): não fez efeito. ${esc(it.n)} gasto.`);
         let cura = 1 + Math.floor(Math.random() * (R.tem(f, 'Remendo') ? 6 : 4)); if (s.origem == 'veterinario') cura = Math.max(0, cura - 1);
@@ -399,8 +399,9 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
       return }
     if (it.uso == 'adrenalina') { menos(); s.adren = n0(s.adren) + 1; calc(f); sobe(f, 'pe', 3); return fim('Adrenalina: <b>+3 Fôlego</b> agora; −1 de Fôlego máximo até o descanso longo.') }
     if (it.uso == 'estabilizador') { const hoje = f._camp ? 'dia ' + T_(f).dia : new Date().toISOString().slice(0, 10);
-      if (s.estabDia == hoje && !confirm('Só 1 estabilizador por dia. Usar outro mesmo assim? (o mestre decide)')) return;
-      menos(); s.estabDia = hoje; gasta(f, 'inf', 2); return fim('Estabilizador: <b>Infecção −2</b>. Só 1 por dia.') }
+      const estab = () => { menos(); s.estabDia = hoje; gasta(f, 'inf', 2); fim('Estabilizador: <b>Infecção −2</b>. Só 1 por dia.') };
+      if (s.estabDia == hoje) { pergunta({ titulo: 'Estabilizador', texto: 'Só 1 estabilizador por dia. Usar outro mesmo assim? (o mestre decide)', sim: 'Usar mesmo assim', perigo: false }).then(ok => { if (ok) estab() }); return }
+      return estab() }
     if (it.uso == 'analgesico') { menos(); return fim('Analgésico: por uma cena ignora desvantagens de dor e ganha 2 PV temporários.') }
     menos(); fim(`${esc(it.n)} usado.${/ra[cç][aã]o|água/i.test(it.n || '') ? ' Um dia de ' + (/água/i.test(it.n) ? 'água' : 'comida') + '.' : ''}`);
   }
@@ -607,7 +608,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
       toast(`${rotuloR(f)} · início da rodada: ${r.txt.length ? esc(r.txt.join(', ')) : 'nada acontece'}${r.dano ? ' · <b>−' + r.dano + ' PV</b>' : ''}${r.morreu ? ' · <b>Morreu sem socorro.</b> O mestre confirma.' : ''}`); return true }
     if (a == 'sfl-poder') { usarPoderFicha(f, +d.nv); return true }
     if (a == 'sfl-hp-novo') { s.hp = { nome: '', desc: '', molde: '', mut: [], fraq: [], grau: 1 }; calc(f); touch(f); render(); return true }
-    if (a == 'sfl-hp-apagar') { if (!confirm('Apagar a habilidade própria?')) return true; delete s.hp; calc(f); touch(f); render(); return true }
+    if (a == 'sfl-hp-apagar') { pergunta({ titulo: 'Habilidade própria', texto: 'Apagar a habilidade própria?', sim: 'Apagar' }).then(ok => { if (!ok) return; delete s.hp; calc(f); touch(f); render() }); return true }
     if (a == 'sfl-hp-mut' || a == 'sfl-hp-fraq') { const h = M.hpDe(f), k = a == 'sfl-hp-mut' ? 'mut' : 'fraq'; h[k] = Array.isArray(h[k]) ? h[k] : [];
       const g = M.GRAUS[n0(h.grau) || 1], i = h[k].indexOf(d.k);
       if (i >= 0) h[k].splice(i, 1); else { if (k == 'mut' && h.mut.length >= g.mut) { toast('Grau ' + (h.grau || 1) + ': no máximo ' + g.mut + ' mutação' + (g.mut > 1 ? 'ões' : '') + '. Tire uma antes.'); return true } h[k].push(d.k) }

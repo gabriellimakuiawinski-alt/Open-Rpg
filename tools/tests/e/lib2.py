@@ -7,6 +7,8 @@ def abre_pg(b,user,path,w=420,h=860,sess=False):
     ctx.route("**/fonts.googleapis.com/**",lambda r:r.abort());ctx.route("**/fonts.gstatic.com/**",lambda r:r.abort())
     ctx.add_init_script("localStorage.setItem('me','%s')"%U[user])
     ctx.add_init_script("try{localStorage.setItem('tutorial_mesa','1');localStorage.setItem('tutorial_inicio','1')}catch(e){}")
+    # janela própria pergunta() (comum.js): os testes confirmam sozinhos, como o accept() do confirm(); window.__pgManual=true desliga
+    ctx.add_init_script("new MutationObserver(()=>{if(window.__pgManual)return;const b=document.querySelector('#pg-fundo .pg-s');if(b&&!b.__c){b.__c=1;setTimeout(()=>b.click(),30)}}).observe(document,{childList:true,subtree:true})")
     if sess: ctx.add_init_script("sessionStorage.setItem('open_rpg_abertura','1')")
     ctx.expose_function("pgcall",lambda s:json.dumps(pgx.handle(json.loads(s)),default=str))
     pg=ctx.new_page();pg.errs=[];pg.ctx=ctx;pg.user=user

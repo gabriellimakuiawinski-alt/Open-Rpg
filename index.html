@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=11">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}
@@ -74,9 +74,9 @@ h1,h2,h3{margin:0;font-weight:400}
 section{margin-top:38px}
 .titulo{display:flex;align-items:center;gap:12px;margin:0 0 16px}
 .titulo h2{font:400 24px var(--maq);color:var(--papel2);white-space:nowrap}
-.titulo::after{content:"";order:5;flex:1;border-bottom:2px dashed #ffffff26;transform:translateY(5px)}
+.titulo::after{content:"";order:5;flex:1;border-bottom:1px solid #ffffff26;transform:translateY(5px)}
 .titulo .chip{font:700 21px var(--mao);color:var(--fita);border:2px solid currentColor;border-radius:50%;min-width:30px;height:30px;display:grid;place-items:center;padding:0 5px;transform:rotate(-6deg)}
-.titulo .sec{order:6;color:var(--giz2);font:400 14px var(--maq);text-decoration:underline dashed;text-underline-offset:5px;background:none;border:0;padding:6px}
+.titulo .sec{order:6;color:var(--giz2);font:400 14px var(--maq);text-decoration:none;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:999px;padding:6px 12px}.titulo .sec:hover{background:#ffffff1a}
 .titulo .sec:hover{color:var(--fita)}
 
 /* ---------- entrada: as peças são "jogadas" na mesa ---------- */
@@ -101,7 +101,7 @@ section{margin-top:38px}
 .polaroid .foto{aspect-ratio:1;background:#33403d center/cover;display:grid;place-items:center;color:var(--giz2);overflow:hidden}
 .polaroid .foto svg{width:68%;opacity:.8}
 .mancha{position:absolute;right:12px;bottom:8px;width:82px;height:82px;border-radius:50%;border:6px solid #5c3a1822;box-shadow:inset 0 0 0 2px #5c3a1810;transform:rotate(18deg) scaleY(.94);pointer-events:none;mix-blend-mode:multiply}
-.hero.vazio{--r:.4deg;background:transparent;background-image:none;border:2px dashed #ffffff30;box-shadow:none;color:var(--giz2);min-height:190px;display:flex;flex-direction:column;gap:10px;justify-content:center;align-items:flex-start}
+.hero.vazio{--r:.4deg;background:transparent;background-image:none;border:1px solid #ffffff1a;background-color:#ffffff07;box-shadow:none;color:var(--giz2);min-height:190px;display:flex;flex-direction:column;gap:10px;justify-content:center;align-items:flex-start}
 .hero.vazio::before,.hero.vazio .mancha{display:none}
 .hero.vazio .meta{color:var(--giz);font-size:20px}
 .hero.vazio .seta{position:absolute;right:20px;bottom:18px;width:84px;color:var(--fita);transform:rotate(8deg)}
@@ -133,7 +133,7 @@ section{margin-top:38px}
 .camp b{display:block;font:400 21px/1.1 var(--maq);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:70px}
 .camp small{display:block;font:700 20px/1.05 var(--mao);color:var(--caneta);margin-top:3px}
 .camp .etq{position:absolute;right:12px;top:14px;font-size:12px}
-.vazia{position:relative;border:2px dashed #ffffff2e;border-radius:6px;padding:22px 20px;color:var(--giz);font:400 15px/1.5 var(--maq)}
+.vazia{position:relative;border:1px solid #ffffff1a;background-color:#ffffff07;border-radius:6px;padding:22px 20px;color:var(--giz);font:400 15px/1.5 var(--maq)}
 .vazia b{display:block;color:var(--papel2);font:400 20px var(--maq);margin-bottom:6px}
 
 /* ---------- mesas: registros ---------- */
@@ -187,11 +187,11 @@ section{margin-top:38px}
 .camp,.fch{position:relative}.fch:has(.exc){padding-bottom:46px}
 .jog .mini{color:var(--carimbo);border:2px solid currentColor;background:none;border-radius:4px;padding:4px 8px;font:400 12px var(--maq)}
 .codigo{display:inline-flex;align-items:center;gap:12px;font:400 14px var(--maq);color:var(--tinta2)}
-.codigo b{font:400 24px var(--maq);letter-spacing:.2em;color:var(--carimbo);border:2px dashed var(--carimbo);padding:3px 10px 1px}
-.zona{margin-top:26px;padding-top:18px;border-top:2px dashed #00000030;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.cmb .nex{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed #0003;font:400 15px var(--maq)}.cmb .nex span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmb .nex b{font:400 17px var(--maq)}.cmb .nex input{width:20px;height:20px;flex:none}
+.codigo b{font:400 24px var(--maq);letter-spacing:.2em;color:var(--carimbo);border:2px solid var(--carimbo);padding:3px 10px 1px}
+.zona{margin-top:26px;padding-top:18px;border-top:1px solid #00000030;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cmb .nex{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #0003;font:400 15px var(--maq)}.cmb .nex span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmb .nex b{font:400 17px var(--maq)}.cmb .nex input{width:20px;height:20px;flex:none}
 .cmb h3{margin:16px 0 6px;font:400 17px var(--maq)}.cmb .seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.cmb select,.cmb input[type=number],.cmb input[type=text]{font:400 15px var(--maq);min-width:0}
-.cmb .res{border:2px dashed var(--lapis);border-radius:4px;padding:12px 14px;margin-top:14px;background:#fffdf3aa;color:var(--tinta)}.cmb .res .gr{font:400 26px var(--maq)}.cmb .res .nv{font:700 24px var(--mao)}
+.cmb .res{border:1px solid #7a705d4d;border-radius:4px;padding:12px 14px;margin-top:14px;background:#fffdf3aa;color:var(--tinta)}.cmb .res .gr{font:400 26px var(--maq)}.cmb .res .nv{font:700 24px var(--mao)}
 .cmb .barra{position:relative;height:12px;border-radius:6px;background:#0002;margin:10px 0 4px;overflow:visible}.cmb .barra i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--lapis)}.cmb .barra u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tinta2);text-decoration:none}
 .cmb .res.n-facil-demais,.cmb .res.n-dificil-demais{border-color:#b3412e}.cmb .res.n-equilibrado{border-color:#3a7d44}.cmb .res.n-dificil{border-color:#c47a12}
 .cmb .seg input[type=checkbox]{width:20px;height:20px;flex:none}.cmb .q{display:flex;align-items:center;gap:6px}.cmb .q button{padding:2px 10px;font-size:16px}.cmb .m{font:400 13px var(--maq);color:var(--tinta2)}
@@ -313,7 +313,7 @@ section{margin-top:38px}
 <div id="aviso" class="nota-adesiva" role="status"></div>
 
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
-<script src="comum.js?v=3"></script>
+<script src="comum.js?v=4"></script>
 <script src="som.js?v=9"></script>
 <script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=3"></script>
 <script>

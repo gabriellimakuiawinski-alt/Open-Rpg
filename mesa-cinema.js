@@ -151,7 +151,7 @@ async function cliqueEd(e){const b=e.target.closest('button');if(!b)return;const
   else if(a=='visao'){const v=S.v,w=cv.clientWidth,h=cv.clientHeight;Object.assign(atual.passos[i],{x:(w/2-v.x)/v.z,y:(h/2-v.y)/v.z,z:v.z})}
   else if(a=='previa'){toca(atual.passos,{todos:false});return}
   else if(a=='todos'){await tocaTodos(atual);return}
-  else if(a=='apagar'){if(!confirm('Apagar a sequência "'+atual.nome+'"?'))return;await sb.from('mesa_cinematicas').delete().eq('id',atual.id);SEQ=SEQ.filter(x=>x.id!==atual.id);atual=null;return editor()}
+  else if(a=='apagar'){if(!await pergunta({titulo:'Direção cinematográfica',texto:'Apagar a sequência "'+atual.nome+'"?',sim:'Apagar'}))return;await sb.from('mesa_cinematicas').delete().eq('id',atual.id);SEQ=SEQ.filter(x=>x.id!==atual.id);atual=null;return editor()}
   else return;
   salva();editor()}
 function trocaEd(e,digitando){const t=e.target;if(!atual||desenhando)return;

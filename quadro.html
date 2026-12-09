@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Quadro de investigação · Open RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=11">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px dashed #ffffff22}
-header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:underline dashed;text-underline-offset:5px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1;min-width:160px}
+header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ffffff12;box-shadow:0 12px 28px -20px #000;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+header a{display:inline-flex;align-items:center;gap:6px;color:var(--giz2);font:400 14px var(--maq);text-decoration:none;padding:7px 13px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a;transition:background .2s,border-color .2s}header a:hover{background:#ffffff1a;border-color:#ffffff33}header>a:first-child::before{content:"‹";font-size:19px;line-height:0;margin-top:-1px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1;min-width:160px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#0003;border-bottom:1px solid #ffffff14}
 button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:9px 13px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
 button:active{transform:translateY(2px);box-shadow:none}button.on{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button.perigo{background:#b3412e;color:#fff;box-shadow:0 3px 0 #6e2418}
@@ -27,13 +27,13 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 #md{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
 .mb{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:20px;width:min(480px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .mb h3{margin:0;font:400 22px var(--maq)}.mb label{display:flex;flex-direction:column;font:400 13px var(--maq);color:var(--tinta2);gap:2px}
-.mb input,.mb select,.mb textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px dashed var(--lapis);padding:7px 2px;font:500 16px var(--corpo);min-width:0}.mb textarea{min-height:150px;border:2px dashed var(--lapis);padding:8px;resize:vertical}
+.mb input,.mb select,.mb textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px solid #7a705d59;padding:7px 2px;font:500 16px var(--corpo);min-width:0}.mb textarea{min-height:150px;border:1px solid #7a705d4d;padding:8px;resize:vertical}
 .mb .row{display:flex;gap:8px;flex-wrap:wrap}.mb img{max-width:100%;max-height:200px;object-fit:contain}
 .c .et{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.c .et span,.chip{font:400 11px var(--maq);background:#2a241826;border-radius:3px;padding:1px 5px}
 .c .dt{display:inline-block;font:700 12px var(--maq);background:#2a2418;color:#f2df7c;padding:1px 6px;border-radius:2px;margin-bottom:4px}
 .c.privada{outline:2px dashed #2a2418;outline-offset:3px}.c.apagado{opacity:.18;filter:grayscale(1)}.c.achado{outline:4px solid #fff;outline-offset:4px;z-index:40}
 .busca{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 12px;background:#0002;border-bottom:1px solid #ffffff10}
-.busca input{background:#0003;color:var(--papel2);border:0;border-bottom:2px dashed #ffffff55;padding:7px 4px;font:400 15px var(--corpo);min-width:0;flex:1;max-width:320px}
+.busca input{background:#0003;color:var(--papel2);border:0;border-bottom:2px solid #ffffff2e;padding:7px 4px;font:400 15px var(--corpo);min-width:0;flex:1;max-width:320px}
 .chip{background:#ece3cb;color:#2a2418;border:0;box-shadow:none;padding:5px 9px;font-size:13px}.chip.on{background:var(--carimbo);color:var(--papel2)}
 #fios text{font:400 14px var(--maq);fill:#2a2418;paint-order:stroke;stroke:#f2df7cdd;stroke-width:5px;stroke-linejoin:round}
 .lista{display:flex;flex-direction:column;gap:6px}.lista button{text-align:left;display:flex;flex-direction:column;gap:2px;background:var(--papel3)}.lista button small{opacity:.7;font-size:12px}
@@ -52,7 +52,7 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 <div class="dica" id="dica">Como usar: toque em <b>Nova nota</b> para escrever. Arraste os papéis para organizar. Toque num papel para abrir ou editar. Para ligar dois papéis, toque em <b>Ligar com fio</b> e depois nos dois.</div>
 <div id="vp"><div id="qd"><svg id="fios"></svg></div></div><div id="toast"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
-<script src="comum.js?v=3"></script>
+<script src="comum.js?v=4"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -148,7 +148,7 @@ ${V2?`<div id="qv" ${it.so_mestre?'':'hidden'}><span class="dica" style="padding
         if(V2&&$('#qv'))v.visivel_para=v.so_mestre?[...o.querySelectorAll('[data-vp]:checked')].map(x=>x.dataset.vp):[];
         const r=chk(await db.from('quadro_itens').update(v).eq('id',it.id).select(V2?'id,etiquetas,quando,privada,so_mestre,visivel_para':'id'));Object.assign(it,v,r&&r[0]||{});o.remove();desenha();toast('Salvo.')}
       else if(e.target.closest('[data-d]')){
-        if(!confirm('Apagar este papel e os fios ligados a ele?'))return;
+        if(!await pergunta({titulo:'Quadro',texto:'Apagar este papel e os fios ligados a ele?',sim:'Apagar'}))return;
         chk(await db.from('quadro_itens').delete().eq('id',it.id).select('id'));ITENS=ITENS.filter(x=>x.id!=it.id);LIG=LIG.filter(l=>l.de!=it.id&&l.para!=it.id);o.remove();desenha()}
     }catch(err){toast('Erro: '+esc(err.message||err))}}}
 async function novo(tipo,extra){

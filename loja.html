@@ -1,30 +1,30 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Loja · Open RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=11">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);min-height:100vh;padding-bottom:60px}
-header{position:sticky;top:0;z-index:5;background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px dashed #ffffff22}
-header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:underline dashed;text-underline-offset:5px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1}
+header{position:sticky;top:0;z-index:5;background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ffffff12;box-shadow:0 12px 28px -20px #000;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+header a{display:inline-flex;align-items:center;gap:6px;color:var(--giz2);font:400 14px var(--maq);text-decoration:none;padding:7px 13px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a;transition:background .2s,border-color .2s}header a:hover{background:#ffffff1a;border-color:#ffffff33}header>a:first-child::before{content:"‹";font-size:19px;line-height:0;margin-top:-1px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1}
 main{max-width:900px;margin:0 auto;padding:14px 12px}
 .card{background-color:var(--papel);background-image:var(--grao);color:var(--tinta);border-radius:4px 4px 10px 10px;padding:16px;margin:0 0 16px;box-shadow:0 2px 0 #0003,0 18px 26px -18px #000;position:relative}
-h2{margin:0 0 12px;font:400 17px var(--maq);letter-spacing:.1em;text-transform:uppercase;display:flex;gap:10px;align-items:center}h2::after{content:"";flex:1;border-bottom:2px dashed #00000026}
+h2{margin:0 0 12px;font:400 17px var(--maq);letter-spacing:.1em;text-transform:uppercase;display:flex;gap:10px;align-items:center}h2::after{content:"";flex:1;border-bottom:1px solid #00000026}
 button,.bt{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:9px 13px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-button:hover{background:var(--pasta)}button:active{transform:translateY(2px);box-shadow:none}button.prim{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button.fino{background:transparent;box-shadow:none;text-decoration:underline dashed}button:disabled{opacity:.45}
-input,select,textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px dashed var(--lapis);padding:7px 2px;font:500 16px var(--corpo);min-width:0}
+button:hover{background:var(--pasta)}button:active{transform:translateY(2px);box-shadow:none}button.prim{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button.fino{background:transparent;box-shadow:none;text-decoration:none}button:disabled{opacity:.45}
+input,select,textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px solid #7a705d59;padding:7px 2px;font:500 16px var(--corpo);min-width:0}
 input:focus,select:focus{outline:0;border-bottom:2px solid var(--carimbo)}select option{background:var(--papel2);color:var(--tinta)}
 .m{color:var(--tinta2)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
 .loja{border:2px solid #7a705d55;border-radius:4px;padding:12px;margin-bottom:12px;background:var(--papel2)}
 .loja.fechada{opacity:.75;background:repeating-linear-gradient(135deg,var(--papel2) 0 12px,#e2d8bd 12px 24px)}
 .loja h3{margin:0;font:700 26px var(--mao);flex:1}.estado{font:400 12px var(--maq);letter-spacing:.14em;text-transform:uppercase;border:2px solid currentColor;padding:3px 7px;transform:rotate(-3deg)}
 .estado.on{color:var(--ok)}.estado.off{color:var(--carimbo)}
-.it{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #0002;flex-wrap:wrap}.it:last-child{border:0}
+.it{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #0002;flex-wrap:wrap}.it:last-child{border:0}
 .it .nm{flex:1 1 160px;display:flex;flex-direction:column}.it .nm b{font:700 20px var(--mao)}.it .nm small{font:400 12px var(--maq);color:var(--tinta2)}
 .preco{font:400 18px var(--maq);color:var(--ok);white-space:nowrap}
 .saldo{font:700 34px var(--mao);color:var(--ok)}
-.abas{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.abas button{flex:1 1 90px;padding:12px 8px;font:700 17px var(--mao);min-height:44px;border-radius:6px}.abas button.on{background:var(--carimbo,#b22);color:#fff}
-.pers{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #0002;flex-wrap:wrap}.pers b{flex:1 1 140px;font:700 20px var(--mao)}
+.abas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:0 0 14px}.abas button{flex:1 1 90px;padding:12px 8px;font:700 17px var(--mao);min-height:44px;border-radius:6px}.abas button.on{background:var(--carimbo,#b22);color:#fff}
+.pers{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #0002;flex-wrap:wrap}.pers b{flex:1 1 140px;font:700 20px var(--mao)}
 .pers input{width:100px;text-align:right;font:700 20px var(--mao)}
 #md{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
 .mb{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:20px;width:min(480px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
@@ -34,19 +34,14 @@ input:focus,select:focus{outline:0;border-bottom:2px solid var(--carimbo)}select
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000c;transition:transform .5s var(--mola);max-width:92%;z-index:60;pointer-events:none}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
 .hb{border-left:5px solid var(--fita);padding-left:10px}
-.mb.conf{width:min(400px,100%);gap:12px;border-top:6px solid var(--carimbo);animation:confIn .22s var(--mola,ease-out)}
-@keyframes confIn{from{transform:translateY(14px) rotate(-1deg);opacity:0}}
-.conf .ttl{font:400 13px var(--maq);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2)}
-.conf .nmc{font:700 30px/1.05 var(--mao);color:var(--tinta)}.conf .dsc{font:400 13px var(--maq);color:var(--tinta2)}
-.conf .cnt{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 12px;background:var(--papel);border:1px dashed #7a705d66;font:400 15px var(--maq)}
-.conf .cnt b{text-align:right;font-weight:400;white-space:nowrap}.conf .cnt .tot{border-top:2px dashed #0003;padding-top:6px}.conf .cnt .neg{color:var(--carimbo)}
-.conf .bts{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}.conf .bts button{min-height:44px;padding:10px 18px;font-size:16px}
-.conf .msg{font:500 16px/1.4 var(--corpo)}
+#pg-fundo .nmc{font:700 30px/1.05 var(--mao);color:var(--tinta)}#pg-fundo .dsc{font:400 13px var(--maq);color:var(--tinta2)}
+#pg-fundo .cnt{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 12px;background:var(--papel);border-radius:6px;font:400 15px var(--maq)}
+#pg-fundo .cnt b{text-align:right;font-weight:400;white-space:nowrap}#pg-fundo .cnt .tot{border-top:1px solid #0000001f;padding-top:6px;margin-top:2px}#pg-fundo .cnt .neg{color:var(--carimbo)}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body class="quadro">
 <header><a href="index.html">Início</a><h1 id="tit">Loja</h1><a id="vf" href="ficha.html">Ficha</a></header>
 <main id="app"><p>Carregando…</p></main><div id="toast"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
-<script src="comum.js?v=3"></script>
+<script src="comum.js?v=4"></script>
 <script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=3"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
@@ -116,19 +111,9 @@ let NOMES={};const nomeDe=u=>NOMES[u]||'jogador';
 /* ---------- janelas ---------- */
 function janela(html,on){const o=document.createElement('div');o.id='md';o.innerHTML=`<div class="mb">${html}</div>`;document.body.append(o);
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))o.remove()});on&&on(o);return o}
-// confirmação própria (no lugar do confirm() do navegador). Resolve true/false.
-function pergunta({titulo='Confirmar',corpo='',sim='Confirmar',nao='Cancelar',perigo=false}={}){
-  return new Promise(res=>{let feito=false;
-    const o=janela(`<div class="ttl">${titulo}</div>${corpo}<div class="bts"><button data-x class="fino">${nao}</button><button class="prim" data-sim>${sim}</button></div>`);
-    o.firstElementChild.classList.add('conf');if(perigo)o.firstElementChild.style.borderTopColor='var(--carimbo)';
-    const fim=v=>{if(feito)return;feito=true;document.removeEventListener('keydown',tec);o.remove();res(v)};
-    const tec=e=>{if(e.key=='Escape')fim(false);else if(e.key=='Enter'){e.preventDefault();fim(true)}};
-    document.addEventListener('keydown',tec);
-    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))fim(false);else if(e.target.closest('[data-sim]'))fim(true)},true);
-    o.querySelector('[data-sim]').focus()})}
 function confirmaCompra(i){
   const f=FICHAS.find(x=>x.id==FSEL),tem=n0(f&&f.dinheiro),pr=n0(i.preco),fica=tem-pr,d=desc(i.item);
-  return pergunta({titulo:'Comprar item',sim:'Comprar',corpo:`<div class="nmc">${esc(i.item.n)}</div>${d?`<div class="dsc">${esc(d)}</div>`:''}
+  return pergunta({titulo:'Comprar item',sim:'Comprar',perigo:false,html:`<div class="nmc">${esc(i.item.n)}</div>${d?`<div class="dsc">${esc(d)}</div>`:''}
     <div class="cnt"><span>Saldo de ${esc(f?f.nome||'Sem nome':'—')}</span><b>${esc(din(tem))}</b><span>Preço</span><b>− ${esc(din(pr))}</b>
     <span class="tot">Fica com</span><b class="tot ${fica<0?'neg':''}">${esc(din(fica))}</b></div>
     <div class="dsc">Vai direto para o inventário.</div>`})}
@@ -169,14 +154,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
     if(a=='mais'){const f=FICHAS.find(x=>x.id==d.f);chk(await db.from('personagens').update({dinheiro:Math.max(0,n0(f.dinheiro)+ +d.v)}).eq('id',f.id).select('id'));return recarregar()}
     if(a=='novaLoja')return formLoja(null,async(n,ds)=>{chk(await db.from('lojas').insert({campanha_id:CID,nome:n,descricao:ds,ordem:LOJAS.length}).select('id'));await recarregar()});
     if(a=='editLoja'){const l=LOJAS.find(x=>x.id==d.l);return formLoja(l,async(n,ds)=>{chk(await db.from('lojas').update({nome:n,descricao:ds}).eq('id',l.id).select('id'));await recarregar()})}
-    if(a=='delLoja'){if(!await pergunta({titulo:'Excluir loja',corpo:'<div class="msg">Excluir esta loja e todos os itens dela? Não dá para desfazer.</div>',sim:'Excluir',perigo:true}))return;chk(await db.from('lojas').delete().eq('id',d.l).select('id'));return recarregar()}
+    if(a=='delLoja'){if(!await pergunta({titulo:'Excluir loja',texto:'Excluir esta loja e todos os itens dela? Não dá para desfazer.',sim:'Excluir'}))return;chk(await db.from('lojas').delete().eq('id',d.l).select('id'));return recarregar()}
     if(a=='abrir'){const l=LOJAS.find(x=>x.id==d.l);chk(await db.from('lojas').update({aberta:!l.aberta}).eq('id',l.id).select('id'));toast(l.aberta?'Loja fechada.':'Loja aberta para os jogadores.');return recarregar()}
     if(a=='itemCat')return escolherCatalogo(async it=>{const pr=+it.preco||0;chk(await db.from('loja_itens').insert({loja_id:d.l,item:it,preco:pr,ordem:ITENS.length}).select('id'));await recarregar();toast(pr?'Item na loja com o preço do livro ('+din(pr)+'). Dá para mudar.':'Item na loja. Defina o preço.')});
     if(a=='itemNovo')return formItem(null,async it=>{chk(await db.from('loja_itens').insert({loja_id:d.l,item:it,preco:0,ordem:ITENS.length}).select('id'));await recarregar()});
     if(a=='editItem'){const i=ITENS.find(x=>x.id==d.i);return formItem(i.item,async it=>{chk(await db.from('loja_itens').update({item:it}).eq('id',i.id).select('id'));await recarregar()})}
     if(a=='delItem'){chk(await db.from('loja_itens').delete().eq('id',d.i).select('id'));return recarregar()}
     if(a=='aprovar'){chk(await db.from('catalogo').update({aprovado:true}).eq('id',d.c).select('id'));toast('Aprovado: já aparece para todos.');return recarregar()}
-    if(a=='delCat'){if(!await pergunta({titulo:'Catálogo',corpo:'<div class="msg">Remover este item do catálogo da campanha?</div>',sim:'Remover',perigo:true}))return;chk(await db.from('catalogo').delete().eq('id',d.c).select('id'));return recarregar()}
+    if(a=='delCat'){if(!await pergunta({titulo:'Catálogo',texto:'Remover este item do catálogo da campanha?',sim:'Remover'}))return;chk(await db.from('catalogo').delete().eq('id',d.c).select('id'));return recarregar()}
     if(a=='catItem')return formItem(null,async it=>{const{n,...dados}=it;chk(await db.from('catalogo').insert({campanha_id:CID,tipo:'item',nome:n,dados,aprovado:true,criado_por:ME.id}).select('id'));await recarregar()});
   }catch(err){toast('Erro: '+esc(err.message||err));b.disabled=false}});
 document.addEventListener('change',async e=>{const t=e.target;
