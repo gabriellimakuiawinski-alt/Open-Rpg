@@ -183,10 +183,16 @@ ${s.armas.map((a, i) => `<div class="itr"><b class="in">${esc(a.f)}</b>${sel(`sf
 <button class="add" data-act="sfl-arma" type="button">＋ Treinar arma especial</button></section>
 <section class="card"><h2>Linha de poder${L ? ': ' + esc(L.n) : ''}</h2>
 <label class=fld>Linha ${sel('sfl.linha', [['', '— escolha —']].concat(R.dados.poderes.map(p => [p.id, p.n])), s.linha, 'data-rr')}</label>
-${L ? `<p class="m" style="margin:2px 0 8px">${esc(L.t)}</p>${L.niveis.map(n => { const ok = n.nv <= D.nivelPoder;
-      return ok ? `<div class="po"><div class="itr"><b class="in">N${n.nv} ${esc(n.n)}</b><span class="m">Infecção +${n.custo}</span><button class="roll" data-act="sfl-poder" data-nv="${n.nv}" type="button">Usar</button></div><p class="m" style="margin:2px 0 0">${esc(n.d)}</p></div>`
-        : `<div class="po bloq"><p class="m" style="margin:0">🔒 Nível ${n.nv}: chega no marco ${n.nv == 2 ? 4 : 8}.</p></div>` }).join('')}
-<p class="m" style="font-size:12px;margin:8px 0 0">Todo uso custa Infecção. Infecção 3–5: poderes +2 no teste. 6–8: teste de Vontade DT 18 ao usar (a ficha rola por você). 9–10: o Ódio assume. Poderes nunca zeram de graça: descanso longo baixa 1.</p>` : '<p class="m">Cada jogador escolhe uma linha na criação e começa com o Nível 1.</p>'}</section>`;
+${L ? `<p class="m" style="margin:2px 0 8px">${esc(L.t)}</p>${[1,2,3].map(nv => {
+  if(nv>D.nivelPoder) return hab('Nível '+nv, 'Libera no marco '+(nv===2?4:8), '');
+  const opcoes=L.niveis.filter(n=>n.nv===nv), escolha=s.opcoes?.[L.id]?.[nv] || '', n=opcoes.find(o=>o.n===escolha);
+  return '<label class="fld">Nível '+nv+sel('sfl.opcoes.'+L.id+'.'+nv,[['','Escolha um poder'],...opcoes.map(o=>[o.n,o.n])],escolha,'data-rr')+'</label>'+
+    (n?hab(n.n,n.d,'Infecção +'+n.custo,'<button class="roll" data-act="sfl-poder" data-nv="'+nv+'">Usar</button>'):'');
+}).join('')}
+<label class="fld">Marcos de infectado ${podeMec(f)?sel('sfl.marcosInf',[0,1,2,3,4].map(i=>[i,i]),s.marcosInf||0,'data-n data-rr'):esc(String(s.marcosInf||0))}</label>
+${s.marcosInf>0?sel('sfl.trilhasInf.'+L.id,[['','Escolha a trilha'],...L.trilhas.map(t=>[t[0],t[0]])],s.trilhasInf?.[L.id],'data-rr'):''}
+${(L.trilhas.find(t=>t[0]===s.trilhasInf?.[L.id])||[]).slice(1,1+Number(s.marcosInf||0)).map((t,i)=>hab('Marco de infectado '+(i+1),t,'')).join('')}
+<p class="m">Infecção 6–9: o mestre rola o dado de descontrole. No 10, aliados podem intervir até a rolagem de Vontade.</p>` : '<p class="m">Escolha uma classe de infectado.</p>'}</section>`;
   }
 
   const vNotas = f => vDocsSec(f) + vNotasSec(f);
@@ -367,14 +373,14 @@ ${L ? `<p class="m" style="margin:2px 0 8px">${esc(L.t)}</p>${L.niveis.map(n => 
     if (a == 'sfl-desc') { descanso(f, d.t); return true }
     if (a == 'sfl-ini') { rola(f, 'Iniciativa', R.atr(f, 'ref'), 0, s.classe == 'batedor' ? 1 : 0, s.classe == 'batedor' ? 'Batedor: +1 dado' : ''); return true }
     if (a == 'sfl-esq') { const b = Math.max(R.treinoDe(f, 'Parkour'), R.treinoDe(f, 'Atletismo')), fol = f.stats.find(x => x.id == 'pe');
-      if (fol && n0(fol.cur) < 1) toast('Sem Fôlego para esquivar.'); else gasta(f, 'pe', 1); rola(f, 'Esquiva', R.atr(f, 'ref'), b, 0, '−1 Fôlego'); return true }
+      if (fol && n0(fol.cur) < 1) { toast('Sem Fôlego para esquivar.'); return true } gasta(f, 'pe', 1); rola(f, 'Esquiva', R.atr(f, 'ref'), b, 0, '−1 Fôlego'); return true }
     if (a == 'sfl-blq') { const b = Math.max(R.treinoDe(f, 'Contundente'), R.treinoDe(f, 'Cortante')), B = bloqueioCom(f), r = rola(f, 'Bloqueio', R.atr(f, 'cor'), b, B.dado);
       const ix = B.it ? f.inv.items.indexOf(B.it) : -1;
-      toast(`Bloqueio ${r.total} ${esc(B.rot)}: bloqueia <b>${Math.floor(r.total / B.div)}</b> de dano. A armadura reduz o resto.${r.d == 1 && ix >= 0 ? ` <b>1 natural:</b> se o bloqueio falhou, ${esc(B.it.n)} quebra. <button class="mini" data-act="sfl-quebra" data-i="${ix}">Marcar quebrada</button>` : ''}`); return true }
+      toast(`Bloqueio ${r.total} ${esc(B.rot)}: bloqueia <b>${Math.floor(r.total / B.div)}</b> de dano. A armadura reduz o resto.${r.r.includes(1) && ix >= 0 ? ` <b>1 natural:</b> se o bloqueio falhou, ${esc(B.it.n)} quebra. <button class="mini" data-act="sfl-quebra" data-i="${ix}">Marcar quebrada</button>` : ''}`); return true }
     if (a == 'sfl-ctr') { const b = Math.max(R.treinoDe(f, 'Contundente'), R.treinoDe(f, 'Cortante')); rola(f, 'Contra-ataque', R.atr(f, 'cor'), b, 0, 'se vencer o atacante, evita o golpe e causa dano'); return true }
     if (a == 'sfl-atk') { const it = itemDe(f, d.i); if (!it) return true; if (it.quebrada) { toast(esc(it.n) + ' está quebrada. Conserte antes.'); return true }
       const at = R.ataque(f, it, !!d.mira), medo = n0((f.stats.find(x => x.id == 'medo') || {}).cur), dist = !at.melee && medo >= 3 ? -1 : 0;
-      const r = R.teste(Math.max(0, at.dados), VD + dist, at.bonus), crit = at.crit && r.d >= at.crit.m, nat1 = r.d == 1;
+      const r = R.teste(Math.max(0, at.dados), VD + dist, at.bonus), crit = at.crit && r.d >= at.crit.m, nat1 = r.r.includes(1);
       let x = `${rotuloR(f)} · ${esc(it.n)} (${esc(at.rotulo)}${d.mira ? ', mirando' : ''}): [${r.r}] → ${r.d}${at.bonus ? ' ' + sinal(at.bonus) : ''} = <b>${r.total}</b>${at.treinada ? '' : ' · sem treino'}${at.mira ? ' · mira +1 dado' : ''}${dist ? ' · Medo 3+: desvantagem' : ''}`;
       if (crit) x += ` · <b>CRÍTICO ×${at.crit.x}</b> (se acertar${at.fx.length ? ': ' + esc(at.fx.join('; ')) : ''})`;
       if (nat1 && at.quebra) x += ` · <b>1 natural:</b> se o ataque falhou, a arma quebra. <button class="mini" data-act="sfl-quebra" data-i="${d.i}">Marcar quebrada</button>`;
@@ -382,14 +388,14 @@ ${L ? `<p class="m" style="margin:2px 0 8px">${esc(L.t)}</p>${L.niveis.map(n => 
       toast(x); return true }
     if (a == 'sfl-dano') { const it = itemDe(f, d.i), r = R.danoRolar(f, it, !!d.c);
       toast(r ? `${rotuloR(f)} · ${esc(it.n)} dano${d.c ? ' crítico ×' + r.mult : ''}: [${r.r}]${r.fixo ? ' ' + sinal(r.fixo) : ''}${r.corpo ? ' +' + r.corpo + ' (Corpo)' : ''} = <b>${r.soma}</b>` : 'Preencha o dano da arma (ex.: 1d8).'); return true }
-    if (a == 'sfl-poder') { const L = R.linha(s.linha), n = L && L.niveis.find(x => x.nv == +d.nv); if (!n) return true;
+    if (a == 'sfl-poder') { const L = R.linha(s.linha), n = L && +d.nv <= ULT.nivelPoder && L.niveis.find(x => x.nv == +d.nv && x.n === s.opcoes?.[L.id]?.[d.nv]); if (!n) return true;
       const inf = f.stats.find(x => x.id == 'inf'); inf.cur = Math.min(n0(inf.max), n0(inf.cur) + n.custo); const i = document.querySelector(`[data-p="stats.${f.stats.indexOf(inf)}.cur"]`); if (i) i.value = inf.cur;
       touch(f); calc(f); derive(f);
       const fx = R.faixaInf(n0(inf.cur));
       let t = `${esc(n.n)}: Infecção +${n.custo} (agora ${inf.cur}, ${esc(fx[1])})`;
       if (fx[1] == 'Inquieto') t += ' · poder +2 no teste';
-      if (fx[1] == 'Instável') { const r = R.teste(R.atr(f, 'pre'), VD, R.treinoDe(f, 'Vontade')); t += ` · Vontade DT 18: [${r.r}] → ${r.d}${R.treinoDe(f, 'Vontade') ? ' ' + sinal(R.treinoDe(f, 'Vontade')) : ''} = <b>${r.total}</b> ${r.total >= 18 ? '(mantém o controle)' : '(PERDE O CONTROLE por uma cena)'}` }
-      if (fx[1] == 'Limiar') t += ' · <b>O Ódio assume.</b> O mestre conduz.';
+      if (inf.cur >= 6 && inf.cur < 10) t += ' · Mestre: role d' + R.dadoDescontrole(inf.cur) + '. No máximo, perde a rodada.';
+      if (inf.cur === 10) t += ' · Transformação: aliados podem reduzir a Infecção antes de Vontade DT 15. Se continuar em 10, resolver Vontade e Persuasão do grupo DT 15.';
       toast(t); render(); return true }
     return false;
   }

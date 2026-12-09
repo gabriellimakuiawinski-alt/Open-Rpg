@@ -11,7 +11,8 @@
   const PERICIAS = [['Atletismo', 'cor'], ['Furtividade', 'ref'], ['Parkour', 'ref'], ['Percepção', 'men'], ['Investigação', 'men'], ['Técnica', 'men'], ['Medicina', 'men'], ['Sobrevivência', 'men'],
     ['Persuasão', 'pre'], ['Intimidação', 'pre'], ['Vontade', 'pre'], ['Contundente', 'cor'], ['Cortante', 'cor'], ['Arremesso', 'ref'], ['Tiro', 'ref']];
   const TREINO = [[0, 'Leigo'], [3, 'Treinado +3'], [6, 'Veterano +6'], [9, 'Expert +9']];
-  const FAIXAS = [[0, 'Controlado', 'sem efeitos'], [3, 'Inquieto', 'sintomas leves; poderes +2 no teste'], [6, 'Instável', 'ao usar poder, teste de Vontade DT 18'], [9, 'Limiar', 'o Ódio assume']];
+  const FAIXAS = [[0, 'Controlado', 'sem efeitos'], [3, 'Inquieto', 'sintomas leves; poderes +2 no teste'], [6, 'Instável', 'role o dado de descontrole'], [9, 'Limiar', '9: descontrole d6. 10: transformação, com janela de intervenção']];
+  const dadoDescontrole = v => ({6:12,7:10,8:8,9:6})[v] || 0;
   const faixaInf = v => FAIXAS.filter(f => v >= f[0]).pop();
   const BENEFICIOS = [['atr', '+1 atributo (máximo 5)'], ['per', 'Subir uma perícia de nível'], ['arma', 'Treinar uma arma especial (ou subir o treino)'], ['vida', '+1 de Vida máxima por ponto de Corpo']];
   const classe = id => D.classes.find(c => c.id == id) || null;
@@ -294,6 +295,6 @@
   /* símbolo do dinheiro: SFL usa euro, a moeda da Estônia, a não ser que o mestre escolha outro */
   S.moedaDe = camp => { const m = camp && camp.config && camp.config.moeda; return camp && camp.sistema == 'sfl' ? (m && m != 'R$' ? m : '€') : (m || 'R$') };
 
-  S.sfl = { ATR, PERICIAS, TREINO, FAIXAS, faixaInf, BENEFICIOS, ESPECIAIS, classe, origem, linha, familia, critDe, preparar, derivar, aplicar, teste, treinoDe, treinoArma, ataque, danoRolar, atr, CAT, dados: D,
+  S.sfl = { dadoDescontrole, ATR, PERICIAS, TREINO, FAIXAS, faixaInf, BENEFICIOS, ESPECIAIS, classe, origem, linha, familia, critDe, preparar, derivar, aplicar, teste, treinoDe, treinoArma, ataque, danoRolar, atr, CAT, dados: D,
     tem, espItem, desvAuto, PUNHOS, modsDe, modsPossiveis, modServe, limiteMods, temMat, faltaMat, gastaMat, poeItem, IMPULSO, MOVIMENTOS, ESTAGIOS, parkourResultado, GRUPOS, etiquetas, dinTxt, norm, qtdDe };
 })();
