@@ -209,7 +209,7 @@ section{margin-top:38px}
 #jan form{display:flex;flex-direction:column;gap:14px}
 #jan h3{font:400 26px/1.05 var(--maq);color:var(--tinta)}
 #jan p{margin:0;font:500 15px/1.4 var(--corpo);color:var(--tinta2)}
-#jan label{display:flex;flex-direction:column;gap:2px;font:400 13px var(--maq);color:var(--tinta2);letter-spacing:.06em}
+#jan [hidden]{display:none!important}#jan label{display:flex;flex-direction:column;gap:2px;font:400 13px var(--maq);color:var(--tinta2);letter-spacing:.06em}
 #jan label input,#jan label select{color:var(--caneta);font:700 22px/1.2 var(--mao)}
 #jan .aj{font:700 19px/1.1 var(--mao);color:var(--tinta2);min-height:20px;margin-top:-6px}
 #jan .err{color:var(--carimbo);font:400 14px var(--maq);min-height:18px}
@@ -571,7 +571,7 @@ async function perguntar({titulo,texto,campos=[],ok='Confirmar',perigo=false,val
   const campo=c=>(c.comps?
     `<fieldset class="comps" data-comps="${c.id}" ${c.se?`data-se="${c.se[0]}=${c.se[1]}"`:''}><legend>${esc(c.rot)}</legend><button type="button" class="fino" data-todos>Usar todos</button>${c.comps.map(x=>`<label class="chk"><input type="checkbox" value="${esc(x.id)}" ${(c.val||[]).includes(x.id)?'checked':''}> <b>${esc(x.sigla)}</b> ${esc(x.nome)}</label>`).join('')}</fieldset>`:c.opcoes?
     `<label>${esc(c.rot)}<select name="${c.id}">${c.opcoes.map(o=>`<option value="${esc(o[0])}" ${o[0]==c.val?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`:
-    `<label>${esc(c.rot)}<input name="${c.id}" value="${esc(c.val||'')}" placeholder="${esc(c.ph||'')}" autocomplete="off" ${c.tipo=='codigo'?'autocapitalize="characters" spellcheck="false"':''}></label>`)+
+    `<label ${c.se?`data-se="${c.se[0]}=${c.se[1]}"`:''}>${esc(c.rot)}<input name="${c.id}" ${c.tipo=='senha'?'type="password" inputmode="numeric" autocomplete="off"':''} value="${esc(c.val||'')}" placeholder="${esc(c.ph||'')}" autocomplete="off" ${c.tipo=='codigo'?'autocapitalize="characters" spellcheck="false"':''}></label>`)+
     (c.ajuda?`<div class="aj" data-aj="${c.id}"></div>`:'');
   const h=`<form novalidate><h3>${esc(titulo)}</h3>${texto?`<p>${texto}</p>`:''}${campos.map(campo).join('')}
 <div class="err" id="jerr"></div><div class="bt"><button type="button" class="fino" data-x>Cancelar</button><button type="submit" class="btn ${perigo?'perigo':''}">${esc(ok)}</button></div></form>`;
@@ -592,10 +592,16 @@ async function pedir(cfg,acao){ // abre o formulário e roda a ação; erros apa
 /* ============ ações ============ */
 const minhasCampsMestre=()=>S.camps.filter(c=>meuPapel(c.id)=='mestre'),minhasCamps=()=>S.camps;
 
+/* PIN do Search For Light (etapa 32): só quem sabe o PIN usa o SFL. O banco confere; aqui só perguntamos se existe PIN. */
+const rpcDado=x=>{try{return typeof x=='string'?JSON.parse(x):x}catch(e){return x}};
+async function sflTemPin(){try{const r=await db.rpc('sfl_tem_pin');return !r.error&&rpcDado(r.data)===true}catch(e){return false}}
+const campoPin=()=>({id:'pin',rot:'PIN do Search For Light',tipo:'senha',ph:'só quem tem o PIN usa o SFL',se:['sistema','sfl']});
 async function novaCamp(){
-  let novo=null;
-  await pedir({titulo:'Nova campanha',texto:'A campanha reúne o grupo e as fichas de todos. Você será o mestre.',campos:[{id:'nome',rot:'Nome da campanha',ph:'Ex.: Sombras de Ravenna'},{id:'sistema',rot:'Sistema',val:'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre, tudo editável)'],['proprio','Sistema próprio (você monta)']],ajuda:v=>v=='op'?'NEX, PV/PE/SAN, Defesa, carga e luz se calculam sozinhos.':v=='sfl'?'Classes, trilhas, origens, poderes, Medo e Infecção. Moeda: euro.':v=='proprio'?'Depois de criar, monte atributos, barras e rolagens em Sistema próprio, na página da campanha.':'Você e os jogadores montam a ficha do jeito que quiserem.'},{id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:[],se:['sistema','op']}],ok:'Criar campanha',carimbo:'Arquivada',validar:v=>v.nome?'':'Dê um nome à campanha.'},
-    async v=>{const id=uuid();let{error}=await db.from('campanhas').insert({id,nome:v.nome,mestre_id:ME.id,sistema:v.sistema});
+  let novo=null;const temPin=await sflTemPin();
+  await pedir({titulo:'Nova campanha',texto:'A campanha reúne o grupo e as fichas de todos. Você será o mestre.',campos:[{id:'nome',rot:'Nome da campanha',ph:'Ex.: Sombras de Ravenna'},{id:'sistema',rot:'Sistema',val:'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre, tudo editável)'],['proprio','Sistema próprio (você monta)']],ajuda:v=>v=='op'?'NEX, PV/PE/SAN, Defesa, carga e luz se calculam sozinhos.':v=='sfl'?'Classes, trilhas, origens, poderes, Medo e Infecção. Moeda: euro.':v=='proprio'?'Depois de criar, monte atributos, barras e rolagens em Sistema próprio, na página da campanha.':'Você e os jogadores montam a ficha do jeito que quiserem.'},{id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:[],se:['sistema','op']}].concat(temPin?[campoPin()]:[]),ok:'Criar campanha',carimbo:'Arquivada',validar:v=>!v.nome?'Dê um nome à campanha.':temPin&&v.sistema=='sfl'&&!v.pin?'Digite o PIN do Search For Light.':''},
+    async v=>{const id=uuid();
+      if(v.sistema=='sfl'&&temPin){const r=await db.rpc('criar_campanha_sfl',{p_id:id,p_nome:v.nome,p_pin:v.pin});if(r.error)throw r.error;const o=rpcDado(r.data);if(o&&o.erro)throw new Error(o.erro);novo=id;return}
+      let{error}=await db.from('campanhas').insert({id,nome:v.nome,mestre_id:ME.id,sistema:v.sistema});
       if(error&&/sistema|column/i.test(error.message||'')){({error}=await db.from('campanhas').insert({id,nome:v.nome,mestre_id:ME.id}));if(!error)setTimeout(()=>aviso('Para escolher o sistema, rode o <b>schema_etapa5.sql</b> no Supabase.'),900)}
       if(error)throw error;novo=id;if(v.sistema=='sfl'){await db.from('campanhas').update({config:{moeda:'€',catalogoLivre:true}}).eq('id',id)}
       if((v.comps||[]).length&&v.sistema=='op'){const u=await db.from('campanhas').update({config:{complementos:v.comps}}).eq('id',id);if(u.error)setTimeout(()=>aviso('Não consegui guardar os complementos. Tente em <b>Sistema e regras</b>.'),900)}});
@@ -691,15 +697,17 @@ async function acao(a,d){
   const c=campDe(cid());if(!c)return;
   if(a=='exportar')return exportarCamp(c);
   if(a=='sistema'){if(!('sistema' in c)){aviso('Rode o <b>schema_etapa5.sql</b> no Supabase para escolher o sistema.');return}
-    const k=c.config||{},sn=[['1','Sim'],['0','Não']];
+    const k=c.config||{},sn=[['1','Sim'],['0','Não']],temPin=c.sistema!='sfl'&&await sflTemPin();
     await pedir({titulo:'Sistema e regras',texto:'Trocar o sistema muda a ficha de todos nesta campanha. Nada é apagado: dá para voltar.',campos:[
       {id:'sistema',rot:'Sistema',val:c.sistema||'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre)'],['proprio','Sistema próprio (você monta)']]},
       {id:'moeda',rot:'Símbolo do dinheiro',val:k.moeda||(c.sistema=='sfl'?'€':'R$'),ph:'R$'},
       {id:'determinacao',rot:'Regra de Determinação (PD no lugar de PE e SAN)',val:k.determinacao?'1':'0',opcoes:sn},
       {id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:k.complementos||[],se:['sistema','op']},
       {id:'regrasSah',rot:'Regras opcionais do Sobrevivendo ao Horror em uso (veja em Regras do livro)',comps:SIS.REGRAS_SAH,val:k.regrasSah||[],se:['sistema','op']},
-      {id:'catalogoLivre',rot:'Jogadores pegam itens do catálogo sozinhos',val:k.catalogoLivre===false?'0':'1',opcoes:[['1','Sim'],['0','Não (só pela loja ou pelo mestre)']]}],ok:'Salvar',carimbo:'Atualizada'},
-      async v=>{const config={...k,moeda:v.moeda||(v.sistema=='sfl'?'€':'R$'),determinacao:v.determinacao=='1',catalogoLivre:v.catalogoLivre=='1',complementos:v.sistema=='op'?(v.comps||[]):(k.complementos||[]),regrasSah:v.sistema=='op'?(v.regrasSah||[]):(k.regrasSah||[])};
+      {id:'catalogoLivre',rot:'Jogadores pegam itens do catálogo sozinhos',val:k.catalogoLivre===false?'0':'1',opcoes:[['1','Sim'],['0','Não (só pela loja ou pelo mestre)']]}].concat(temPin?[campoPin()]:[]),ok:'Salvar',carimbo:'Atualizada',
+      validar:v=>temPin&&v.sistema=='sfl'&&!v.pin?'Digite o PIN do Search For Light.':''},
+      async v=>{if(temPin&&v.sistema=='sfl'){const r=await db.rpc('campanha_para_sfl',{p_camp:c.id,p_pin:v.pin});if(r.error)throw r.error;const o=rpcDado(r.data);if(o&&o.erro)throw new Error(o.erro)}
+        const config={...k,moeda:v.moeda||(v.sistema=='sfl'?'€':'R$'),determinacao:v.determinacao=='1',catalogoLivre:v.catalogoLivre=='1',complementos:v.sistema=='op'?(v.comps||[]):(k.complementos||[]),regrasSah:v.sistema=='op'?(v.regrasSah||[]):(k.regrasSah||[])};
         const{data,error}=await db.from('campanhas').update({sistema:v.sistema,config}).eq('id',c.id).select('id');if(error)throw error;if(!data.length)throw new Error('Sem permissão.')});
     await carregar();desenhar();return}
   if(a=='renomear'){await pedir({titulo:'Renomear campanha',campos:[{id:'nome',rot:'Novo nome',val:c.nome}],ok:'Salvar',carimbo:'Atualizada',validar:v=>v.nome?'':'O nome não pode ficar vazio.'},
