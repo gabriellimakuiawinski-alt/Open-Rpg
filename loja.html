@@ -34,6 +34,14 @@ input:focus,select:focus{outline:0;border-bottom:2px solid var(--carimbo)}select
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000c;transition:transform .5s var(--mola);max-width:92%;z-index:60;pointer-events:none}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
 .hb{border-left:5px solid var(--fita);padding-left:10px}
+.mb.conf{width:min(400px,100%);gap:12px;border-top:6px solid var(--carimbo);animation:confIn .22s var(--mola,ease-out)}
+@keyframes confIn{from{transform:translateY(14px) rotate(-1deg);opacity:0}}
+.conf .ttl{font:400 13px var(--maq);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2)}
+.conf .nmc{font:700 30px/1.05 var(--mao);color:var(--tinta)}.conf .dsc{font:400 13px var(--maq);color:var(--tinta2)}
+.conf .cnt{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 12px;background:var(--papel);border:1px dashed #7a705d66;font:400 15px var(--maq)}
+.conf .cnt b{text-align:right;font-weight:400;white-space:nowrap}.conf .cnt .tot{border-top:2px dashed #0003;padding-top:6px}.conf .cnt .neg{color:var(--carimbo)}
+.conf .bts{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}.conf .bts button{min-height:44px;padding:10px 18px;font-size:16px}
+.conf .msg{font:500 16px/1.4 var(--corpo)}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body class="quadro">
 <header><a href="index.html">Início</a><h1 id="tit">Loja</h1><a id="vf" href="ficha.html">Ficha</a></header>
 <main id="app"><p>Carregando…</p></main><div id="toast"></div>
@@ -108,6 +116,22 @@ let NOMES={};const nomeDe=u=>NOMES[u]||'jogador';
 /* ---------- janelas ---------- */
 function janela(html,on){const o=document.createElement('div');o.id='md';o.innerHTML=`<div class="mb">${html}</div>`;document.body.append(o);
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))o.remove()});on&&on(o);return o}
+// confirmação própria (no lugar do confirm() do navegador). Resolve true/false.
+function pergunta({titulo='Confirmar',corpo='',sim='Confirmar',nao='Cancelar',perigo=false}={}){
+  return new Promise(res=>{let feito=false;
+    const o=janela(`<div class="ttl">${titulo}</div>${corpo}<div class="bts"><button data-x class="fino">${nao}</button><button class="prim" data-sim>${sim}</button></div>`);
+    o.firstElementChild.classList.add('conf');if(perigo)o.firstElementChild.style.borderTopColor='var(--carimbo)';
+    const fim=v=>{if(feito)return;feito=true;document.removeEventListener('keydown',tec);o.remove();res(v)};
+    const tec=e=>{if(e.key=='Escape')fim(false);else if(e.key=='Enter'){e.preventDefault();fim(true)}};
+    document.addEventListener('keydown',tec);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))fim(false);else if(e.target.closest('[data-sim]'))fim(true)},true);
+    o.querySelector('[data-sim]').focus()})}
+function confirmaCompra(i){
+  const f=FICHAS.find(x=>x.id==FSEL),tem=n0(f&&f.dinheiro),pr=n0(i.preco),fica=tem-pr,d=desc(i.item);
+  return pergunta({titulo:'Comprar item',sim:'Comprar',corpo:`<div class="nmc">${esc(i.item.n)}</div>${d?`<div class="dsc">${esc(d)}</div>`:''}
+    <div class="cnt"><span>Saldo de ${esc(f?f.nome||'Sem nome':'—')}</span><b>${esc(din(tem))}</b><span>Preço</span><b>− ${esc(din(pr))}</b>
+    <span class="tot">Fica com</span><b class="tot ${fica<0?'neg':''}">${esc(din(fica))}</b></div>
+    <div class="dsc">Vai direto para o inventário.</div>`})}
 function formItem(it,ok){ // editor de item (nome, tipo, categoria, espaços, regras)
   it=JSON.parse(JSON.stringify(it||{n:'',tipo:'geral',catg:0,esp:1}));
   const o=janela(`<h3>${it.n?'Editar item':'Novo item'}</h3>
@@ -138,21 +162,21 @@ const chk=r=>{if(r.error)throw r.error;return r};
 async function recarregar(){await carregar();render()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset,a=d.a;
   try{
-    if(a=='comprar'){const i=ITENS.find(x=>x.id==d.i);if(!confirm(`Comprar ${i.item.n} por ${din(i.preco)}?`))return;b.disabled=true;
+    if(a=='comprar'){const i=ITENS.find(x=>x.id==d.i);if(!await confirmaCompra(i))return;b.disabled=true;
       chk(await db.rpc('comprar',{p_item:i.id,p_ficha:FSEL,p_qtd:1}));toast(`${esc(i.item.n)} comprado! Já está no inventário.`);return recarregar()}
     if(a=='aba'){ABA=d.k;return render()}
     if(!mestre())return;
     if(a=='mais'){const f=FICHAS.find(x=>x.id==d.f);chk(await db.from('personagens').update({dinheiro:Math.max(0,n0(f.dinheiro)+ +d.v)}).eq('id',f.id).select('id'));return recarregar()}
     if(a=='novaLoja')return formLoja(null,async(n,ds)=>{chk(await db.from('lojas').insert({campanha_id:CID,nome:n,descricao:ds,ordem:LOJAS.length}).select('id'));await recarregar()});
     if(a=='editLoja'){const l=LOJAS.find(x=>x.id==d.l);return formLoja(l,async(n,ds)=>{chk(await db.from('lojas').update({nome:n,descricao:ds}).eq('id',l.id).select('id'));await recarregar()})}
-    if(a=='delLoja'){if(!confirm('Excluir esta loja e seus itens?'))return;chk(await db.from('lojas').delete().eq('id',d.l).select('id'));return recarregar()}
+    if(a=='delLoja'){if(!await pergunta({titulo:'Excluir loja',corpo:'<div class="msg">Excluir esta loja e todos os itens dela? Não dá para desfazer.</div>',sim:'Excluir',perigo:true}))return;chk(await db.from('lojas').delete().eq('id',d.l).select('id'));return recarregar()}
     if(a=='abrir'){const l=LOJAS.find(x=>x.id==d.l);chk(await db.from('lojas').update({aberta:!l.aberta}).eq('id',l.id).select('id'));toast(l.aberta?'Loja fechada.':'Loja aberta para os jogadores.');return recarregar()}
     if(a=='itemCat')return escolherCatalogo(async it=>{const pr=+it.preco||0;chk(await db.from('loja_itens').insert({loja_id:d.l,item:it,preco:pr,ordem:ITENS.length}).select('id'));await recarregar();toast(pr?'Item na loja com o preço do livro ('+din(pr)+'). Dá para mudar.':'Item na loja. Defina o preço.')});
     if(a=='itemNovo')return formItem(null,async it=>{chk(await db.from('loja_itens').insert({loja_id:d.l,item:it,preco:0,ordem:ITENS.length}).select('id'));await recarregar()});
     if(a=='editItem'){const i=ITENS.find(x=>x.id==d.i);return formItem(i.item,async it=>{chk(await db.from('loja_itens').update({item:it}).eq('id',i.id).select('id'));await recarregar()})}
     if(a=='delItem'){chk(await db.from('loja_itens').delete().eq('id',d.i).select('id'));return recarregar()}
     if(a=='aprovar'){chk(await db.from('catalogo').update({aprovado:true}).eq('id',d.c).select('id'));toast('Aprovado: já aparece para todos.');return recarregar()}
-    if(a=='delCat'){if(!confirm('Remover do catálogo da campanha?'))return;chk(await db.from('catalogo').delete().eq('id',d.c).select('id'));return recarregar()}
+    if(a=='delCat'){if(!await pergunta({titulo:'Catálogo',corpo:'<div class="msg">Remover este item do catálogo da campanha?</div>',sim:'Remover',perigo:true}))return;chk(await db.from('catalogo').delete().eq('id',d.c).select('id'));return recarregar()}
     if(a=='catItem')return formItem(null,async it=>{const{n,...dados}=it;chk(await db.from('catalogo').insert({campanha_id:CID,tipo:'item',nome:n,dados,aprovado:true,criado_por:ME.id}).select('id'));await recarregar()});
   }catch(err){toast('Erro: '+esc(err.message||err));b.disabled=false}});
 document.addEventListener('change',async e=>{const t=e.target;
