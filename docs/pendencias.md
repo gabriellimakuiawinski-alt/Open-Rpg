@@ -69,3 +69,6 @@ Feito: ver histórico no doc de contexto do projeto e a etapa 20 em docs/banco.m
 
 ## Mapa da cidade SFL 2 (07/12/2026)
 Feito (sem SQL): bases das facções, territórios com níveis, interruptor de territórios para os jogadores, subsolo dos Anárquicos, castelo secreto fora da cidade (docs/cidade.md, pacote v9). Ideias: interiores prontos (cenas) para os prédios da Base, a fortaleza e o salão das assembleias; NPCs de exemplo (Andres Vaher, Armin Välk, Kaur Sild, Jaan Raud, Tanel Kivisaar) como marcadores escondidos; desenhar a área de influência com polígono em vez de círculo. Dividir o `cidade.html` continua pendente.
+
+## SFL livro do Jogador V1.2 completo (08/12/2026)
+Feito: catálogo V1.2 (10 classes de infectado, classes humanas, trilhas e origens conferidas), motor `sfl-motor.js`, ficha e mesa (ver `docs/sfl/motor-v12.md`), etapa 31 no banco. **Rodar a etapa 31** (`schema_etapa31_sfl_acoes_celular.sql`) antes de publicar. Decisões abertas para o mestre confirmar: faixa da Infecção depois de pagar, reação fixa 10 com empate do defensor, volta com 9 da transformação, números sugeridos dos infectados. Ideias: base com cômodos e materiais, bestiário do SFL com fichas do mestre, zonas de escuridão e UV desenhadas no mapa, reputação mudando preço na loja.

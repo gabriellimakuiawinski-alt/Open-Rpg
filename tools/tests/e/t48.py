@@ -109,6 +109,7 @@ with sync_playwright() as p:
     pg.click('[data-tab=c]');pg.wait_for_timeout(200)
     pg.evaluate("curF().stats[2].cur=3;curF().stats[3].cur=2;render()");pg.wait_for_timeout(200)
     pg.click('[data-act="sfl-desc"][data-t="longo"]');pg.wait_for_timeout(300)
+    pg.locator('#md .cat-i[data-k="seg"]').click();pg.wait_for_timeout(300)
     chk("descanso longo: Medo −2, Infecção −1, Fôlego máximo volta",pg.evaluate("curF().stats[2].cur")==1 and pg.evaluate("curF().stats[3].cur")==1 and pg.evaluate(D+".folMax")==fm,[pg.evaluate("curF().stats[2].cur"),pg.evaluate("curF().stats[3].cur")])
     # parkour em perseguição
     pg.click('[data-act="sfl-pers"][data-d="ini"]');pg.wait_for_timeout(200)
