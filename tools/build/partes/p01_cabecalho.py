@@ -8,7 +8,7 @@ def aplicar(b):
 
     # ---- cabeçalho: scripts do Supabase ----
     b.rep('<input type="file" id="fob" multiple webkitdirectory hidden>\n<script>',
-        '<input type="file" id="fob" multiple webkitdirectory hidden>\n<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>\n<script src="comum.js?v=3"></script>\n<script src="mesa-nucleo.js?v=3"></script><script src="temas.js?v=1"></script>\n<script>')
+        '<input type="file" id="fob" multiple webkitdirectory hidden>\n<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>\n<script src="comum.js?v=4"></script>\n<script src="mesa-nucleo.js?v=3"></script><script src="temas.js?v=1"></script>\n<script>')
     b.rep("</style></head>", """body.jog #tb hr{display:none}
 body.jog [data-t=fog],body.jog [data-t=wall],body.jog [data-a=pv],body.jog #undo,body.jog #redo,body.jog #mpb,body.jog #mp,body.jog [data-a=m_maps],body.jog [data-a=m_ord],body.jog [data-a=m_nt],body.jog [data-a=m_obs],body.jog [data-a=m_vw],body.jog .gonly,body.adm #mpb,body.adm #mp,body.adm [data-a=m_nt],body.adm [data-a=m_obs],body.adm [data-a=m_vw]{display:none!important}
 #espera{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px;color:var(--m);font-size:18px;pointer-events:none;z-index:1}#espera button{pointer-events:auto;background:#343954}

@@ -102,7 +102,7 @@ document.addEventListener('click',e=>{
  if(a=='tipo'){aplica('t',b.dataset.v);save();opts();return}
  if(a=='del'&&s){S.luzes=list().filter(q=>q!==s);LUZ.sel=null;save();opts();draw();return}
  if(a=='dup'&&s){const n={...s,id:uid(),x:s.x+S.gs/2,y:s.y+S.gs/2};list().push(n);LUZ.sel=n;save();opts();draw();return}
- if(a=='clr'){if(!confirm('Remover todas as luzes fixas desta cena?'))return;S.luzes=[];LUZ.sel=null;save();opts();draw();return}
+ if(a=='clr'){pergunta({titulo:'Luzes fixas',texto:'Remover todas as luzes fixas desta cena?',sim:'Remover'}).then(ok=>{if(!ok)return;S.luzes=[];LUZ.sel=null;save();opts();draw()});return}
 },true);
 /* o botão da cena escura usa o tratador do tabletop (data-o=night); aqui só deixamos passar */
 document.addEventListener('input',e=>{

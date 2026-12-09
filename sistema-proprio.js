@@ -77,7 +77,7 @@ ${def.derivados.length?`<section class="card"><h2>Valores calculados</h2><div cl
   rolar(f,i){const def=defAtual;if(!def)return null;const r=def.rolagens[+i];if(!r)return null;const c=calc(def,f);
     try{const x=F.rola(r.f,c.v);return{ok:true,n:r.n,total:x.total,texto:x.texto}}catch(e){return{ok:false,n:r.n,erro:e.message}}}};
 function semDef(){return`<section class="card"><h2>Sistema próprio</h2><p class=m>O mestre ainda não montou o sistema desta campanha. Ele monta em <b>Sistema próprio</b>, na página da campanha.</p></section>`}
-const st=document.createElement('style');st.textContent=`.pro-attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.pro-at{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px dashed var(--lapis,#8888);padding:8px;text-align:center}
+const st=document.createElement('style');st.textContent=`.pro-attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.pro-at{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--lapis,#8888);padding:8px;text-align:center}
 .pro-at input{width:70px;text-align:center;font-size:20px}.pro-at b{font-size:22px}.pro-at small{opacity:.6;font-size:11px}
 .pro-rec{display:grid;grid-template-columns:1fr;gap:4px;margin:8px 0}.pro-bar{height:10px;background:#0002;border-radius:5px;overflow:hidden}.pro-bar i{display:block;height:100%}
 .pro-rec input{width:70px}.pro-err{color:#b3261e}.pro-rol{display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap}.pro-rol small{opacity:.65}.pro-g{margin:12px 0 4px;font-size:15px}`;

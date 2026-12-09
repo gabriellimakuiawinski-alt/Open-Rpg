@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Inimigos · Open RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
-<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=11">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);min-height:100vh}
-header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px dashed #ffffff22;position:sticky;top:0;z-index:5}
-header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:underline dashed;text-underline-offset:5px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1;min-width:140px}
+header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ffffff12;box-shadow:0 12px 28px -20px #000;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+header a{display:inline-flex;align-items:center;gap:6px;color:var(--giz2);font:400 14px var(--maq);text-decoration:none;padding:7px 13px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a;transition:background .2s,border-color .2s}header a:hover{background:#ffffff1a;border-color:#ffffff33}header>a:first-child::before{content:"‹";font-size:19px;line-height:0;margin-top:-1px}header h1{margin:0;font:400 20px var(--maq);color:var(--papel2);flex:1;min-width:140px}
 main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
 button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:9px 13px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
 button:active{transform:translateY(2px);box-shadow:none}button.on{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button.perigo{background:#b3412e;color:#fff;box-shadow:0 3px 0 #6b160f}button[disabled]{opacity:.5}
@@ -20,16 +20,16 @@ input.busca{width:100%;background:#0003;color:var(--giz2);border:1px solid #ffff
 #md{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
 .mb{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .mb h3{margin:0;font:400 22px var(--maq)}.mb h4{margin:8px 0 2px;font:400 15px var(--maq);color:var(--carimbo)}.mb label{display:flex;flex-direction:column;font:400 13px var(--maq);color:var(--tinta2);gap:2px}
-.mb input,.mb select,.mb textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px dashed var(--lapis);padding:7px 2px;font:500 16px var(--corpo);min-width:0;width:100%}.mb textarea{min-height:64px;border:2px dashed var(--lapis);padding:6px;resize:vertical}
+.mb input,.mb select,.mb textarea{background:transparent;color:var(--caneta);border:0;border-bottom:2px solid #7a705d59;padding:7px 2px;font:500 16px var(--corpo);min-width:0;width:100%}.mb textarea{min-height:64px;border:1px solid #7a705d4d;padding:6px;resize:vertical}
 .mb .row{display:flex;gap:8px;flex-wrap:wrap}.mb .row>label{flex:1;min-width:90px}
 .mb p{margin:2px 0}.mb .m{font:400 13px var(--maq);color:var(--tinta2)}
-.mb .linha{border:1px dashed #0004;border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.mb .linha{border:1px solid #0004;border-radius:3px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .mb .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.mb .vdbox{border:2px dashed var(--carimbo);border-radius:3px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.mb .vdbox b{font:400 18px var(--maq)}.mb .vdbox button{align-self:flex-start;padding:6px 10px;font-size:13px}
+.mb .vdbox{border:2px solid var(--carimbo);border-radius:3px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.mb .vdbox b{font:400 18px var(--maq)}.mb .vdbox button{align-self:flex-start;padding:6px 10px;font-size:13px}
 .bloco .atr{display:flex;gap:10px;flex-wrap:wrap;font:400 14px var(--maq)}.bloco .acao{margin:4px 0}.bloco .acao b{font-family:var(--maq);font-weight:400}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;z-index:30;transition:transform .3s;max-width:92vw}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
-.vazio{padding:24px;border:2px dashed #ffffff33;border-radius:4px;text-align:center;opacity:.9}
+.vazio{padding:24px;border:1px solid #ffffff1a;background-color:#ffffff07;border-radius:4px;text-align:center;opacity:.9}
 .compt{display:inline-block;margin-left:6px;padding:0 6px;border:1.5px solid currentColor;border-radius:3px;font:700 10px var(--maq);letter-spacing:.06em;vertical-align:middle;opacity:.85}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body class="quadro">
 <header><a href="index.html">Início</a><h1>Inimigos</h1><button data-a="novo" class="on">Novo inimigo</button></header>
@@ -40,7 +40,7 @@ input.busca{width:100%;background:#0003;color:var(--giz2);border:1px solid #ffff
 <div id="lst"></div>
 </main><div id="toast"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
-<script src="comum.js?v=3"></script>
+<script src="comum.js?v=4"></script>
 <script src="sistemas.js?v=10"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
@@ -103,7 +103,7 @@ function ver(id){const en=fonte().find(x=>x.id==id);if(!en)return;const meu=TAB=
       if(b.dataset.a=='editar'){fecha();editar(MEUS.find(x=>x.id==id))}
       else if(b.dataset.a=='usar')usar(en)
       else if(b.dataset.a=='copiar'||b.dataset.a=='dup'){const r=await db.from('inimigos').insert({nome:en.nome+(b.dataset.a=='dup'?' (cópia)':''),elemento:en.elemento||'',vd:String(en.vd||''),dados:en.dados||{}}).select().single();if(r.error)throw r.error;MEUS.unshift(r.data);fecha();lista();toast('Salvo nos seus inimigos.')}
-      else if(b.dataset.a=='del'){if(!confirm('Excluir "'+en.nome+'"? Não dá para desfazer.'))return;const r=await db.from('inimigos').delete().eq('id',id);if(r.error)throw r.error;MEUS=MEUS.filter(x=>x.id!=id);fecha();lista();toast('Inimigo excluído.')}
+      else if(b.dataset.a=='del'){if(!await pergunta({titulo:'Excluir inimigo',texto:'Excluir "'+en.nome+'"? Não dá para desfazer.',sim:'Excluir'}))return;const r=await db.from('inimigos').delete().eq('id',id);if(r.error)throw r.error;MEUS=MEUS.filter(x=>x.id!=id);fecha();lista();toast('Inimigo excluído.')}
     }catch(err){toast('Erro: '+esc(err.message||err))}})}
 
 const TAMT={minusculo:.5,pequeno:.5,medio:1,grande:2,enorme:3,colossal:4};

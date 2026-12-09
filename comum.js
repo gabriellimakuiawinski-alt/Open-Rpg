@@ -1,3 +1,48 @@
+/* pergunta(): janela de confirmação do Open RPG (no lugar do confirm() do navegador).
+   await pergunta('Texto?')  ou  await pergunta({titulo, texto, html, sim, nao, perigo})  → true/false */
+(function () {
+  function css() {
+    if (document.getElementById('pg-css')) return;
+    const s = document.createElement('style'); s.id = 'pg-css';
+    s.textContent = `
+#pg-fundo{position:fixed;inset:0;z-index:9999;background:#0b0f0ecc;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:pgf .18s ease-out}
+#pg-fundo .pg{position:relative;width:min(400px,100%);background:var(--papel2,#f3ecd8);color:var(--tinta,#1f1b16);border-radius:6px;padding:26px 22px 18px;box-shadow:0 2px 0 #0003,0 30px 60px -18px #000;display:flex;flex-direction:column;gap:12px;font:16px/1.45 var(--corpo,'Hanken Grotesk',system-ui,sans-serif);animation:pgi .28s cubic-bezier(.34,1.56,.64,1)}
+#pg-fundo .pg::before{content:"";position:absolute;left:50%;top:-10px;width:78px;height:22px;margin-left:-39px;background:#dcc66ab8;transform:rotate(-3deg);box-shadow:0 1px 2px #0004}
+#pg-fundo .pg-t{margin:0;font:400 13px var(--maq,'Courier New',monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--tinta2,#51493b)}
+#pg-fundo .pg-x{margin:0;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
+#pg-fundo .pg-b{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+#pg-fundo .pg-b button{min-height:44px;padding:10px 18px;border:0;border-radius:5px;cursor:pointer;font:400 15px var(--maq,'Courier New',monospace);letter-spacing:.04em;transition:transform .15s,background .15s,box-shadow .15s}
+#pg-fundo .pg-n{background:transparent;color:var(--tinta2,#51493b);box-shadow:none}#pg-fundo .pg-n:hover{background:#0000000f}
+#pg-fundo .pg-s{background:var(--tinta,#1f1b16);color:var(--papel2,#f3ecd8);box-shadow:0 3px 0 #000}
+#pg-fundo .pg-s.perigo{background:var(--carimbo,#b3261e);box-shadow:0 3px 0 var(--carimbo-sombra,#6b160f)}
+#pg-fundo .pg-s:hover{transform:translateY(-1px)}#pg-fundo .pg-b button:active{transform:translateY(2px);box-shadow:none}
+#pg-fundo button:focus-visible{outline:2px solid var(--caneta,#2b4a94);outline-offset:2px}
+@keyframes pgf{from{opacity:0}}@keyframes pgi{from{transform:translateY(16px) scale(.97);opacity:0}}`;
+    document.head.appendChild(s);
+  }
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  window.pergunta = function (o) {
+    if (typeof o == 'string') o = { texto: o };
+    o = o || {};
+    const perigo = o.perigo ?? /excluir|apagar|remover|substituir|desfazer/i.test((o.sim || '') + ' ' + (o.texto || ''));
+    css();
+    const ant = document.getElementById('pg-fundo'); if (ant) ant.remove();
+    return new Promise(res => {
+      const f = document.createElement('div'); f.id = 'pg-fundo';
+      f.innerHTML = `<div class="pg" role="alertdialog" aria-modal="true"><p class="pg-t">${esc(o.titulo || 'Confirmar')}</p>${o.html != null ? o.html : `<p class="pg-x">${esc(o.texto)}</p>`}<div class="pg-b"><button type="button" class="pg-n">${esc(o.nao || 'Cancelar')}</button><button type="button" class="pg-s${perigo ? ' perigo' : ''}">${esc(o.sim || 'Confirmar')}</button></div></div>`;
+      const volta = document.activeElement;
+      let feito = false;
+      const fim = v => { if (feito) return; feito = true; document.removeEventListener('keydown', tec, true); f.remove(); try { volta && volta.focus && volta.focus({ preventScroll: true }) } catch (e) {} res(v) };
+      const tec = e => { if (e.key == 'Escape') { e.preventDefault(); e.stopPropagation(); fim(false) } else if (e.key == 'Enter') { e.preventDefault(); e.stopPropagation(); fim(true) } };
+      f.addEventListener('pointerdown', e => { if (e.target === f) fim(false) });
+      f.querySelector('.pg-n').onclick = () => fim(false);
+      f.querySelector('.pg-s').onclick = () => fim(true);
+      document.addEventListener('keydown', tec, true);
+      document.body.appendChild(f);
+      f.querySelector('.pg-s').focus({ preventScroll: true });
+    });
+  };
+})();
 /* comum.js — conexão com o Supabase e login, compartilhado entre as páginas
    (ficha.html agora; mesa.html depois). A URL e a chave "publishable" são públicas
    por natureza: quem protege os dados são as regras do banco (schema.sql).
@@ -78,7 +123,7 @@ window.abaVisivel = function (nav) {
 #mx-login h2{margin:0;text-align:center;font:400 30px 'Special Elite','Courier New',monospace;letter-spacing:.14em;text-transform:uppercase;color:#1f1b16}
 #mx-login h2 b{font-weight:400;color:#b3261e}
 #mx-login .mx-m{margin:0 0 6px;color:#51493b;text-align:center;font:700 21px/1.05 'Caveat','Segoe Print',cursive}
-#mx-login input{background:transparent;color:#2b4a94;border:0;border-bottom:2px dashed #7a705d;border-radius:0;padding:10px 2px 7px;font:700 22px 'Caveat','Segoe Print',cursive;width:100%;transition:background .2s}
+#mx-login input{background:transparent;color:#2b4a94;border:0;border-bottom:2px solid #7a705d59;border-radius:0;padding:10px 2px 7px;font:700 22px 'Caveat','Segoe Print',cursive;width:100%;transition:background .2s}
 #mx-login input::placeholder{color:#7a705d99;font-weight:500}
 #mx-login input:focus{outline:0;border-bottom:2px solid #b3261e;background:#c4473b12}
 #mx-login button{position:relative;overflow:hidden;background:transparent;color:#51493b;border:0;border-radius:5px;padding:12px;cursor:pointer;font:400 15px 'Special Elite','Courier New',monospace;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .2s}
@@ -88,7 +133,7 @@ window.abaVisivel = function (nav) {
 #mx-login .mx-pri:hover{background:#d23a2c;transform:rotate(.4deg) translateY(-2px)}
 #mx-login .mx-pri:active{transform:translateY(4px);box-shadow:0 1px 0 #6b160f,inset 0 0 0 2px #ffffff22}
 #mx-login .mx-pri:disabled{opacity:.5}
-#mx-login .mx-link{color:#51493b;font-size:13px;padding:6px;text-decoration:underline dashed;text-underline-offset:5px}
+#mx-login .mx-link{color:#51493b;font-size:13px;padding:6px;text-decoration:none}
 #mx-msg{min-height:20px;font:400 14px 'Special Elite',monospace;color:#b3261e}#mx-msg.ok{color:#3f7d4a}`;
     document.head.append(s);
     if(!document.querySelector('link[href*="Special+Elite"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap';document.head.append(l)}

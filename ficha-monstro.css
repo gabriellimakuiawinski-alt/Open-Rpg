@@ -3,7 +3,7 @@
 .mon *{color:inherit}.mon .m,.mon small{color:#a9a69b}
 .mon-topo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:600 11px var(--maq,monospace);letter-spacing:.12em;text-transform:uppercase}
 .mon-topo span{padding:3px 8px;border-radius:3px;background:#ffffff12}.mon-el{background:var(--el)!important;color:#111!important}.mon-el{color:#111}
-.mon-nome{width:100%;box-sizing:border-box;margin:8px 0 10px;padding:4px 0;border:0;border-bottom:1px dashed #ffffff30;background:transparent;font:700 26px/1.1 var(--titulo,Georgia,serif);color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.mon-nome{width:100%;box-sizing:border-box;margin:8px 0 10px;padding:4px 0;border:0;border-bottom:1px solid #ffffff30;background:transparent;font:700 26px/1.1 var(--titulo,Georgia,serif);color:#fff;text-transform:uppercase;letter-spacing:.03em}
 .mon-pv{padding:10px;border-radius:6px;background:#00000040;margin-bottom:10px}.mon-pv.mach .bar i{filter:saturate(1.4)}
 .mon-pvh{display:flex;gap:8px;align-items:baseline}.mon-pvh b{font:700 13px var(--maq,monospace);letter-spacing:.14em;color:var(--el)}
 .mon-pv .bar{height:12px;border-radius:6px;background:#ffffff18;overflow:hidden;margin:6px 0}.mon-pv .bar i{display:block;height:100%;background:var(--el);transition:width .25s}
@@ -26,6 +26,6 @@ button.mt{cursor:pointer}button.mt:active,.mon-atqb button:active{background:col
 .mon-hab{padding:10px 0;border-top:1px solid #ffffff14}.mon-hab:first-of-type{border-top:0}.mon-hab p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#d9d6cb}
 .mon-habn{display:flex;gap:8px;align-items:center;justify-content:space-between}.mon-habn b{font:700 15px var(--titulo,Georgia,serif);text-transform:uppercase;letter-spacing:.02em}
 .mon-ac{font:600 10px var(--maq,monospace);letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:color-mix(in srgb,var(--el) 35%,#222);color:#fff}
-.mon-aj{margin:0 0 14px;padding:8px 12px;border:1px dashed #00000050;border-radius:6px}
+.mon-aj{margin:0 0 14px;padding:8px 12px;border:1px solid #00000050;border-radius:6px}
 .mon-eh{margin:14px 0 6px;font:700 12px var(--maq,monospace);letter-spacing:.14em;text-transform:uppercase}
 .mon-ed{padding:8px;margin:0 0 8px;border:1px solid #00000030;border-radius:6px;background:#00000008}.mon-ed input,.mon-ed select,.mon-ed textarea{width:100%;box-sizing:border-box;margin:3px 0}

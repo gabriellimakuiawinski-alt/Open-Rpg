@@ -4,7 +4,7 @@
 
 /* ---------- peças comuns ---------- */
 .mini{background:var(--papel3);color:var(--tinta);border-radius:4px;padding:7px 11px;font:400 13px var(--maq);box-shadow:0 2px 0 #8c8167}
-.mini:hover{background:var(--pasta)}.mini.fino{background:transparent;box-shadow:none;text-decoration:underline dashed;text-underline-offset:4px}
+.mini:hover{background:var(--pasta)}.mini.fino{background:transparent;box-shadow:none;text-decoration:none}
 .alerta{margin:8px 0 0;padding:8px 10px;border-left:4px solid var(--carimbo);background:#b3261e14;color:var(--carimbo);font:400 14px/1.35 var(--maq)}
 .mini-l{font-size:13px;margin:0 0 8px}
 .g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px}
@@ -28,9 +28,9 @@ details.mec summary,details.ajuste summary{cursor:pointer;padding:4px 0}
 .b5{width:46px!important;font-size:14px!important}
 
 /* avisos de NEX */
-.aviso-nex{background-color:#f2df7c!important;border:2px dashed #8c7a2a;animation:nex-in .6s var(--mola)}
+.aviso-nex{background-color:#f2df7c!important;border:2px solid #8c7a2a;animation:nex-in .6s var(--mola)}
 @keyframes nex-in{from{transform:scale(.96) rotate(-1deg);opacity:0}}
-.av-l{padding:8px 0;border-bottom:1px dashed #0002}.av-l:last-of-type{border:0}
+.av-l{padding:8px 0;border-bottom:1px solid #0002}.av-l:last-of-type{border:0}
 .av-t{font:400 15px var(--maq);color:var(--tinta);margin-bottom:6px}.av-t b{color:var(--carimbo)}
 .av-b{display:flex;gap:6px;flex-wrap:wrap}
 
@@ -54,8 +54,8 @@ details.mec summary,details.ajuste summary{cursor:pointer;padding:4px 0}
 .defesa{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .escudo-d{width:110px;height:124px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--tinta);color:var(--papel2);clip-path:polygon(50% 0,100% 14%,96% 62%,50% 100%,4% 62%,0 14%)}
 .escudo-d b{font:400 46px/1 var(--maq)}.escudo-d small{font:400 11px var(--maq);letter-spacing:.14em;text-transform:uppercase}
-.det{list-style:none;margin:0;padding:0;flex:1;min-width:160px}.det li{display:flex;justify-content:space-between;border-bottom:1px dashed #0002;padding:4px 0;font:400 15px var(--maq)}
-.arma{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #0002}.ar-n{flex:1;display:flex;flex-direction:column}.ar-n b{font:700 21px var(--mao)}.ar-n small{font:400 12px var(--maq);color:var(--tinta2)}
+.det{list-style:none;margin:0;padding:0;flex:1;min-width:160px}.det li{display:flex;justify-content:space-between;border-bottom:1px solid #0002;padding:4px 0;font:400 15px var(--maq)}
+.arma{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #0002}.ar-n{flex:1;display:flex;flex-direction:column}.ar-n b{font:700 21px var(--mao)}.ar-n small{font:400 12px var(--maq);color:var(--tinta2)}
 .res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.btn-res{display:flex;flex-direction:column;align-items:center;background:var(--papel2);border:2px solid var(--tinta);color:var(--tinta);padding:10px 4px}
 .btn-res b{font:400 15px var(--maq)}.btn-res small{font:400 12px var(--maq);color:var(--carimbo)}
 
@@ -76,7 +76,7 @@ body.sis-op main::before{content:"";position:fixed;inset:0;pointer-events:none;z
 body.sis-modular .card{background-image:linear-gradient(#2b4a9414 1px,transparent 1px),linear-gradient(90deg,#2b4a9414 1px,transparent 1px);background-size:22px 22px;border-left:6px double #2b4a9433}
 body.sis-modular h2{color:#2b4a94}
 body.sis-modular .modular-cab{position:relative}
-body.sis-modular .carimbo-mod{position:absolute;right:14px;top:12px;font:400 12px var(--maq);letter-spacing:.2em;text-transform:uppercase;color:#2b4a94;border:2px dashed currentColor;padding:4px 8px 3px;transform:rotate(-3deg)}
+body.sis-modular .carimbo-mod{position:absolute;right:14px;top:12px;font:400 12px var(--maq);letter-spacing:.2em;text-transform:uppercase;color:#2b4a94;border:2px solid currentColor;padding:4px 8px 3px;transform:rotate(-3deg)}
 body.sis-modular #tabs button.on{box-shadow:inset 0 3px 0 #2b4a94}
 body.carimbo-mod,.carimbo-mod{display:none}body.sis-modular .carimbo-mod{display:block}
 
@@ -86,10 +86,10 @@ body.carimbo-mod,.carimbo-mod{display:none}body.sis-modular .carimbo-mod{display
 .op-it label.sm select{width:auto;min-width:64px}.op-it label.sm input[type=number]{width:58px}
 #app>.add{color:var(--papel2);border-color:#f3ecd866;background:#ffffff0d}#app>.add:hover{background:#ffffff1a}
 
-.mods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.modt{border:1px dashed var(--giz);padding:3px 6px;font-size:13px;border-radius:3px}.modt small{opacity:.7}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.modt{border:1px solid var(--giz);padding:3px 6px;font-size:13px;border-radius:3px}.modt small{opacity:.7}
 
 /* ---- interface simples: o essencial à mostra, o resto recolhido ---- */
-.mais{margin-top:12px;border-top:1px dashed #00000033;padding-top:8px}
+.mais{margin-top:12px;border-top:1px solid #00000033;padding-top:8px}
 .mais>summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}
 .per-sec .sk-adv{display:none;flex:100%;gap:4px}
 .per-sec.adv .sk-adv{display:flex}

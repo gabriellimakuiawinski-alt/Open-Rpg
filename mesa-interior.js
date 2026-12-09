@@ -109,7 +109,8 @@ function agir(a,id){
  if(a=='sel'){INT.sel=L.find(q=>q.id==id)||null;opts();draw();return}
  if(a=='roof'&&s){alterna(s);return}
  if(a=='swap'&&s){dialogo({id:s.id,i:s.i,p:s.p});return}
- if(a=='del'&&s){if(!confirm('Remover este interior? O mapa continua na biblioteca.'))return;S.ints=L.filter(q=>q!==s);S.walls=(S.walls||[]).filter(w=>w.iid!=s.id);WV++;INT.sel=null;save();opts();draw();return}
+ if(a=='del'&&s){pergunta({titulo:'Interior',texto:'Remover este interior? O mapa continua na biblioteca.',sim:'Remover'}).then(ok=>{if(ok)agir('del!',id)});return}
+ if(a=='del!'&&s){S.ints=L.filter(q=>q!==s);S.walls=(S.walls||[]).filter(w=>w.iid!=s.id);WV++;INT.sel=null;save();opts();draw();return}
  if(a=='off'||a=='on'){L.forEach(q=>q.t=a=='on'?1:0);save();opts();draw();toast(a=='on'?'Todos os telhados postos.':'Todos os telhados tirados.');return}
 }
 INT.opts=function(){

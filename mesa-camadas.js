@@ -57,7 +57,7 @@ document.addEventListener('click',e=>{
   else if(d.cmTrava){const e2=EST[d.cmTrava]=EST[d.cmTrava]||{};e2.travada=!e2.travada;guarda();aplica()}
   else if(d.gr=='novo')G=novoId();
   else if(d.gr=='desfaz'){if(G)membros(G).forEach(t=>delete t.g);G=null;save()}
-  else if(d.gr=='todos'){if(!confirm('Desfazer todos os grupos desta cena?'))return;S.tok.forEach(t=>delete t.g);G=null;save()}
+  else if(d.gr=='todos'){pergunta({titulo:'Grupos',texto:'Desfazer todos os grupos desta cena?',sim:'Desfazer'}).then(ok=>{if(!ok)return;S.tok.forEach(t=>delete t.g);G=null;save();draw();refaz()});return}
   else if(d.gr=='ok'){G=null;setTool('sel');return}
   draw();refaz()
 },true);
