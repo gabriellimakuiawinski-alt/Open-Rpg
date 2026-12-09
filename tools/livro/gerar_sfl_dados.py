@@ -41,14 +41,7 @@ for l in cl.split('## 5. Origens')[1].split('\n'):
     mm = re.match(r'\| (\d+) \| (.+?) \| (.+?) \| (.+?) \| (.+?) \|', l)
     if mm: origens.append({'id': slug(mm.group(2)), 'n': mm.group(2), 'pericias': [x.strip() for x in mm.group(3).split(',')], 'traco': mm.group(4), 'peso': mm.group(5)})
 
-# ---- poderes
-poderes = []
-p7 = si.split('## 7. Poderes (linhas)')[1].split('[PENDENTE]')[0]
-for bloco in re.split(r'\n\*\*', p7)[1:]:
-    cab = bloco.split('\n', 1)[0]
-    mm = re.match(r'(.+?)\*\* \((.+?)\)', cab)
-    nv = [{'nv': int(a), 'n': b, 'custo': int(c), 'd': d} for a, b, c, d in re.findall(r'- N(\d) (.+?) \((\d)\): (.+)', bloco)]
-    poderes.append({'id': slug(mm.group(1)), 'n': mm.group(1), 't': mm.group(2), 'niveis': nv})
+poderes = json.loads((R/'docs/sfl/poderes-v12.json').read_text(encoding='utf-8'))
 
 # ---- armas (seção 8.3)
 armas = []

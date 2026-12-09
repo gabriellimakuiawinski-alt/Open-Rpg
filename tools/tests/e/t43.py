@@ -47,13 +47,15 @@ with sync_playwright() as p:
     chk("Arco treinado +3",pg.evaluate("curF().sfl.armas")==[{'f':'Arco','t':3}],pg.evaluate("curF().sfl.armas"))
     # poder
     pg.select_option('[data-p="sfl.linha"]','predador');pg.wait_for_timeout(400)
+    pg.select_option('[data-p="sfl.opcoes.predador.1"]','Garras')
+    pg.select_option('[data-p="sfl.opcoes.predador.2"]','Investida')
     chk("marco 4: poder nível 2",pg.evaluate(D+".nivelPoder")==2)
     pg.click('[data-act="sfl-poder"][data-nv="1"]');pg.wait_for_timeout(400)
     chk("Garras custa 1 de Infecção",pg.evaluate("curF().stats[3].cur")==1,pg.evaluate("curF().stats[3].cur"))
     for i in range(3): pg.click('[data-act="sfl-poder"][data-nv="2"]');pg.wait_for_timeout(200)
     chk("Infecção 4 = Inquieto",pg.evaluate(D+".faixa[1]")=='Inquieto',pg.evaluate(D+".faixa[1]"))
     for i in range(2): pg.click('[data-act="sfl-poder"][data-nv="2"]');pg.wait_for_timeout(200)
-    chk("Infecção 6 = Instável (teste de Vontade no aviso)",pg.evaluate(D+".faixa[1]")=='Instável' and 'Vontade DT 18' in pg.inner_text('#toast, .toast, body'),pg.evaluate(D+".faixa[1]"))
+    chk("Infecção 6 = Instável (d12 no aviso)",pg.evaluate(D+".faixa[1]")=='Instável' and 'role d12' in pg.inner_text('#toast, .toast, body'),pg.evaluate(D+".faixa[1]"))
     # inventário: catálogo
     pg.click('[data-tab=i]');pg.click('[data-act="sfl-cat"]');pg.wait_for_timeout(300)
     chk("catálogo tem armas, armaduras e consumíveis",pg.locator('#md .cat-i').count()>=58,pg.locator('#md .cat-i').count())
