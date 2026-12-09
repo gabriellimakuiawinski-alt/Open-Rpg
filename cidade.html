@@ -1654,7 +1654,7 @@ return {THREE, MapControls};
   <label class="row"><input type="checkbox" id="lyLocais" checked> Locais</label>
   <label class="row"><input type="checkbox" id="lyNomes"> Nomes dos locais sempre visíveis</label>
   <label class="row" id="rowSub"><input type="checkbox" id="lySub"> Subsolo dos Anárquicos (túneis)</label>
-  <h3>Explorar de perto</h3>
+  <h3 id="detailH">Explorar de perto</h3>
   <div class="btns" id="detailViews"><button class="btn" data-shot="avenida">Avenida</button><button class="btn" data-shot="porto">Êxodo no porto</button><button class="btn" data-shot="casas">Casas</button><button class="btn" data-shot="periferia">Periferia</button><button class="btn" data-shot="industrial">Fábricas</button><button class="btn" data-shot="base">A Base</button><button class="btn" data-shot="fortaleza">Renegados</button><button class="btn" data-shot="anarquicos">Anárquicos</button><button class="btn" data-shot="tribais">Muralha e porto</button><button class="btn acc" data-shot="monotrilho">Monotrilho</button><button class="btn danger" data-shot="ruptura">Trem pendurado</button></div>
   <div class="btns" style="margin-top:6px"><button class="btn" id="topView">Vista de cima</button><button class="btn" id="homeView">Cidade inteira</button></div>
   <label class="row"><input type="checkbox" id="lyDetails" checked> Detalhes do abandono</label>
@@ -4235,7 +4235,7 @@ function migrateCity(data){
   const via=data.locais.find(p=>p.id==='viaduto');if(via&&via.px===1000&&via.py===735){via.px=983;via.py=712}
   const old=data.monotrilho?.trechos||[];
   data.monotrilho={trechos:Array.from({length:5},(_,i)=>['inativo','reparo','operacional','rompido'].includes(old[i])?old[i]:(i===4?'rompido':'inativo'))};
-  migrateV7(data);migrateV8(data);migrateV9(data);
+  migrateV7(data);migrateV8(data);migrateV9(data);migrateV10(data);
   data.versao=3;return data;
 }
 let monorailCarGeometry,monorailCarMaterial;
@@ -4587,6 +4587,34 @@ const V9_TEXTOS={
   amc:'No térreo, uma exposição antiga sobre mineração e desenvolvimento local. A torre está sem energia desde o Dia da Queda; os andares altos ficaram trancados com gente dentro.'
 };
 const V9_TERR=['faccao','disputada','neutra','controle'];
+/* v10 (08/12/2026): o jogador só vê o local que o mestre marcou "Descoberto pelos jogadores".
+   Mapas antigos: os locais já visitados pelo grupo entram como descobertos; o resto fica escondido até o mestre marcar. */
+function migrateV10(data){
+  if(data.locDescV10)return data;
+  (data.locais||[]).forEach(l=>{if(l.descoberto===undefined)l.descoberto=!!l.visitado&&!l.mestre});
+  data.locDescV10=true;window.__v10mig=true;return data;
+}
+const locDesc=l=>!!l&&l.descoberto===true&&!l.mestre;
+function v10Shots(){return {avenida:[650,385,215,170,220],porto:[1100,322,205,180,220],casas:[305,370,125,110,155],periferia:[1086,807,110,195,220],industrial:[1110,450,200,170,210],base:[530,552,190,210,260],fortaleza:[340,250,170,190,220],anarquicos:[1230,448,260,300,330],tribais:[900,265,230,210,250],monotrilho:[650,380,280,170,300],ruptura:[990,322,85,65,95]}}
+/* atalhos de "Explorar de perto": para o jogador, só os de lugar já descoberto
+   d = bairros (índice em DATA.distritos) que precisam estar explorados; l = locais (basta um descoberto) */
+const V10_SHOT={avenida:{d:[1]},porto:{d:[2]},casas:{d:[4]},periferia:{d:[6]},industrial:{d:[3]},
+  base:{l:['base_p1','base_p2','base_p3']},fortaleza:{l:['ren_forte','ren_armin','ren_posto']},
+  anarquicos:{l:['ana_complexo','ana_rampa','ana_poco','ana_assembleia','ana_subsolo']},
+  tribais:{l:['tri_portao','tri_vigia','tri_bloqueio','tri_aldeia']},monotrilho:{l:'mono_'},ruptura:{l:['ruptura']}};
+const locVis=l=>{if(!locDesc(l))return false;try{const d=poiDist(l);return d<0||!!DATA.distritos[d].descoberto}catch(e){return true}};
+function v10ShotOk(key){
+  if(!pview())return true;
+  const r=V10_SHOT[key];if(!r)return false;
+  if(r.d&&!r.d.every(i=>DATA.distritos[i]&&DATA.distritos[i].descoberto))return false;
+  if(r.l)return DATA.locais.some(l=>(typeof r.l==='string'?String(l.id).startsWith(r.l):r.l.includes(l.id))&&locVis(l));
+  return true;
+}
+function v10ShotsUI(){
+  const box=$('detailViews');if(!box)return;let n=0;
+  box.querySelectorAll('[data-shot]').forEach(b=>{const ok=v10ShotOk(b.dataset.shot);b.style.display=ok?'':'none';if(ok)n++});
+  const h=$('detailH');if(h)h.style.display=n?'':'none';box.style.display=n?'':'none';
+}
 function migrateV9(data){
   if(data.sfl2V9)return data;
   const def=id=>DEFAULT_DATA.locais.find(l=>l.id===id)||{};
@@ -4648,7 +4676,7 @@ async function ORinit(){
 function ORpublico(d){
   const p=JSON.parse(JSON.stringify(d));delete p.nevoaPng;
   p.distritos.forEach(x=>{delete x.segredo;delete x.rumores;delete x.encontros;if(!x.descoberto){x.desc='';x.sub=''}});
-  p.locais=p.locais.filter(l=>!l.mestre).map(l=>{delete l.segredo;delete l.link;delete l.temMapa;try{const di=poiDist(l);if(di>=0&&!p.distritos[di].descoberto)l.desc=''}catch(e){}return l});
+  p.locais=p.locais.filter(l=>{if(!locDesc(l))return false;try{const di=poiDist(l);if(di>=0&&!p.distritos[di].descoberto)return false}catch(e){}return true}).map(l=>{delete l.segredo;delete l.link;delete l.temMapa;return l});
   p.zonas=(p.zonas||[]).filter(z=>!z.mestre).map(z=>{delete z.segredo;return z});
   if(d.territoriosJog===false)p.zonas=p.zonas.filter(z=>!V9_TERR.includes(z.tipo));
   p.npcs=(p.npcs||[]).filter(n=>!n.mestre).map(n=>{delete n.segredo;return n});
@@ -4885,7 +4913,7 @@ function poiVisible(p){
   if((String(p.id).startsWith('mono_')||p.id==='ruptura')&&!$('lyMono').checked)return false;
   if(!$('lyLocais').checked)return false;
   const flt=$('poiFilter')?.value;if(flt&&p.tipo!==flt)return false;
-  if(p.mestre&&pview())return false;
+  if(pview()&&!locDesc(p))return false;
   const d=poiDist(p);if(pview()&&d>=0&&!DATA.distritos[d].descoberto)return false;
   if(pview()&&DATA.nevoaOn){const [fx,fz]=posOf(p);if(fogAt(fx,fz)<.35)return false}
   return true;
@@ -4912,11 +4940,11 @@ function placeLabels(){
     Pp.el.style.transform=`translate(${(v3.x+1)/2*w-15}px,${(1-v3.y)/2*h-15}px)`}
 }
 function renderLists(){
-  renderZoneList();
-  $('distList').innerHTML=DATA.distritos.map((d,i)=>{const fog=pview()&&!d.descoberto;const f=FACCOES[d.faccao]||FACCOES.nen;
-    return `<div class="it" data-d="${i}"><span class="dot" style="background:${fog?'#444':f.cor}"></span>${fog?'<span class="fog">não explorado</span>':esc(d.nome)}</div>`}).join('');
+  renderZoneList();v10ShotsUI();
+  $('distList').innerHTML=DATA.distritos.map((d,i)=>{const fog=pview()&&!d.descoberto;if(fog)return '';const f=FACCOES[d.faccao]||FACCOES.nen;
+    return `<div class="it" data-d="${i}"><span class="dot" style="background:${f.cor}"></span>${esc(d.nome)}</div>`}).join('')||'<div class="it fog">Nenhum bairro explorado ainda</div>';
   const flt=$('poiFilter')?.value;
-  $('poiList').innerHTML=DATA.locais.filter(p=>!flt||p.tipo===flt).filter(p=>!(p.mestre&&pview())&&!(pview()&&poiDist(p)>=0&&!DATA.distritos[poiDist(p)].descoberto)).map(p=>
+  $('poiList').innerHTML=DATA.locais.filter(p=>!flt||p.tipo===flt).filter(p=>!(pview()&&!locDesc(p))&&!(pview()&&poiDist(p)>=0&&!DATA.distritos[poiDist(p)].descoberto)).map(p=>
     `<div class="it" data-p="${p.id}"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#cfc9bd;fill:none;stroke-width:1.8;flex:none">${ICONS[p.tipo]||ICONS.marco}</svg>${esc(p.nome)}${p.mestre?'<span class="tag-m">mestre</span>':''}</div>`).join('');
 }
 $('distList').addEventListener('click',e=>{const it=e.target.closest('[data-d]');if(it)selectDistrict(+it.dataset.d,true)});
@@ -4939,6 +4967,7 @@ function selectDistrict(i,fly){
   if(masterNow())h+=mesaHtml(d);
   if(st.master&&!st.preview){h+=`<h3>Editar (mestre)</h3>
     <label class="row"><input type="checkbox" data-k="descoberto" ${d.descoberto?'checked':''}> Já explorado pelos jogadores</label>
+    <div class="btns" style="margin:6px 0 4px"><button class="btn" data-v10="todos">Descobrir todos os locais deste bairro</button><button class="btn" data-v10="nenhum">Esconder todos</button></div>
     <label class="f">Nome</label><input class="inp" data-k="nome" value="${esc(d.nome)}">
     <label class="f">Subtítulo</label><input class="inp" data-k="sub" value="${esc(d.sub)}">
     <label class="f">Facção</label><select class="inp" data-k="faccao">${factionOpts(d.faccao)}</select>
@@ -4964,7 +4993,8 @@ function selectPoi(id,fly){
     <label class="f">Link de battlemap externo</label><input class="inp" data-k="link" value="${esc(p.link||'')}" placeholder="https://… (opcional)"><label class="f">Interior (cena da mesa)</label><select class="inp" data-or="cena"><option value="">Sem interior</option>${ORcenasOpts(p)}</select>
     <label class="f">Cor do marcador</label><div>${['','#e3b341','#ff5b4f','#58c98a','#4f9dff','#b072ff','#ff9a3c','#e8e4da','#4fd1d9'].map(c=>`<span class="sw ${((p.cor||'')===c)?'on':''}" data-cor="${c}" title="${c?c:'Padrão'}" style="background:${c||'conic-gradient(#555 0 25%,#999 0 50%,#555 0 75%,#999 0)'}"></span>`).join('')}</div>
     <label class="f">Tamanho</label><select class="inp" data-k="tam"><option value="p" ${p.tam==='p'?'selected':''}>Pequeno</option><option value="" ${!p.tam?'selected':''}>Normal</option><option value="g" ${p.tam==='g'?'selected':''}>Grande</option></select>
-    <label class="row" style="margin-top:8px"><input type="checkbox" data-k="mestre" ${p.mestre?'checked':''}> Esconder dos jogadores</label>
+    <label class="row" style="margin-top:8px"><input type="checkbox" data-k="descoberto" ${p.descoberto?'checked':''}> Descoberto pelos jogadores (só assim aparece para eles)</label>
+    <label class="row"><input type="checkbox" data-k="mestre" ${p.mestre?'checked':''}> Esconder dos jogadores</label>
     <div class="btns" style="margin-top:10px"><button class="btn acc" data-act="mover">Mover (clique no mapa)</button><button class="btn" data-act="dup">Duplicar</button><button class="btn danger" data-act="del">Remover marcador</button></div>`}
   h+=v8PoiHtml(p);
   info.innerHTML=h;info.classList.remove('hidden');info.dataset.kind='p';info.dataset.ref=id;
@@ -4979,6 +5009,11 @@ info.addEventListener('click',e=>{
   if(act.dataset.act==='mover'){st.placing={kind:'move',id};document.body.classList.add('placing');toast('Clique no mapa onde o local deve ficar')}
   if(act.dataset.act==='del'){if(act.dataset.conf){DATA.locais=DATA.locais.filter(l=>l.id!==id);save();st.selPoi=null;info.classList.add('hidden');buildLabels();refresh()}
     else{act.dataset.conf=1;act.textContent='Confirmar remoção'}}
+});
+info.addEventListener('click',e=>{const b=e.target.closest('[data-v10]');if(!b||info.dataset.kind!=='d'||!masterNow())return;
+  const i=+info.dataset.ref,on=b.dataset.v10==='todos';let n=0;
+  DATA.locais.forEach(l=>{if(poiDist(l)===i&&!l.mestre&&!!l.descoberto!==on){l.descoberto=on;n++}});
+  save();refresh();selectDistrict(i);toast(n?(on?n+' locais descobertos':n+' locais escondidos'):'Nada para mudar');
 });
 info.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const kind=info.dataset.kind;
   const obj=kind==='d'?DATA.distritos[+info.dataset.ref]:kind==='z'?(DATA.zonas||[]).find(z=>z.id===info.dataset.ref):DATA.locais.find(l=>l.id===info.dataset.ref);if(!obj)return;
@@ -5047,7 +5082,7 @@ $('btnImport').addEventListener('click',()=>modal('Cole os dados (JSON)','',txt=
 $('compass').addEventListener('click',()=>{const off=camera.position.clone().sub(controls.target);const r=Math.hypot(off.x,off.z);
   fly={t0:performance.now(),dur:700,fromT:controls.target.clone(),toT:controls.target.clone(),fromO:off,toO:new THREE.Vector3(0,off.y,r)}});
 $('detailViews').addEventListener('click',e=>{const key=e.target.dataset.shot;if(!key)return;
-  const shots={avenida:[650,385,215,170,220],porto:[1100,322,205,180,220],casas:[305,370,125,110,155],periferia:[1086,807,110,195,220],industrial:[1110,450,200,170,210],base:[530,552,190,210,260],fortaleza:[340,250,170,190,220],anarquicos:[1230,448,260,300,330],tribais:[900,265,230,210,250],monotrilho:[650,380,280,170,300],ruptura:[990,322,85,65,95]};
+  const shots=v10Shots();if(!v10ShotOk(key))return;
   const [px,py,ox,oy,oz]=shots[key],[x,z]=W(px,py);
   fly={t0:performance.now(),dur:1100,fromT:controls.target.clone(),toT:new THREE.Vector3(x,0,z),fromO:camera.position.clone().sub(controls.target),toO:new THREE.Vector3(ox,oy,oz)};
   st.sel=-1;st.selPoi=null;info.classList.add('hidden');refresh();$('side').classList.remove('open');
@@ -6085,7 +6120,7 @@ function v9BuildSub(){
   for(const [x,y,z,s] of lights){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:WARM,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));sp.position.set(x,y,z);sp.scale.set(s,s,1);g.add(sp)}
   g.traverse(o=>o.layers.set(1));scene.add(g);return g;
 }
-function v9SubsoloPode(){return !pview()||DATA.locais.some(l=>l.id==='ana_subsolo'&&!l.mestre)}
+function v9SubsoloPode(){return !pview()||DATA.locais.some(l=>l.id==='ana_subsolo'&&locDesc(l))}
 function v9Subsolo(on){
   if(on&&!v9SubsoloPode())on=false;
   if(on&&!V9.sub){V9.sub=v9BuildSub();scene.traverse(o=>{if(o.isLight)o.layers.enable(1)});scene.children.forEach(c=>{if(c.isMesh&&c.material===groundMat)c.layers.enable(1)})}
@@ -6240,7 +6275,7 @@ addEventListener('pagehide',()=>ORflush());
 if(OR.ger){st.master=true;document.body.classList.add('master');[...$('segModo').children].forEach(b=>b.classList.toggle('on',b.dataset.v==='mestre'))}
 else{$('segModo').style.display='none';const h=$('segModo').previousElementSibling;if(h)h.style.display='none'}
 ORlive();
-if(OR.ger&&OR.novo)save();
+if(OR.ger&&(OR.novo||window.__v10mig))save();
 
 /* =====================================================================
    v8 — NPCs, rotas, linha do tempo, diário, comércio, visitados, anotações,
