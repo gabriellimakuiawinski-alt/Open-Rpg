@@ -8,6 +8,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
 import { McpServer } from 'npm:@modelcontextprotocol/sdk@1.25.3/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from 'npm:@modelcontextprotocol/sdk@1.25.3/server/webStandardStreamableHttp.js'
 import { INSTRUCOES, registrarFerramentas } from './ferramentas.ts'
+import { registrarEscrita } from './escrita.ts'
+import { registrarFichas } from './fichas.ts'
 
 const BASE = Deno.env.get('SUPABASE_URL') ?? 'https://riltokltdqpccckpqmal.supabase.co'
 // Chave publishable: a mesma pública do site (comum.js). Quem protege os dados é o RLS.
@@ -61,6 +63,8 @@ Deno.serve(async (req: Request) => {
   // Um servidor novo por pedido: Edge Functions não guardam estado entre chamadas.
   const servidor = new McpServer({ name: 'open-rpg', version: '0.1.0' }, { instructions: INSTRUCOES })
   registrarFerramentas(servidor, db, data.user.id)
+  registrarEscrita(servidor, db, data.user.id)
+  registrarFichas(servidor, db, data.user.id)
   const transporte = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   await servidor.connect(transporte)
   const resposta = await transporte.handleRequest(req)
