@@ -186,9 +186,11 @@ addEventListener('keydown',e=>{if(e.key=='Escape'){const md=$('#md');if(md)md.re
     desenhaNav();
     const pag=$('#pag');pag.addEventListener('load',aoCarregar);pag.src=caminhoInicial();
     await carregaCanais();
-    canalRt=db.channel('voz:'+CID,{config:{private:true}})
-      .on('postgres_changes',{event:'*',schema:'public',table:'voz_canais',filter:'campanha_id=eq.'+CID},()=>carregaCanais()).subscribe();
+    const vs=()=>{if(window.Chamada)Chamada.sync()};
+    canalRt=db.channel('voz:'+CID,{config:{private:true,presence:{key:ME.id}}})
+      .on('postgres_changes',{event:'*',schema:'public',table:'voz_canais',filter:'campanha_id=eq.'+CID},()=>carregaCanais())
+      .on('presence',{event:'sync'},vs).on('presence',{event:'join'},vs).on('presence',{event:'leave'},vs).subscribe();
     window.CASCA={db,ME,CAMP,CID,PAPEL,MEMBROS,PERF,canais:()=>CANAIS,canalRt:()=>canalRt,nomeDe,toast};
-    document.dispatchEvent(new Event('casca-pronta'));
+    const sc=document.createElement('script');sc.src='chamada.js?v=1';document.body.append(sc);
   }catch(e){toast('Não consegui abrir a campanha: '+(e.message||e))}})();
 </script></body></html>
