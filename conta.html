@@ -28,13 +28,22 @@ button:active{transform:translateY(2px);box-shadow:none}button.pri{background:va
 #zoom{width:240px}
 .camp{display:flex;gap:10px;align-items:flex-end;padding:8px 0;border-top:1px dashed #7a705d40}.camp:first-child{border-top:0}
 .camp label{flex:1}.camp small{font:400 12px var(--maq);color:var(--tinta2)}
+#app,#voz{display:flex;flex-direction:column;gap:16px}#app[hidden],#voz[hidden]{display:none}
+.abas{display:flex;gap:8px}.abas button.on{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}
+select{background:transparent;color:var(--caneta);border:0;border-bottom:2px solid #7a705d59;padding:7px 2px;font:500 16px var(--corpo);width:100%}
+input[type=range]{width:100%;accent-color:var(--carimbo)}
+.chk{flex-direction:row;align-items:center;gap:10px;font:400 15px var(--corpo);color:var(--tinta)}.chk input{width:20px;height:20px;accent-color:var(--carimbo)}
+.medidor{position:relative;height:14px;border-radius:7px;background:#0002;overflow:hidden}.medidor i{position:absolute;left:0;top:0;bottom:0;width:0;background:#8c8167;transition:width .05s}.medidor.fala i{background:#3f9a4a}.medidor b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--carimbo)}
+#prev{width:100%;max-width:360px;border-radius:6px;background:#000;display:none;transform:scaleX(-1)}#prev.on{display:block}
+.dica{font-size:13px;color:var(--tinta2);margin:0}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;transition:transform .35s;z-index:30;max-width:92vw}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
 <header><a href="index.html">Início</a><h1>Minha conta</h1></header>
-<main id="app"><p>Carregando…</p></main><div id="toast" role="status" aria-live="polite"></div>
+<main><nav class="abas" role="tablist"><button data-aba="perfil" class="on">Perfil</button><button data-aba="voz">Voz e vídeo</button></nav><div id="app"><p>Carregando…</p></div><div id="voz" hidden></div></main><div id="toast" role="status" aria-live="polite"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=5"></script>
+<script src="voz-config.js?v=1"></script>
 <script>
 /* Minha conta (11/12/2026, etapa 35): foto da conta (bucket público "avatares", só a própria pasta), nome da conta
    e apelido em cada campanha (definir_apelido). A foto é cortada e reduzida para 256 px no próprio aparelho. */
@@ -133,6 +142,7 @@ async function salvarApelido(cid,bt){
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.aba){abrirAba(b.dataset.aba);return}
   const a=b.dataset.a;
   if(a=='escolher')$('#arq').click();
   else if(a=='cancelar'){C.img=null;$('#corte').classList.remove('on')}
@@ -142,9 +152,106 @@ document.addEventListener('click',e=>{
   else if(b.dataset.salvar)salvarApelido(b.dataset.salvar,b)});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input[type=text]')){
   const bt=e.target.closest('.linha,.camp')?.querySelector('button');if(bt){e.preventDefault();bt.click()}}});
+function abrirAba(a){
+  a=a=='voz'?'voz':'perfil';
+  document.querySelectorAll('[data-aba]').forEach(b=>b.classList.toggle('on',b.dataset.aba==a));
+  $('#app').hidden=a!='perfil';$('#voz').hidden=a!='voz';
+  if(a=='voz')Voz.abrir();else Voz.parar();
+  try{history.replaceState(null,'',a=='voz'?'#voz':'#')}catch(e){}}
 new MutationObserver(arrastar).observe(document.getElementById('app'),{childList:true});
 
+/* aba Voz e vídeo (etapa B): tudo fica só neste aparelho (VozConfig) */
+const Voz=(()=>{
+  let mic=null,cam=null,raf=0,eco=null,trocando=false;
+  const V=()=>VozConfig.get();
+  const opt=(L,sel,pad)=>`<option value="">${pad}</option>`+L.map(d=>`<option value="${esc(d.id)}" ${d.id==sel?'selected':''}>${esc(d.nome)}</option>`).join('');
+  async function abrir(){
+    const v=V();let D={entrada:[],saida:[],camera:[]};try{D=await VozConfig.dispositivos()}catch(e){}
+    const semNome=D.entrada.some(d=>/^Microfone \d+$/.test(d.nome));
+    $('#voz').innerHTML=`
+<section class="cartao"><h2>Microfone e som</h2>
+  <label>Microfone<select data-v="entrada">${opt(D.entrada,v.entrada,'Padrão do aparelho')}</select></label>
+  ${VozConfig.podeEscolherSaida?`<label>Alto-falante ou fone<select data-v="saida">${opt(D.saida,v.saida,'Padrão do aparelho')}</select></label>`:'<p class="dica">Este navegador não deixa escolher o alto-falante: o som sai pelo padrão do aparelho.</p>'}
+  ${semNome?'<p class="dica">Os nomes aparecem depois que você testar o microfone uma vez.</p>':''}
+  <label>Volume do microfone: <span id="ve">${v.volEntrada}%</span><input type="range" min="0" max="200" step="5" data-v="volEntrada" value="${v.volEntrada}"></label>
+  <label>Volume da chamada: <span id="vs">${v.volSaida}%</span><input type="range" min="0" max="200" step="5" data-v="volSaida" value="${v.volSaida}"></label>
+  <div class="medidor" id="med" aria-label="Nível do microfone"><i></i><b hidden></b></div>
+  <div class="bts"><button class="pri" data-v-a="testar">${mic?'Parar teste':'Testar microfone'}</button><button data-v-a="ouvir" ${mic?'':'disabled'}>${eco?'Parar de me ouvir':'Ouvir minha voz'}</button></div>
+  <p class="dica">Fale normalmente: a barra fica verde quando sua voz passa para os outros. Use fone ao se ouvir, senão dá eco.</p></section>
+<section class="cartao"><h2>Como falar</h2>
+  <label class="chk"><input type="radio" name="modo" data-v="modo" value="voz" ${v.modo=='voz'?'checked':''}>Detecção de voz (abre sozinho quando você fala)</label>
+  <label class="chk"><input type="radio" name="modo" data-v="modo" value="apertar" ${v.modo=='apertar'?'checked':''}>Apertar para falar (segura uma tecla)</label>
+  ${v.modo=='voz'?`<label class="chk"><input type="checkbox" data-v="sensAuto" ${v.sensibilidade=='auto'?'checked':''}>Sensibilidade automática</label>
+  ${v.sensibilidade=='auto'?'':`<label>Sensibilidade (mais à direita = precisa falar mais alto)<input type="range" min="0" max="100" data-v="sensibilidade" value="${v.sensibilidade}"></label>`}`
+  :`<div class="linha"><p class="m" style="flex:1">Tecla para falar: <b id="tk">${esc(VozConfig.nomeTecla(v.teclaFalar))}</b></p><button data-v-a="tecla">${trocando?'Aperte a tecla…':'Trocar tecla'}</button></div>
+  <p class="dica">No celular aparece um botão "Segure para falar" na chamada.</p>`}</section>
+<section class="cartao"><h2>Processamento</h2>
+  <label class="chk"><input type="checkbox" data-v="ruido" ${v.ruido?'checked':''}>Reduzir barulho de fundo</label>
+  <label class="chk"><input type="checkbox" data-v="eco" ${v.eco?'checked':''}>Cancelar eco</label>
+  <label class="chk"><input type="checkbox" data-v="ganho" ${v.ganho?'checked':''}>Ajustar volume da voz sozinho</label>
+  <label class="chk"><input type="checkbox" data-v="sons" ${v.sons?'checked':''}>Sons de entrar, sair e mutar</label>
+  <label class="chk"><input type="checkbox" data-v="atalhos" ${v.atalhos?'checked':''}>Atalhos no PC: Ctrl+Shift+M muta, Ctrl+Shift+D ensurdece</label></section>
+<section class="cartao"><h2>Câmera</h2>
+  <label>Câmera<select data-v="camera">${opt(D.camera,v.camera,'Padrão do aparelho')}</select></label>
+  <label>Qualidade<select data-v="qualidadeVideo">${[['auto','Automática'],['baixa','Baixa (economiza internet)'],['media','Média'],['alta','Alta']].map(([k,n])=>`<option value="${k}" ${v.qualidadeVideo==k?'selected':''}>${n}</option>`).join('')}</select></label>
+  <video id="prev" playsinline muted autoplay ${cam?'class="on"':''}></video>
+  <div class="bts"><button data-v-a="camera">${cam?'Parar câmera':'Testar câmera'}</button></div></section>
+<section class="cartao"><h2>Neste aparelho</h2><p class="m">Essas configurações valem só neste aparelho e neste navegador.</p><div class="bts"><button data-v-a="padrao">Voltar ao padrão</button></div></section>`;
+    if(cam){const p=$('#prev');p.srcObject=cam}
+    medir()}
+  function medir(){
+    cancelAnimationFrame(raf);const m=$('#med');if(!m)return;const i=m.querySelector('i'),b=m.querySelector('b');
+    const f=()=>{if(!mic||!document.body.contains(m)){i.style.width='0';b.hidden=true;return}
+      i.style.width=Math.round(mic.nivel()*100)+'%';m.classList.toggle('fala',mic.falando());
+      b.hidden=V().modo!='voz';b.style.left=Math.round(mic.limiar()*100)+'%';raf=requestAnimationFrame(f)};f()}
+  function erroMic(e){
+    const n=e&&e.name;
+    if(n=='NotAllowedError'||n=='SecurityError')return'O navegador bloqueou o microfone. Libere nas permissões do site e tente de novo.';
+    if(n=='NotFoundError')return'Nenhum microfone encontrado.';
+    if(n=='NotReadableError')return'O microfone está ocupado por outro app.';
+    return'Não consegui abrir o microfone: '+erroTxt(e)}
+  async function testar(){
+    if(mic){pararMic();await abrir();return}
+    try{mic=await VozConfig.abrirMicrofone()}catch(e){toast(erroMic(e));return}
+    await abrir()}
+  function pararMic(){if(eco){eco.pause();eco.srcObject=null;eco=null}if(mic){mic.fechar();mic=null}}
+  async function ouvir(){
+    if(!mic)return;
+    if(eco){eco.pause();eco.srcObject=null;eco=null}
+    else{eco=new Audio();eco.srcObject=mic.saida;eco.volume=Math.min(1,V().volSaida/100);
+      const s=V().saida;if(s&&eco.setSinkId)try{await eco.setSinkId(s)}catch(e){}
+      try{await eco.play()}catch(e){eco=null;toast('Não consegui tocar o som.')}}
+    abrir()}
+  async function camera(){
+    if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;abrir();return}
+    try{cam=await VozConfig.abrirCamera()}catch(e){toast(e&&e.name=='NotAllowedError'?'O navegador bloqueou a câmera. Libere nas permissões do site.':'Não consegui abrir a câmera: '+erroTxt(e));return}
+    abrir()}
+  function parar(){cancelAnimationFrame(raf);pararMic();if(cam){cam.getTracks().forEach(t=>t.stop());cam=null}trocando=false}
+  async function muda(el){
+    const k=el.dataset.v;let val=el.type=='checkbox'?el.checked:el.value;
+    if(k=='sensAuto'){VozConfig.set({sensibilidade:el.checked?'auto':50});return abrir()}
+    if(['volEntrada','volSaida','sensibilidade'].includes(k))val=+val;
+    VozConfig.set({[k]:val});
+    if(k=='volEntrada')$('#ve').textContent=val+'%';
+    if(k=='volSaida'){$('#vs').textContent=val+'%';if(eco)eco.volume=Math.min(1,val/100)}
+    if(k=='saida'&&eco&&eco.setSinkId)try{await eco.setSinkId(val)}catch(e){toast('Não consegui trocar o alto-falante.')}
+    // trocar microfone ou processamento reabre o teste com o novo
+    if(['entrada','ruido','eco','ganho'].includes(k)&&mic){pararMic();try{mic=await VozConfig.abrirMicrofone()}catch(e){toast(erroMic(e))}abrir()}
+    else if(['camera','qualidadeVideo'].includes(k)&&cam){cam.getTracks().forEach(t=>t.stop());cam=null;await camera()}
+    else if(k=='modo')abrir()}
+  document.addEventListener('change',e=>{const el=e.target.closest('#voz [data-v]');if(el)muda(el)});
+  document.addEventListener('input',e=>{const el=e.target.closest('#voz input[type=range][data-v]');if(el)muda(el)});
+  document.addEventListener('click',e=>{const b=e.target.closest('#voz [data-v-a]');if(!b)return;const a=b.dataset.vA;
+    if(a=='testar')testar();else if(a=='ouvir')ouvir();else if(a=='camera')camera();
+    else if(a=='tecla'){trocando=true;abrir()}
+    else if(a=='padrao'){VozConfig.set(VozConfig.padrao());if(mic){pararMic()}abrir();toast('Configurações de voz voltaram ao padrão.')}});
+  addEventListener('keydown',e=>{if(!trocando)return;e.preventDefault();
+    if(e.code=='Escape'){trocando=false;abrir();return}
+    if(/^[A-Za-z0-9]{1,20}$/.test(e.code)){VozConfig.set({teclaFalar:e.code});trocando=false;abrir();toast('Tecla para falar: '+VozConfig.nomeTecla(e.code))}},true);
+  if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(!$('#voz').hidden)abrir()});
+  addEventListener('pagehide',parar);
+  return{abrir,parar}})();
 (async()=>{
-  try{ME=await Mesa.exigirLogin();await carregar();desenha()}
+  try{ME=await Mesa.exigirLogin();await carregar();desenha();if(location.hash=='#voz')abrirAba('voz')}
   catch(e){$('#app').innerHTML='<p>Não consegui carregar: '+esc(erroTxt(e))+'</p>'}})();
 </script></body></html>
