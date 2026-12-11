@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Conectar um app · Open RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);min-height:100vh}
+header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ffffff12}
+header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:none;padding:7px 13px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a}
+header h1{margin:0;font:400 20px var(--maq)}
+main{max-width:560px;margin:0 auto;padding:18px 14px 60px;display:flex;flex-direction:column;gap:14px}
+.cartao{background-color:var(--papel2);color:var(--tinta);border-radius:3px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 0 #0003,0 10px 16px -10px #000}
+.cartao h2{margin:0;font:400 22px var(--maq)}.cartao p{margin:0}.cartao small{font:400 13px var(--maq);color:var(--tinta2)}
+.cartao ul{margin:0;padding-left:20px}
+.destino{font:700 15px var(--corpo);word-break:break-all;background:#0000000f;padding:6px 8px;border-radius:3px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:11px 15px;font:400 15px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
+button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.5}
+button.on{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}
+button.perigo{background:#b3412e;color:#fff;box-shadow:0 3px 0 #6b1e12}
+.aviso{border-left:4px solid #b58a1b;padding:6px 10px;background:#b58a1b1f;font-size:14px}
+.erro{color:#8f1d12;font:400 14px var(--maq)}
+.grant{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #0002;padding-top:8px}
+.grant:first-of-type{border-top:0;padding-top:0}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"></head><body>
+<header><a href="index.html">Início</a><h1>Conectar um app</h1></header>
+<main id="app"><div class="cartao"><p>Carregando…</p></div></main>
+<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
+<script src="comum.js?v=4"></script>
+<script>
+/* Aprovação de apps que usam a conta do Open RPG (conector do Claude, etapa 1 do MCP).
+   Fluxo OAuth 2.1 do Supabase Auth: o app manda o mestre para cá com ?authorization_id=…; aqui ele vê quem pede e aprova ou nega.
+   Sem ?authorization_id aparece a lista de apps já aprovados, com botão para revogar. */
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tela(html){app.innerHTML=html}
+function seguroUrl(u){return /^https:\/\//i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(u)}
+function host(u){try{return new URL(u).host}catch(e){return String(u||'')}}
+if(!window.Mesa||!Mesa.db){tela('<div class="cartao"><p>Não consegui carregar o login. Confira a internet.</p></div>');throw new Error('Mesa indisponível')}
+const db=Mesa.db,oauth=db.auth.oauth;
+const AID=new URLSearchParams(location.search).get('authorization_id');
+(async()=>{
+  if(!oauth){tela('<div class="cartao"><p>Este navegador está com uma versão antiga do site. Feche e abra de novo, ou limpe o cache.</p></div>');return}
+  await Mesa.exigirLogin();
+  AID?await consentimento():await lista();
+})().catch(e=>tela('<div class="cartao"><h2>Algo deu errado</h2><p class="erro">'+esc(e.message||e)+'</p></div>'));
+
+async function consentimento(){
+  const {data,error}=await oauth.getAuthorizationDetails(AID);
+  if(error||!data){tela('<div class="cartao"><h2>Pedido inválido</h2><p>Este pedido de conexão venceu ou não existe. Volte ao app e tente conectar de novo.</p><small>'+esc(error&&error.message||'')+'</small></div>');return}
+  if(!('authorization_id' in data)){ // já aprovado antes: segue direto
+    if(data.redirect_url&&seguroUrl(data.redirect_url)){location.assign(data.redirect_url);return}
+    tela('<div class="cartao"><p>Este app já está aprovado.</p></div>');return
+  }
+  const nome=(data.client&&data.client.name)||'App sem nome';
+  const destino=data.redirect_uri||'';
+  tela(`<div class="cartao"><h2>Conectar "${esc(nome)}"?</h2>
+    <p>Este app pede para entrar no Open RPG como a sua conta.</p>
+    <p><small>Depois de aprovar, você volta para:</small></p><div class="destino">${esc(host(destino))}</div>
+    <div class="aviso">Aprove só se foi você que pediu a conexão (por exemplo, ao adicionar o conector do Open RPG no Claude). O app passa a ver e poder mudar o que a sua conta vê e muda aqui: campanhas, mesas, mapas e fichas. Você pode tirar o acesso quando quiser, nesta mesma página.</div>
+    <p id="er" class="erro"></p>
+    <div class="bt"><button id="nao">Negar</button><button id="sim" class="on">Aprovar</button></div></div>`);
+  const er=document.getElementById('er');
+  async function decide(ok){
+    document.getElementById('sim').disabled=true;document.getElementById('nao').disabled=true;
+    const r=ok?await oauth.approveAuthorization(AID):await oauth.denyAuthorization(AID);
+    if(r.error||!r.data||!r.data.redirect_url||!seguroUrl(r.data.redirect_url)){
+      er.textContent='Não consegui concluir: '+(r.error&&r.error.message||'resposta inesperada')+'. Volte ao app e tente de novo.';
+      document.getElementById('nao').disabled=false;return}
+    location.assign(r.data.redirect_url);
+  }
+  document.getElementById('sim').onclick=()=>decide(true);
+  document.getElementById('nao').onclick=()=>decide(false);
+}
+
+async function lista(){
+  const listar=oauth.listGrants||oauth.getUserGrants; // nome mudou entre versões do supabase-js
+  const {data,error}=await listar.call(oauth);
+  if(error){tela('<div class="cartao"><h2>Apps conectados</h2><p class="erro">'+esc(error.message)+'</p></div>');return}
+  const g=data||[];
+  tela('<div class="cartao"><h2>Apps conectados</h2>'+(g.length?'<div id="gs"></div>':'<p>Nenhum app tem acesso à sua conta agora.</p>')+
+    '<small>Quem for tirado daqui perde o acesso na hora e precisa pedir de novo.</small></div>');
+  const box=document.getElementById('gs');if(!box)return;
+  g.forEach(x=>{
+    const d=document.createElement('div');d.className='grant';
+    const t=document.createElement('div');t.innerHTML='<b></b><br><small></small>';
+    t.querySelector('b').textContent=x.client_name||x.client_id;
+    t.querySelector('small').textContent='Aprovado em '+new Date(x.created_at).toLocaleDateString('pt-BR');
+    const b=document.createElement('button');b.className='perigo';b.textContent='Tirar acesso';
+    let armado=false;
+    b.onclick=async()=>{
+      if(!armado){armado=true;b.textContent='Toque de novo para confirmar';setTimeout(()=>{armado=false;b.textContent='Tirar acesso'},4000);return}
+      b.disabled=true;const r=await oauth.revokeGrant(x.client_id);
+      if(r.error){b.disabled=false;b.textContent='Falhou: tente de novo';return}
+      d.remove();
+    };
+    d.append(t,b);box.append(d);
+  });
+}
+</script></body></html>

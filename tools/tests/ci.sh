@@ -29,6 +29,12 @@ checagens)
   d=$(mktemp -d); (cd "$d" && npm pack @supabase/supabase-js@2.118.0 >/dev/null 2>&1 && tar xzf supabase-supabase-js-2.118.0.tgz)
   if cmp -s "$d/package/dist/umd/supabase.js" "$V"; then echo "ok   $V igual ao pacote do npm"; else echo "XX   $V diferente do pacote do npm"; falhou=1; fi
   rm -rf "$d"
+  # autorizar.html (aprovação do conector) tem de ter a mesma CSP das outras páginas e nenhum script de fora
+  csp(){ grep -o '<meta http-equiv="Content-Security-Policy"[^>]*>' "$1" | head -1; }
+  if [ -n "$(csp autorizar.html)" ] && [ "$(csp autorizar.html)" = "$(csp mestre.html)" ]; then echo "ok   autorizar.html: CSP igual à das outras páginas"; else echo "XX   autorizar.html: CSP diferente da mestre.html"; falhou=1; fi
+  if grep -Eq '<script[^>]+src="https?:' autorizar.html; then echo "XX   autorizar.html carrega script de fora"; falhou=1; fi
+  # a função do conector não pode ter chave secret/service_role
+  if grep -rEiq 'service_role|SUPABASE_SERVICE|sb_secret' supabase/functions; then echo "XX   chave secret em supabase/functions"; falhou=1; else echo "ok   supabase/functions sem chave secret"; fi
   out=$(node tools/tests/u/sfl-motor.test.js 2>&1); echo "regras SFL (node): $(echo "$out" | tail -1)"; echo "$out" | grep -q '^PASSOU' || { echo "$out" | grep XX; falhou=1; };;
 permissoes)
   out=$(bash "$T/m/run3.sh" 2>&1); echo "$out" | tail -1; echo "$out" | grep -q "falhas: 0" || { echo "$out" | grep "XX"; falhou=1; }

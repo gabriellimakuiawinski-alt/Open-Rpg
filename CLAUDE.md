@@ -15,6 +15,7 @@ Site: https://gabriellimakuiawinski-alt.github.io/Open-Rpg/ (GitHub Pages, branc
 | dados do livro (habilidades, rituais) | tools/livro/ + docs/banco.md |
 | mapa da cidade (grupo no mapa, interiores, névoa) | docs/cidade.md |
 | sistema Search For Light (SFL 2) | docs/inicio-ficha.md (seção SFL) + docs/sfl/ |
+| conector do Claude (MCP, `supabase/functions/mcp`, `autorizar.html`) | docs/conector.md |
 | o que falta / ideias | docs/pendencias.md |
 
 ## Regras que não mudam
