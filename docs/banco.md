@@ -96,3 +96,9 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - `campanha_membros.apelido` (até 32 letras; vazio = nome da conta). Só pela RPC `definir_apelido(campanha, apelido)`; o gatilho `apelido_trava` impede que alguém (nem o mestre) mude o apelido de outro pela tabela.
 - `limite_ritmo('60')` em `profiles`. Teste `m/perm16.sql`; navegador t70. Desfazer: `schema_etapa35_perfil_desfazer.sql`.
 - Site: `conta.html` (Minha conta: foto com corte e zoom, reduzida para 256 px no aparelho; nome; apelidos). `Mesa.fotoUrl(path)` e `Mesa.avatar(nome, foto, classe)` em `comum.js` (v5). Grupo da campanha e fichas usam o apelido; crachá do início e "Conectados" da mesa mostram a foto.
+
+## Etapa 36 — canais de voz (11/12/2026)
+- `voz_canais` (campanha_id, nome até 40, ordem, fechado, permitidos uuid[]). Cada campanha nasce com "Geral" (gatilho `voz_canal_geral`; as antigas ganharam na migração). Só o mestre cria/edita/apaga; canal fechado: só o mestre e os `permitidos` veem. Gatilho `voz_canais_travas` (nome limpo, campanha fixa, permitidos só da campanha, até 20 canais), `limite_tamanho` e `limite_ritmo('120')`. Realtime ligado.
+- `voz_pode(canal)`: quem pode entrar (a chamada da etapa D usa).
+- Tempo real `voz:<campanha>`: políticas próprias `openrpg_voz_ler`/`openrpg_voz_enviar` (membro ou mestre; broadcast/presence).
+- Teste `m/perm17.sql`; navegador t72 (casca). Desfazer: `schema_etapa36_voz_canais_desfazer.sql` (apaga os canais). Rodada pelo MCP em 11/12/2026.
