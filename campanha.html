@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<title>Campanha · Open RPG</title>
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--tabua);color:var(--giz2);font:15px/1.4 var(--corpo);overflow:hidden}
+#casca{display:grid;grid-template-columns:260px 1fr;height:100%;height:100dvh}
+#lado{background:#121716;border-right:1px solid #ffffff14;display:flex;flex-direction:column;min-height:0;padding-top:env(safe-area-inset-top)}
+#lado .cab{padding:12px 14px 8px;display:flex;align-items:center;gap:8px}
+#lado .cab b{font:400 17px var(--maq);letter-spacing:.06em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lado nav{display:flex;flex-direction:column;padding:0 8px}
+#lado a.pg,#lado button.pg{display:block;text-align:left;width:100%;background:none;border:0;color:var(--giz2);font:400 14px var(--maq);padding:8px 10px;border-radius:6px;text-decoration:none;cursor:pointer}
+#lado a.pg:hover,#lado button.pg:hover{background:#ffffff0f}#lado .pg.on{background:#ffffff1a;color:#fff}
+#lado h3{margin:14px 14px 4px;font:400 12px var(--maq);letter-spacing:.14em;text-transform:uppercase;color:#ffffff88;display:flex;align-items:center;gap:6px}
+#lado h3 span{flex:1}
+#canais{flex:1;overflow:auto;padding:0 8px 8px;min-height:60px}
+.canal{display:flex;align-items:center;gap:4px;border-radius:6px}
+.canal:hover{background:#ffffff0f}
+.canal .nm{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--giz2);font:500 15px var(--corpo);padding:8px 10px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canal .nm::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:2px solid #ffffff66;margin-right:8px;vertical-align:1px}
+.canal.fechado .nm::before{border-radius:2px}
+.canal .ed{background:none;border:0;color:#ffffff88;font:400 12px var(--maq);padding:6px 8px;cursor:pointer;border-radius:4px}.canal .ed:hover{background:#ffffff14;color:#fff}
+.mini{background:#ffffff14;border:0;color:var(--giz2);font:400 12px var(--maq);padding:5px 9px;border-radius:5px;cursor:pointer}
+#chamada:empty{display:none}#chamada{border-top:1px solid #ffffff14;padding:8px}
+#eu{display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff14;background:#0d1110}
+#eu .av{width:34px;height:34px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--pasta);color:var(--tinta);font:400 16px var(--maq);flex:none}
+#eu .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#principal{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+#topo{display:none}
+#pag{flex:1;width:100%;height:100%;border:0;background:var(--tabua)}
+#veu{display:none}
+@media (max-width:760px){
+  #casca{grid-template-columns:1fr}
+  #lado{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);z-index:20;transform:translateX(-105%);transition:transform .22s;box-shadow:10px 0 30px #000a}
+  #casca.aberto #lado{transform:none}
+  #casca.aberto #veu{display:block;position:fixed;inset:0;background:#0008;z-index:19}
+  #topo{display:flex;align-items:center;gap:8px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px;background:#121716;border-bottom:1px solid #ffffff14}
+  #topo b{flex:1;font:400 14px var(--maq);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #topo button{background:#ffffff14;border:0;color:var(--giz2);font:400 13px var(--maq);padding:7px 12px;border-radius:6px;min-height:36px}
+}
+#md{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:40;padding:12px}
+.mb{background-color:var(--papel2);color:var(--tinta);border-radius:4px;padding:20px;width:min(440px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mb h2{margin:0;font:400 20px var(--maq)}
+.mb label{display:flex;flex-direction:column;gap:2px;font:400 13px var(--maq);color:var(--tinta2)}
+.mb input[type=text]{background:transparent;color:var(--caneta);border:0;border-bottom:2px solid #7a705d59;padding:7px 2px;font:500 17px var(--corpo)}
+.mb .chk{flex-direction:row;align-items:center;gap:10px;font:400 15px var(--corpo);color:var(--tinta)}.mb .chk input{width:20px;height:20px;accent-color:var(--carimbo)}
+.mb .pess{display:flex;flex-direction:column;gap:6px;padding-left:28px}
+.mb .bt{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mb button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:10px 14px;min-height:42px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
+.mb button.pri{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}.mb button.perigo{background:#b3412e;color:#fff;box-shadow:0 3px 0 #6b1e12}.mb button.esq{margin-right:auto}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 20px/1.1 var(--mao);padding:12px 18px;box-shadow:0 14px 22px -10px #000;transition:transform .35s;z-index:50;max-width:92vw}
+#toast.show{transform:translate(-50%,0) rotate(-2deg)}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"></head><body>
+<div id="casca">
+  <aside id="lado" aria-label="Campanha">
+    <div class="cab"><b id="cnome">Campanha</b></div>
+    <nav id="nav"></nav>
+    <h3><span>Canais de voz</span><button class="mini" id="novo" hidden>Novo canal</button></h3>
+    <div id="canais" role="list"></div>
+    <div id="chamada"></div>
+    <div id="eu"></div>
+  </aside>
+  <div id="veu"></div>
+  <div id="principal">
+    <div id="topo"><button id="abrir" aria-label="Abrir menu da campanha">Menu</button><b id="tnome">Campanha</b></div>
+    <iframe id="pag" title="Página da campanha" allow="autoplay; fullscreen; clipboard-write; microphone; camera; display-capture"></iframe>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
+<script src="comum.js?v=5"></script>
+<script src="voz-config.js?v=1"></script>
+<script>
+/* Casca da campanha (11/12/2026, etapa C das chamadas): segura a chamada e abre as páginas da campanha por dentro
+   (iframe da mesma origem), para trocar de página sem cair a chamada. Lista os canais de voz (voz_canais, etapa 36);
+   só o mestre cria, edita, ordena e apaga. A chamada em si entra na etapa D (window.Chamada). */
+if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
+const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CID=(new URLSearchParams(location.search).get('camp')||'').toLowerCase();
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+let ME=null,CAMP=null,PAPEL='',MESA=null,MEMBROS=[],PERF={},CANAIS=[],tt,canalRt=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3500)}
+const nomeDe=u=>{const m=MEMBROS.find(x=>x.user_id==u);return(m&&m.apelido)||(PERF[u]&&PERF[u].nome)||'Jogador'};
+
+/* ---- páginas por dentro ---- */
+// só páginas do próprio site, sem caminho estranho
+const PERMITIDAS=/^(index|ficha|mesa|quadro|loja|mestre|sistema|cidade|regras|inimigos|conta)\.html([?#].*)?$/;
+function caminhoInicial(){
+  const h=new URLSearchParams(location.hash.slice(1)).get('p');
+  if(h&&PERMITIDAS.test(h))return h;
+  return'index.html#/c/'+CID}
+function abrirPagina(p){if(!PERMITIDAS.test(p))return;$('#pag').src=p;fechaMenu()}
+function aoCarregar(){
+  let p='';try{const l=$('#pag').contentWindow.location;p=l.pathname.split('/').pop()+l.search+l.hash;
+    // links que tentariam sair da casca (target=_top) ficam aqui dentro; página de fora não é seguida
+    $('#pag').contentWindow.__naCasca=true}catch(e){}
+  if(p&&PERMITIDAS.test(p)){try{history.replaceState(null,'','?camp='+CID+'#p='+encodeURIComponent(p))}catch(e){}}
+  marcaNav(p);
+  try{const t=$('#pag').contentDocument.title;if(t)document.title=t.replace(/ ?[·—-] ?Open RPG$/,'')+' · '+(CAMP?CAMP.nome:'Campanha')}catch(e){}}
+function navItens(){
+  const L=[['Campanha','index.html#/c/'+CID],['Quadro de investigação','quadro.html?camp='+CID]];
+  if(MESA)L.splice(1,0,['Mesa','mesa.html?mesa='+MESA]);
+  L.push(['Loja','loja.html?camp='+CID]);
+  if(CAMP&&CAMP.sistema=='sfl')L.push(['Mapa da cidade','cidade.html?camp='+CID]);
+  if(PAPEL=='mestre')L.push(['Central do mestre','mestre.html?camp='+CID]);
+  L.push(['Regras','regras.html']);
+  return L}
+function desenhaNav(){
+  $('#nav').innerHTML=navItens().map(([n,p])=>`<button class="pg" data-p="${esc(p)}">${esc(n)}</button>`).join('')+'<a class="pg" href="index.html">Sair da campanha (início)</a>'}
+function marcaNav(p){
+  const base=s=>String(s||'').split(/[?#]/)[0];
+  document.querySelectorAll('#nav [data-p]').forEach(b=>{const q=b.dataset.p;
+    b.classList.toggle('on',p==q||(base(p)==base(q)&&base(q)!='index.html')||(base(q)=='index.html'&&p.startsWith('index.html#/c/'+CID)))})}
+const fechaMenu=()=>$('#casca').classList.remove('aberto');
+
+/* ---- canais ---- */
+async function carregaCanais(){
+  const r=await db.from('voz_canais').select('*').eq('campanha_id',CID).order('ordem').order('criado_em');
+  if(r.error){toast('Não consegui carregar os canais: '+r.error.message);return}
+  CANAIS=r.data;desenhaCanais()}
+function desenhaCanais(){
+  const m=PAPEL=='mestre';$('#novo').hidden=!m;
+  $('#canais').innerHTML=CANAIS.length?CANAIS.map(c=>`<div class="canal${c.fechado?' fechado':''}" role="listitem" data-id="${esc(c.id)}">
+    <button class="nm" data-canal="${esc(c.id)}" title="${c.fechado?'Canal fechado':'Entrar no canal'}">${esc(c.nome)}</button>${m?`<button class="ed" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nome)}">Editar</button>`:''}</div>
+    <div class="na" data-quem="${esc(c.id)}"></div>`).join(''):'<p style="padding:8px 10px;opacity:.7;margin:0">Nenhum canal.</p>';
+  if(window.Chamada&&Chamada.desenha)try{Chamada.desenha()}catch(e){}}
+function editor(c){
+  const novo=!c;c=c||{nome:'',fechado:false,permitidos:[]};
+  const outros=MEMBROS.filter(m=>m.user_id!=ME.id);
+  const md=document.createElement('div');md.id='md';
+  md.innerHTML=`<form class="mb" novalidate><h2>${novo?'Novo canal de voz':'Editar canal'}</h2>
+  <label>Nome<input type="text" id="cn" maxlength="40" value="${esc(c.nome)}" placeholder="Ex.: Sala dos jogadores"></label>
+  <label class="chk"><input type="checkbox" id="cf" ${c.fechado?'checked':''}>Canal fechado (só você e quem marcar)</label>
+  <div class="pess" id="cp" ${c.fechado?'':'hidden'}>${outros.length?outros.map(m=>`<label class="chk"><input type="checkbox" value="${esc(m.user_id)}" ${(c.permitidos||[]).includes(m.user_id)?'checked':''}>${esc(nomeDe(m.user_id))}</label>`).join(''):'<p style="margin:0">Ninguém mais na campanha.</p>'}</div>
+  <div class="bt">${novo?'':`<button type="button" class="perigo esq" data-x="apagar">Apagar</button><button type="button" data-x="subir">Subir</button>`}<button type="button" data-x="cancelar">Cancelar</button><button type="submit" class="pri">Salvar</button></div></form>`;
+  document.body.append(md);const f=md.querySelector('form');setTimeout(()=>$('#cn').focus(),30);
+  md.querySelector('#cf').onchange=e=>{md.querySelector('#cp').hidden=!e.target.checked};
+  md.addEventListener('click',async e=>{
+    if(e.target===md)return md.remove();
+    const x=e.target.dataset&&e.target.dataset.x;if(!x)return;
+    if(x=='cancelar')return md.remove();
+    if(x=='apagar'){if(!(await pergunta({titulo:'Apagar canal?',texto:'"'+c.nome+'" some para todos.',sim:'Apagar canal',perigo:true})))return;
+      const r=await db.from('voz_canais').delete().eq('id',c.id);if(r.error)return toast('Não apaguei: '+r.error.message);md.remove();carregaCanais();return}
+    if(x=='subir'){const i=CANAIS.findIndex(k=>k.id==c.id);if(i<=0)return md.remove();
+      const L=CANAIS.slice();[L[i-1],L[i]]=[L[i],L[i-1]];
+      for(let k=0;k<L.length;k++)if(L[k].ordem!==k){const r=await db.from('voz_canais').update({ordem:k}).eq('id',L[k].id);if(r.error)return toast('Não consegui: '+r.error.message)}
+      md.remove();carregaCanais()}});
+  f.onsubmit=async e=>{e.preventDefault();
+    const nome=$('#cn').value.trim();if(!nome)return toast('Dê um nome ao canal.');
+    const fechado=$('#cf').checked,permitidos=fechado?[...md.querySelectorAll('#cp input:checked')].map(i=>i.value):[];
+    const b=f.querySelector('.pri');b.disabled=true;
+    const r=novo?await db.from('voz_canais').insert({campanha_id:CID,nome,fechado,permitidos,ordem:CANAIS.length})
+               :await db.from('voz_canais').update({nome,fechado,permitidos}).eq('id',c.id);
+    b.disabled=false;if(r.error)return toast('Não salvei: '+r.error.message);
+    md.remove();carregaCanais();toast(novo?'Canal criado.':'Canal salvo.')}}
+
+/* ---- cliques ---- */
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]');if(p){abrirPagina(p.dataset.p);return}
+  const ed=e.target.closest('[data-editar]');if(ed){const c=CANAIS.find(k=>k.id==ed.dataset.editar);if(c)editor(c);return}
+  const ca=e.target.closest('[data-canal]');if(ca){
+    if(window.Chamada&&Chamada.entrar)Chamada.entrar(ca.dataset.canal);else toast('A chamada de voz chega na próxima atualização.');return}
+  if(e.target.closest('#novo')){editor(null);return}
+  if(e.target.closest('#abrir')){$('#casca').classList.add('aberto');return}
+  if(e.target.closest('#veu'))fechaMenu();
+  if(e.target.closest('#eu [data-conf]'))abrirPagina('conta.html#voz')});
+addEventListener('keydown',e=>{if(e.key=='Escape'){const md=$('#md');if(md)md.remove();else fechaMenu()}});
+
+(async()=>{
+  if(!UUID.test(CID)){document.body.innerHTML='<p style="padding:24px">Campanha inválida. <a href="index.html" style="color:inherit">Voltar ao início</a></p>';return}
+  try{
+    ME=await Mesa.exigirLogin();
+    const[c,cm,ms]=await Promise.all([
+      db.from('campanhas').select('id,nome,sistema,mestre_id').eq('id',CID).maybeSingle(),
+      db.from('campanha_membros').select('*').eq('campanha_id',CID),
+      db.from('mesas').select('id').eq('campanha_id',CID).limit(1)]);
+    if(c.error)throw c.error;if(!c.data){document.body.innerHTML='<p style="padding:24px">Você não está nesta campanha. <a href="index.html" style="color:inherit">Voltar ao início</a></p>';return}
+    CAMP=c.data;MEMBROS=cm.data||[];MESA=ms.data&&ms.data[0]&&ms.data[0].id||null;
+    PAPEL=CAMP.mestre_id==ME.id?'mestre':((MEMBROS.find(m=>m.user_id==ME.id)||{}).papel||'jogador');
+    const ids=MEMBROS.map(m=>m.user_id);if(!ids.includes(ME.id))ids.push(ME.id);
+    const pr=await db.from('profiles').select('*').in('id',ids);(pr.data||[]).forEach(p=>PERF[p.id]=p);
+    $('#cnome').textContent=CAMP.nome;$('#tnome').textContent=CAMP.nome;
+    $('#eu').innerHTML=`${Mesa.avatar(nomeDe(ME.id),PERF[ME.id]&&PERF[ME.id].foto,'av')}<span class="n">${esc(nomeDe(ME.id))}</span><button class="mini" data-conf>Voz</button>`;
+    desenhaNav();
+    const pag=$('#pag');pag.addEventListener('load',aoCarregar);pag.src=caminhoInicial();
+    await carregaCanais();
+    canalRt=db.channel('voz:'+CID,{config:{private:true}})
+      .on('postgres_changes',{event:'*',schema:'public',table:'voz_canais',filter:'campanha_id=eq.'+CID},()=>carregaCanais()).subscribe();
+    window.CASCA={db,ME,CAMP,CID,PAPEL,MEMBROS,PERF,canais:()=>CANAIS,canalRt:()=>canalRt,nomeDe,toast};
+    document.dispatchEvent(new Event('casca-pronta'));
+  }catch(e){toast('Não consegui abrir a campanha: '+(e.message||e))}})();
+</script></body></html>
