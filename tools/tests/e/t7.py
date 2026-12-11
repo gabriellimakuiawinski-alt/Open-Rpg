@@ -74,6 +74,8 @@ with sync_playwright() as p:
     chk("promover K a admin grava na campanha e na mesa",pgx.aj(f"select to_jsonb(papel) from public.campanha_membros where user_id='{U['K']}'")=='admin' and pgx.aj(f"select to_jsonb(papel) from public.membros where user_id='{U['K']}' and mesa_id='{d['m']}'")=='admin')
     pg.screenshot(path=shots+'i_grupo_M.png',full_page=True)
     # criar mesa na campanha pela interface
+    pgx.admin(f"delete from public.mesas where campanha_id='{C}'")  # etapa 34: uma mesa por campanha; sem mesa o botao cria a nova
+    pg.reload(); pg.wait_for_timeout(800)
     pg.click('.abas button:has-text("Mesas")'); pg.click('button:has-text("Criar mesa nesta campanha")'); pg.wait_for_selector('#jan form')
     chk("formulario de mesa ja vem com a campanha",pg.locator('#jan select[name=camp]').input_value()==C)
     pg.screenshot(path=shots+'i_form_mesa.png')
