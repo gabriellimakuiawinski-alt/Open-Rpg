@@ -131,14 +131,25 @@ export function registrarEscrita(servidor: Servidor, db: Banco, usuarioId: strin
   // ---------- pastas e arquivos ----------
   servidor.registerTool('criar_pasta', {
     title: 'Criar pasta na biblioteca',
-    description: 'Cria uma pasta na biblioteca de arquivos da mesa. Tipos: mapa, chr (personagens), prop, mnt (montagens).',
-    inputSchema: { mesa_id: uuid, tipo: tipo_pasta, nome: nome_curto },
+    description: 'Cria uma pasta na biblioteca de arquivos da mesa. Tipos: mapa, chr (personagens), prop, mnt (montagens). Com pasta_pai ela vira subpasta (mesma mesa e mesmo tipo da pasta-mãe; até 5 níveis).',
+    inputSchema: { mesa_id: uuid, tipo: tipo_pasta, nome: nome_curto, pasta_pai: uuid.optional().describe('Pasta onde esta fica dentro') },
     annotations: escrita,
-  }, seguro(async (a: { mesa_id: string; tipo: string; nome: string }) => {
+  }, seguro(async (a: { mesa_id: string; tipo: string; nome: string; pasta_pai?: string }) => {
     const id = crypto.randomUUID()
-    const { error } = await db.from('pastas').insert({ id, mesa_id: a.mesa_id, tipo: a.tipo, nome: a.nome })
+    const { error } = await db.from('pastas').insert({ id, mesa_id: a.mesa_id, tipo: a.tipo, nome: a.nome, pai_id: a.pasta_pai ?? null })
     if (error) throw new Error(error.message)
-    return { pasta_id: id, nome: a.nome, tipo: a.tipo }
+    return { pasta_id: id, nome: a.nome, tipo: a.tipo, pasta_pai: a.pasta_pai ?? null }
+  }))
+
+  servidor.registerTool('ligar_mesa_a_campanha', {
+    title: 'Ligar mesa a uma campanha',
+    description: 'Liga uma mesa a uma campanha (cada campanha tem uma só mesa). O mestre da campanha passa a gerir biblioteca, cenas, mapas e tokens dela. Só o dono da mesa e da campanha consegue.',
+    inputSchema: { mesa_id: uuid, campanha_id: uuid },
+    annotations: escrita,
+  }, seguro(async ({ mesa_id, campanha_id }: { mesa_id: string; campanha_id: string }) => {
+    const r = await ler(db.from('mesas').update({ campanha_id }).eq('id', mesa_id).select('id'))
+    exigir(r, 1, 'Ligar mesa')
+    return { mesa_id, campanha_id }
   }))
 
   servidor.registerTool('renomear_pasta', {

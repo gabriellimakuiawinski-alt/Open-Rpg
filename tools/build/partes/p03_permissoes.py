@@ -41,7 +41,7 @@ def aplicar(b):
     # ---- biblioteca / dock ----
     b.rep("return{id:s.id,n:s.n,url:im&&(im.th||im.url),sc:1}", "return{id:s.id,n:(s.id==MESA.cena_ativa?'':'')+s.n,url:im&&(im.th||im.url),sc:1}")
     b.rep("filter(i=>i.k==k&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))).sort(srt)}", "filter(i=>i.k==k&&(GER||i.by===ME.id)&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))).sort(srt)}")
-    b.rep("const chips=(k,c)=>k=='scn'?'':", "const chips=(k,c)=>k=='scn'||!GER?'':")
+    b.rep("const chips=(k,c)=>{if(k=='scn')return''", "const chips=(k,c)=>{if(k=='scn'||!GER)return''")
     b.rep("function act(a,inM){\nif(a=='add'){if(mk=='scn')sedit(null);else{fk=mk;$('fi').click()}}else if(a=='nscn')sedit(null)",
         "function act(a,inM){\nif(a=='ativar')return ativarCena(S.cur);if(a=='trocar'){localStorage.removeItem('mesa_atual');location.href=location.pathname;return}if(a=='sair'){MX.sair();return}\nif(a=='add'){if(mk=='scn')sedit(null);else{if(!GER&&!MESA.jogadores_adicionam)return toast('O mestre não permitiu enviar imagens.');fk=mk;$('fi').click()}}else if(a=='nscn')sedit(null)")
 

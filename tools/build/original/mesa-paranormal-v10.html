@@ -224,7 +224,8 @@ $('tm').oninput=e=>{const k=e.target.dataset.f,v=e.target.value;if(!k)return;if(
 const fname=c=>(S.fl.find(q=>q.id==c)||{}).n||'',srt=(a,b)=>a.n.localeCompare(b.n);
 function items(k,c,q){q=q.toLowerCase();if(k=='scn')return S.scenes.filter(s=>!q||s.n.toLowerCase().includes(q)).map(s=>{const m=s.maps[0],im=m&&LIB.get(m.i);return{id:s.id,n:s.n,url:im&&(im.th||im.url),sc:1}});
 return[...LIB.values()].filter(i=>i.k==k&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))).sort(srt)}
-const chips=(k,c)=>k=='scn'?'':`<div class=chips><button class="chip ${c?'':'on'}" data-fid="">Todos</button>${S.fl.filter(q=>q.k==k).map(q=>`<button class="chip ${c==q.id?'on':''}" data-fid=${q.id}>${esc(q.n)}${c==q.id?`<u data-ef=${q.id}>${I('pen')}</u>`:''}</button>`).join('')}<button class=chip data-a=nfold>＋ Pasta</button></div>`;
+const fpath=c=>{const r=[];let q=S.fl.find(x=>x.id==c),n=0;while(q&&n++<6){r.unshift(q);q=S.fl.find(x=>x.id==q.p)}return r};
+const chips=(k,c)=>{if(k=='scn')return'';const cur=S.fl.find(q=>q.id==c),sub=S.fl.filter(q=>q.k==k&&(cur?q.p==c:!q.p)),pt=fpath(c);return`<div class=chips><button class="chip ${c?'':'on'}" data-fid="">Todos</button>${pt.map((q,i)=>`<button class="chip ${i==pt.length-1?'on':''}" data-fid=${q.id}>${esc(q.n)}${i==pt.length-1?`<u data-ef=${q.id}>${I('pen')}</u>`:''}</button>`).join('')}${sub.map(q=>`<button class=chip data-fid=${q.id}>${esc(q.n)}</button>`).join('')}<button class=chip data-a=nfold>＋ Pasta</button></div>`};
 function drow(){const c=cf[dk],its=items(dk,c,qs);$('dch').innerHTML=chips(dk,c);$('dr').innerHTML=(dk=='scn'?'<div class="th sc" data-a=nscn>＋ Nova cena</div>':'')+its.map(i=>i.sc?`<div class="th sc ${i.id==S.cur?'cur':''}" data-id=${i.id}>${i.url?`<img draggable=false src=${i.th||i.url}>`:''}<span>${esc(i.n)}</span></div>`:`<div class=th draggable=true data-id=${i.id} title="${esc(i.n)}"><img draggable=false src=${i.th||i.url}></div>`).join('')||'<span class=em>Vazio. Use a janela de mapas ou de tokens para importar.</span>'}
 function dock(){$('dx').classList.toggle('hid',!dkx);$('dq').classList.toggle('hid',!dsr);$('da').className=dkx?'':'up';$('da').innerHTML=I('chev')+'<span>ASSETS</span>';
 $('dt').innerHTML=C.map(([k,l])=>`<button data-tab=${k} class="${dk==k?'on':''}">${I(k)} ${l}</button>`).join('')+'<button data-a="mgr">Gerenciar</button>';if(dkx)drow();document.documentElement.style.setProperty('--dkh',$('dk').offsetHeight+'px')}
@@ -249,7 +250,7 @@ function addMap(id,px,py){const first=!S.maps.length,q=bounds();S.maps.push({id:
 function use(id){if(scene(id)){loadScene(id);if(M){M=null;mrender()}if(innerWidth<700){dkx=false;dock()}return}const i=LIB.get(id);if(!i)return;if(i.k=='map')addMap(id);else{addTok(id);toast('Adicionado: '+i.n)}if(innerWidth<700&&!M){dkx=false;dock()}}
 function act(a,inM){
 if(a=='add'){if(mk=='scn')sedit(null);else{fk=mk;$('fi').click()}}else if(a=='nscn')sedit(null)
-else if(a=='nfold'){const k=inM?mk:dk,n=prompt('Nome da pasta');if(n){S.fl.push({id:uid(),n,k});save();mgrid2()}}
+else if(a=='nfold'){const k=inM?mk:dk,n=prompt('Nome da pasta');if(n){S.fl.push({id:uid(),n,k,p:cf[k]||null});save();mgrid2()}}
 else if(a=='done'){M=null;mrender()}
 else if(a=='mgr'){M=GR.maps.some(([k])=>k==dk)?'maps':'toks';mk=dk;mrender()}
 else if(a.startsWith('m_')){$('mm').classList.add('hid');if(a=='m_vw')openView();else if(a=='m_fit'){fit();draw()}else{M=a=='m_maps'?'maps':a=='m_toks'?'toks':a.slice(2);mrender()}}
@@ -265,7 +266,7 @@ else if(a=='det_go'){detect();$('ed').classList.add('hid')}
 else if(a=='e_no')$('ed').classList.add('hid');
 else if(a=='e_ok'){if(ED.sc)svScene();else{const o=ED.isF?S.fl.find(q=>q.id==ED.id):LIB.get(ED.id);o.n=$('e_n').value||o.n;if(!ED.isF){o.k=$('e_k').value;o.fid=$('e_f').value||null;sv(o)}save()}$('ed').classList.add('hid');ui();mgrid2()}
 else if(a=='e_del'){if(ED.sc){if(S.scenes.length<2)return toast('Precisa existir ao menos uma cena.');if(!confirm('Excluir esta cena com seus tokens e névoa?'))return;S.scenes=S.scenes.filter(s=>s.id!=ED.id);if(S.cur==ED.id)loadScene(S.scenes[0].id);else save()}
-else if(confirm('Excluir? Esta ação não pode ser desfeita.')){if(ED.isF){LIB.forEach(i=>{if(i.fid==ED.id){i.fid=null;sv(i)}});S.fl=S.fl.filter(q=>q.id!=ED.id);Object.keys(cf).forEach(k=>{if(cf[k]==ED.id)cf[k]=null});save()}else{del(ED.id);LIB.delete(ED.id)}}
+else if(confirm('Excluir? Esta ação não pode ser desfeita.')){if(ED.isF){LIB.forEach(i=>{if(i.fid==ED.id){i.fid=null;sv(i)}});S.fl.forEach(q=>{if(q.p==ED.id)q.p=null});S.fl=S.fl.filter(q=>q.id!=ED.id);Object.keys(cf).forEach(k=>{if(cf[k]==ED.id)cf[k]=null});save()}else{del(ED.id);LIB.delete(ED.id)}}
 $('ed').classList.add('hid');draw();mgrid2()}}
 const mgrid2=()=>{if(M&&GR[M])mgrid();dock();ui()};
 document.addEventListener('click',e=>{const T=e.target,g=s=>T.closest(s),inM=!!g('#md');

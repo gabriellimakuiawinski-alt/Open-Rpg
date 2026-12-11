@@ -98,11 +98,11 @@ export function registrarFerramentas(servidor: Servidor, db: Banco, usuarioId: s
 
   servidor.registerTool('listar_pastas', {
     title: 'Listar pastas da biblioteca',
-    description: 'Pastas da biblioteca de arquivos de uma mesa (mapas, personagens, props, áudio).',
+    description: 'Pastas da biblioteca de arquivos de uma mesa (mapas, personagens, props, áudio). pai_id mostra em que pasta cada uma está (subpastas).',
     inputSchema: { mesa_id: uuid },
     annotations: so_leitura,
   }, seguro(async ({ mesa_id }: { mesa_id: string }) => {
-    return await ler(db.from('pastas').select('id,tipo,nome').eq('mesa_id', mesa_id).order('nome'))
+    return await ler(db.from('pastas').select('id,tipo,nome,pai_id').eq('mesa_id', mesa_id).order('nome'))
   }))
 
   servidor.registerTool('listar_arquivos', {
