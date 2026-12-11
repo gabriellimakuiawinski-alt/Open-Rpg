@@ -90,3 +90,9 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - `pastas.pai_id`: subpastas (até 5 níveis, mesma mesa e mesmo tipo; gatilho `pasta_pai`). Apagar a pasta-mãe solta as filhas.
 - Índice único `mesas_uma_por_campanha`: cada campanha tem no máximo uma mesa (mesas avulsas continuam livres).
 - Teste: `tools/tests/m/perm15.sql`. Desfazer: `schema_etapa34_campanha_mesa_desfazer.sql`.
+
+## Etapa 35 — perfil: foto e apelido (11/12/2026)
+- `profiles.foto`: caminho `<id da conta>/<nome>` no bucket **público** `avatares` (até 300 KB, webp/jpeg/png). Gatilho `perfil_travas` recusa caminho fora da pasta da própria conta e limpa o nome (até 40 letras). Storage: cada conta lê, envia e apaga só na própria pasta (`avatares_ver/enviar/apagar`); o link público serve a imagem para todos.
+- `campanha_membros.apelido` (até 32 letras; vazio = nome da conta). Só pela RPC `definir_apelido(campanha, apelido)`; o gatilho `apelido_trava` impede que alguém (nem o mestre) mude o apelido de outro pela tabela.
+- `limite_ritmo('60')` em `profiles`. Teste `m/perm16.sql`; navegador t70. Desfazer: `schema_etapa35_perfil_desfazer.sql`.
+- Site: `conta.html` (Minha conta: foto com corte e zoom, reduzida para 256 px no aparelho; nome; apelidos). `Mesa.fotoUrl(path)` e `Mesa.avatar(nome, foto, classe)` em `comum.js` (v5). Grupo da campanha e fichas usam o apelido; crachá do início e "Conectados" da mesa mostram a foto.

@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<title>Minha conta · Open RPG</title>
+<script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--tabua)}body{margin:0;color:var(--giz2);font:16px/1.45 var(--corpo);min-height:100vh}
+header{background:#151b1ae6;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #ffffff12;position:sticky;top:0;z-index:5;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+header a{color:var(--giz2);font:400 14px var(--maq);text-decoration:none;padding:7px 13px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a}
+header h1{margin:0;font:400 20px var(--maq);letter-spacing:.08em}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px;display:flex;flex-direction:column;gap:16px}
+.cartao{background-color:var(--papel2);background-image:var(--grao);background-blend-mode:multiply;color:var(--tinta);border-radius:3px;padding:18px;box-shadow:0 2px 0 #0003,0 14px 22px -14px #000;display:flex;flex-direction:column;gap:12px}
+.cartao h2{margin:0;font:400 15px var(--maq);letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2)}
+.cartao p.m{margin:0;font-size:14px;color:var(--tinta2)}
+label{display:flex;flex-direction:column;gap:2px;font:400 13px var(--maq);color:var(--tinta2)}
+input[type=text]{background:transparent;color:var(--caneta);border:0;border-bottom:2px solid #7a705d59;padding:7px 2px;font:500 17px var(--corpo);width:100%}
+input[type=text]:focus{outline:0;border-bottom-color:var(--carimbo)}
+button{background:var(--papel3);color:var(--tinta);border:0;border-radius:4px;padding:10px 14px;min-height:42px;font:400 14px var(--maq);cursor:pointer;box-shadow:0 3px 0 #8c8167}
+button:active{transform:translateY(2px);box-shadow:none}button.pri{background:var(--carimbo);color:var(--papel2);box-shadow:0 3px 0 var(--carimbo-sombra)}button:disabled{opacity:.5}
+.linha{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.linha label{flex:1;min-width:180px}
+.foto{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.av,.foto img.av{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:400 40px var(--maq);background:var(--pasta);color:var(--tinta);object-fit:cover;box-shadow:0 0 0 3px var(--papel3)}
+.bts{display:flex;gap:8px;flex-wrap:wrap}
+#corte{display:none;flex-direction:column;gap:10px;align-items:center}
+#corte.on{display:flex}
+#cv{width:240px;height:240px;border-radius:50%;touch-action:none;cursor:grab;background:#0002;box-shadow:0 0 0 3px var(--papel3)}
+#zoom{width:240px}
+.camp{display:flex;gap:10px;align-items:flex-end;padding:8px 0;border-top:1px dashed #7a705d40}.camp:first-child{border-top:0}
+.camp label{flex:1}.camp small{font:400 12px var(--maq);color:var(--tinta2)}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;transition:transform .35s;z-index:30;max-width:92vw}
+#toast.show{transform:translate(-50%,0) rotate(-2deg)}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
+<header><a href="index.html">Início</a><h1>Minha conta</h1></header>
+<main id="app"><p>Carregando…</p></main><div id="toast" role="status" aria-live="polite"></div>
+<script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
+<script src="comum.js?v=5"></script>
+<script>
+/* Minha conta (11/12/2026, etapa 35): foto da conta (bucket público "avatares", só a própria pasta), nome da conta
+   e apelido em cada campanha (definir_apelido). A foto é cortada e reduzida para 256 px no próprio aparelho. */
+if(!window.Mesa||!Mesa.db){document.getElementById('app').innerHTML='<p>Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
+const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ME=null,PERFIL={nome:'',foto:null},CAMPS=[],tt;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3500)}
+const erroTxt=e=>String((e&&e.message)||e||'erro');
+
+async function carregar(){
+  const[p,cm]=await Promise.all([
+    db.from('profiles').select('nome,foto').eq('id',ME.id).maybeSingle(),
+    db.from('campanha_membros').select('campanha_id,papel,apelido').eq('user_id',ME.id)]);
+  if(p.error)throw p.error;if(cm.error)throw cm.error;
+  PERFIL=p.data||{nome:'',foto:null};
+  const ids=cm.data.map(x=>x.campanha_id);let nomes={};
+  if(ids.length){const c=await db.from('campanhas').select('id,nome').in('id',ids);if(c.error)throw c.error;c.data.forEach(x=>nomes[x.id]=x.nome)}
+  CAMPS=cm.data.map(x=>({...x,nome:nomes[x.campanha_id]||'Campanha'})).sort((a,b)=>a.nome.localeCompare(b.nome))}
+
+function desenha(){
+  $('#app').innerHTML=`
+<section class="cartao" aria-labelledby="t1"><h2 id="t1">Foto da conta</h2>
+  <div class="foto"><div id="fv">${Mesa.avatar(PERFIL.nome,PERFIL.foto,'av')}</div>
+    <div class="bts"><button class="pri" data-a="escolher">${PERFIL.foto?'Trocar foto':'Escolher foto'}</button>${PERFIL.foto?'<button data-a="tirar">Tirar foto</button>':''}</div></div>
+  <input type="file" id="arq" accept="image/*" hidden>
+  <div id="corte"><canvas id="cv" width="480" height="480" aria-label="Arraste para posicionar a foto"></canvas>
+    <label style="align-items:center">Zoom<input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label>
+    <div class="bts"><button data-a="cancelar">Cancelar</button><button class="pri" data-a="salvarFoto">Salvar foto</button></div></div>
+  <p class="m">Aparece para quem joga com você: na mesa, nas campanhas e nas chamadas.</p></section>
+<section class="cartao" aria-labelledby="t2"><h2 id="t2">Nome da conta</h2>
+  <div class="linha"><label>Nome<input type="text" id="nome" maxlength="40" value="${esc(PERFIL.nome)}" autocomplete="nickname"></label><button class="pri" data-a="salvarNome">Salvar nome</button></div>
+  <p class="m">${esc(ME.email||'')}</p></section>
+<section class="cartao" aria-labelledby="t3"><h2 id="t3">Apelido em cada campanha</h2>
+  <p class="m">Se ficar vazio, aparece o nome da conta.</p>
+  ${CAMPS.length?CAMPS.map(c=>`<div class="camp"><label>${esc(c.nome)}<input type="text" maxlength="32" data-apelido="${esc(c.campanha_id)}" value="${esc(c.apelido||'')}" placeholder="${esc(PERFIL.nome)}"></label><button data-salvar="${esc(c.campanha_id)}">Salvar</button></div>`).join(''):'<p class="m">Você ainda não está em nenhuma campanha.</p>'}
+</section>`;
+  $('#arq').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)abrirCorte(f)}}
+
+/* corte: arrastar move, zoom aumenta; sai um quadrado de 256 px */
+const C={img:null,z:1,x:0,y:0};
+function abrirCorte(f){
+  if(!/^image\//.test(f.type))return toast('Escolha uma imagem.');
+  if(f.size>25e6)return toast('Imagem grande demais (até 25 MB).');
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{C.img=im;C.z=1;C.x=0;C.y=0;$('#zoom').value=1;$('#corte').classList.add('on');pinta();URL.revokeObjectURL(u)};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('Não consegui abrir essa imagem.')};im.src=u}
+function caixa(S){ // retângulo da imagem dentro de um quadrado de lado S
+  const im=C.img,b=Math.max(S/im.width,S/im.height)*C.z,w=im.width*b,h=im.height*b;
+  const mx=(w-S)/2,my=(h-S)/2;C.x=Math.max(-mx,Math.min(mx,C.x));C.y=Math.max(-my,Math.min(my,C.y));
+  return[(S-w)/2+C.x*S/480,(S-h)/2+C.y*S/480,w,h]}
+function pinta(){const cv=$('#cv'),g=cv.getContext('2d');g.clearRect(0,0,480,480);if(!C.img)return;const[x,y,w,h]=caixa(480);g.drawImage(C.img,x,y,w,h)}
+function arrastar(){
+  const cv=$('#cv');if(!cv||cv._ok)return;cv._ok=1;let p=null;
+  cv.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!p)return;const k=480/cv.getBoundingClientRect().width;C.x+=(e.clientX-p.x)*k;C.y+=(e.clientY-p.y)*k;p={x:e.clientX,y:e.clientY};pinta()});
+  const fim=()=>p=null;cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim);
+  cv.addEventListener('wheel',e=>{e.preventDefault();C.z=Math.max(1,Math.min(4,C.z*(e.deltaY<0?1.08:1/1.08)));$('#zoom').value=C.z;pinta()},{passive:false});
+  $('#zoom').oninput=e=>{C.z=+e.target.value;pinta()}}
+function gerarFoto(){
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+  g.imageSmoothingQuality='high';const[x,y,w,h]=caixa(256);g.drawImage(C.img,x,y,w,h);
+  return new Promise(r=>cv.toBlob(b=>{
+    if(b&&b.type=='image/webp')return r({b,ext:'webp'});
+    cv.toBlob(j=>r({b:j,ext:'jpg'}),'image/jpeg',.86)},'image/webp',.86))}
+
+async function salvarFoto(bt){
+  if(!C.img)return;bt.disabled=true;
+  try{
+    const{b,ext}=await gerarFoto();if(!b)throw new Error('não consegui gerar a imagem');
+    const path=`${ME.id}/${Date.now().toString(36)}.${ext}`,antiga=PERFIL.foto;
+    const up=await db.storage.from('avatares').upload(path,b,{contentType:b.type,cacheControl:'31536000',upsert:false});if(up.error)throw up.error;
+    const r=await db.from('profiles').update({foto:path}).eq('id',ME.id);
+    if(r.error){await db.storage.from('avatares').remove([path]);throw r.error}
+    if(antiga)db.storage.from('avatares').remove([antiga]).catch(()=>{});
+    PERFIL.foto=path;C.img=null;desenha();toast('Foto salva.')
+  }catch(e){toast('Não salvei a foto: '+erroTxt(e))}finally{bt.disabled=false}}
+async function tirarFoto(bt){
+  const ok=window.pergunta?await pergunta({titulo:'Tirar foto?',texto:'Sua conta volta a mostrar a inicial do nome.',sim:'Tirar foto',perigo:true}):true;if(!ok)return;
+  bt.disabled=true;const antiga=PERFIL.foto;
+  const r=await db.from('profiles').update({foto:null}).eq('id',ME.id);bt.disabled=false;
+  if(r.error)return toast('Não consegui: '+erroTxt(r.error));
+  if(antiga)db.storage.from('avatares').remove([antiga]).catch(()=>{});
+  PERFIL.foto=null;desenha();toast('Foto removida.')}
+async function salvarNome(bt){
+  const n=$('#nome').value.replace(/\s+/g,' ').trim().slice(0,40);
+  if(!n)return toast('Escreva um nome.');
+  bt.disabled=true;const r=await db.from('profiles').update({nome:n}).eq('id',ME.id);bt.disabled=false;
+  if(r.error)return toast('Não salvei: '+erroTxt(r.error));
+  PERFIL.nome=n;desenha();toast('Nome salvo.')}
+async function salvarApelido(cid,bt){
+  const inp=document.querySelector(`[data-apelido="${CSS.escape(cid)}"]`);if(!inp)return;
+  bt.disabled=true;const r=await db.rpc('definir_apelido',{p_campanha:cid,p_apelido:inp.value});bt.disabled=false;
+  if(r.error)return toast('Não salvei: '+erroTxt(r.error));
+  const c=CAMPS.find(x=>x.campanha_id==cid);if(c)c.apelido=r.data;inp.value=r.data||'';
+  toast(r.data?'Apelido salvo.':'Apelido apagado: aparece o nome da conta.')}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.a;
+  if(a=='escolher')$('#arq').click();
+  else if(a=='cancelar'){C.img=null;$('#corte').classList.remove('on')}
+  else if(a=='salvarFoto')salvarFoto(b);
+  else if(a=='tirar')tirarFoto(b);
+  else if(a=='salvarNome')salvarNome(b);
+  else if(b.dataset.salvar)salvarApelido(b.dataset.salvar,b)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input[type=text]')){
+  const bt=e.target.closest('.linha,.camp')?.querySelector('button');if(bt){e.preventDefault();bt.click()}}});
+new MutationObserver(arrastar).observe(document.getElementById('app'),{childList:true});
+
+(async()=>{
+  try{ME=await Mesa.exigirLogin();await carregar();desenha()}
+  catch(e){$('#app').innerHTML='<p>Não consegui carregar: '+esc(erroTxt(e))+'</p>'}})();
+</script></body></html>

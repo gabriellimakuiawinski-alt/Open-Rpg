@@ -29,7 +29,7 @@ h2{font:400 16px var(--maq);color:var(--papel2);margin:18px 0 8px;letter-spacing
 <div id="lst"></div>
 </main>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
-<script src="comum.js?v=4"></script>
+<script src="comum.js?v=5"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

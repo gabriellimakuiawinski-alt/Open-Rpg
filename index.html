@@ -64,6 +64,7 @@ h1,h2,h3{margin:0;font-weight:400}
 .marca{font:400 19px var(--maq);letter-spacing:.2em;color:var(--papel2);text-transform:uppercase}
 .cracha{position:relative;width:46px;height:56px;border:0;border-radius:4px;transform:rotate(3deg);margin-bottom:-14px;transition:transform .3s var(--mola);padding-top:10px;color:var(--tinta);display:grid;place-items:center;font:400 22px var(--maq);background-color:var(--papel2);background-image:var(--grao);background-blend-mode:multiply;box-shadow:0 8px 14px -6px #000c}
 .cracha:hover{transform:rotate(-2deg) translateY(6px)}
+.cracha img.foto{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--papel3)}
 .cracha .furo{position:absolute;left:50%;top:5px;width:14px;height:5px;margin-left:-7px;border-radius:4px;background:var(--tabua);box-shadow:inset 0 1px 2px #000}
 .ola{padding:20px 0 6px}
 .ola h1{position:relative;display:inline-block;font:700 clamp(42px,12vw,64px)/1 var(--mao);color:var(--papel2);transform:rotate(-1.2deg)}
@@ -179,6 +180,7 @@ section{margin-top:38px}
 .sel2 span{font:400 11px/1 var(--maq);letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--lapis);color:var(--lapis);padding:3px 5px 2px;border-radius:3px;transform:rotate(3deg)}
 .sel2 .npc{border-color:var(--carimbo);color:var(--carimbo)}
 .jog{display:flex;align-items:center;gap:12px;position:relative;padding:10px 12px;border-radius:2px;background-color:var(--papel2);background-image:var(--grao);background-blend-mode:multiply;box-shadow:0 2px 0 #0003,0 8px 14px -10px #000;color:var(--tinta)}
+.jog img.av{object-fit:cover;padding:0}
 .jog .av{width:44px;height:52px;flex:none;background:#c9bf9f;border:2px solid var(--lapis);display:grid;place-items:center;font:400 22px var(--maq);color:var(--tinta2)}
 .jog .c{flex:1;min-width:0}.jog b{display:block;font:400 17px var(--maq);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jog small{font:700 19px var(--mao);color:var(--caneta)}
 .jog select{width:auto;font:400 14px var(--maq)}
@@ -215,7 +217,7 @@ section{margin-top:38px}
 #jan .err{color:var(--carimbo);font:400 14px var(--maq);min-height:18px}
 #jan .bt{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:4px}
 #jan .fino{color:var(--tinta2)}
-#jan .conta{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#jan .conta{display:flex;flex-direction:column;gap:12px;align-items:stretch}#jan .conta a.btn{text-decoration:none;text-align:center}
 #carimbo-ov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#0007;opacity:0;animation:vela .75s ease forwards;pointer-events:all}
 @keyframes vela{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
 #carimbo-ov .etq{font-size:clamp(34px,11vw,56px);border-width:5px;padding:14px 22px 10px;background:#ece4cfee;color:var(--carimbo);mix-blend-mode:normal;transform:rotate(-8deg) scale(2.4);opacity:0;animation:bate .4s var(--mola) .05s forwards;box-shadow:0 0 0 6px #ece4cfee}
@@ -313,7 +315,7 @@ section{margin-top:38px}
 <div id="aviso" class="nota-adesiva" role="status"></div>
 
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
-<script src="comum.js?v=4"></script>
+<script src="comum.js?v=5"></script>
 <script src="som.js?v=9"></script>
 <script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=3"></script>
 <script>
@@ -357,15 +359,15 @@ let ME=null,S={camps:[],cm:[],mesas:[],mb:[],fichas:[],nomes:{},pedidos:[]},ARTE
 async function carregar(){
   const[c,cm,m,mb,f,p,pd]=await Promise.all([
     db.from('campanhas').select('*').order('criado_em'),
-    db.from('campanha_membros').select('campanha_id,user_id,papel'),
+    db.from('campanha_membros').select('*'),
     db.from('mesas').select('id,nome,campanha_id,mestre_id,codigo,cena_ativa,criado_em').order('criado_em'),
     db.from('membros').select('mesa_id,user_id,papel,ultimo_acesso').eq('user_id',ME.id),
     db.from('personagens').select('id,user_id,campanha_id,nome,privada,npc,atualizado_em,stats:dados->stats,info:dados->info,op:dados->op').order('criado_em'),
-    db.from('profiles').select('id,nome'),
+    db.from('profiles').select('*'),
     db.from('pedidos').select('*').order('criado_em',{ascending:false})]);
   for(const r of[c,cm,m,mb,f,p])if(r.error)throw r.error;
   S.pedidos=pd.error?[]:pd.data;
-  S.camps=c.data;S.cm=cm.data;S.mesas=m.data;S.mb=mb.data;S.fichas=f.data;S.nomes={};p.data.forEach(x=>S.nomes[x.id]=x.nome);
+  S.camps=c.data;S.cm=cm.data;S.mesas=m.data;S.mb=mb.data;S.fichas=f.data;S.nomes={};S.fotos={};p.data.forEach(x=>{S.nomes[x.id]=x.nome;S.fotos[x.id]=x.foto||null});
   ME.nome=S.nomes[ME.id]||(ME.email||'').split('@')[0]||'Você';
   await carregarArte()}
 
@@ -388,7 +390,7 @@ async function carregarArte(){
   }catch(e){}}
 
 /* ============ telas ============ */
-function topo(){return`<div class="topo"><button class="selo" data-a="rolar" aria-label="Rolar um d20" title="Rolar um d20">${logoSvg()}</button><div class="marca">Open RPG</div><span class="sp"></span><button class="radio" data-a="som" aria-label="Som e música" title="Som e música"><span class="ondas"><i></i><i></i><i></i><i></i></span></button><button class="cracha" data-a="menu" aria-label="Sua conta: ${esc(ME.nome)}"><i class="furo"></i>${esc(ini(ME.nome).slice(0,1))}</button></div>`}
+function topo(){return`<div class="topo"><button class="selo" data-a="rolar" aria-label="Rolar um d20" title="Rolar um d20">${logoSvg()}</button><div class="marca">Open RPG</div><span class="sp"></span><button class="radio" data-a="som" aria-label="Som e música" title="Som e música"><span class="ondas"><i></i><i></i><i></i><i></i></span></button><button class="cracha" data-a="menu" aria-label="Sua conta: ${esc(ME.nome)}"><i class="furo"></i>${S.fotos&&S.fotos[ME.id]?Mesa.avatar(ME.nome,S.fotos[ME.id],'foto'):esc(ini(ME.nome).slice(0,1))}</button></div>`}
 function saudacao(){const h=new Date().getHours();return h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
 
 function htmlHero(){
@@ -447,7 +449,7 @@ ${htmlHero()}
 function abaFichas(c,pp){
   const fs=S.fichas.filter(f=>f.campanha_id==c.id);
   const donos=[...new Set(fs.map(f=>f.user_id))].sort((a,b)=>a==ME.id?-1:b==ME.id?1:(S.nomes[a]||'').localeCompare(S.nomes[b]||''));
-  const corpo=donos.map(d=>{const mine=fs.filter(f=>f.user_id==d),nm=S.nomes[d]||'Jogador';
+  const corpo=donos.map(d=>{const mine=fs.filter(f=>f.user_id==d),nm=nomeEm(c.id,d)||'Jogador';
     return`<div class="dono"><span class="av">${esc(ini(nm))}</span>${esc(nm)}${d==ME.id?' <small>(você)</small>':''}<small>${plural(mine.length,'ficha','fichas')}</small></div><div class="fichas">${mine.map(cartaoFicha).join('')}</div>`}).join('');
   return`<div class="acoes"><button class="btn" data-a="novaFicha" data-c="${c.id}">Criar ficha nesta campanha</button></div>`+
   (corpo||`<div class="vazia" style="margin-top:14px;color:var(--tinta2);border-color:#0003"><b style="color:var(--tinta)">Nenhuma ficha aqui ainda</b>As fichas dos jogadores desta campanha aparecem juntas nesta tela.</div>`)}
@@ -513,10 +515,12 @@ function abaMesas(c,pp){
   return`${pp=='mestre'?`<div class="acoes"><button class="btn" data-a="novaMesa" data-c="${c.id}">Criar mesa nesta campanha</button></div>`:''}
 <div class="lista" style="margin-top:14px">${ms.map(m=>linhaMesa(m,false)).join('')||`<div class="vazia" style="color:var(--tinta2);border-color:#0003"><b style="color:var(--tinta)">Nenhuma mesa nesta campanha</b>${pp=='mestre'?'Crie uma mesa: todo o grupo entra nela automaticamente e as fichas ficam à mão.':'O mestre ainda não criou uma mesa.'}</div>`}</div>`}
 
+// nome dentro da campanha: o apelido (etapa 35) ou o nome da conta
+function nomeEm(cid,u){const m=S.cm.find(x=>x.campanha_id==cid&&x.user_id==u);return(m&&m.apelido)||S.nomes[u]||''}
 function abaGrupo(c,pp){
-  const ms=S.cm.filter(m=>m.campanha_id==c.id).sort((a,b)=>(a.papel=='mestre'?0:1)-(b.papel=='mestre'?0:1)||(S.nomes[a.user_id]||'').localeCompare(S.nomes[b.user_id]||''));
-  const l=ms.map(m=>{const nm=S.nomes[m.user_id]||'Jogador',eu=m.user_id==ME.id,edit=pp=='mestre'&&m.papel!='mestre';
-    return`<div class="jog"><span class="av">${esc(ini(nm).slice(0,1))}</span><div class="c"><b>${esc(nm)}${eu?' (você)':''}</b>${edit?'':`<small>${esc(PAPEL[m.papel])}</small>`}</div>
+  const ms=S.cm.filter(m=>m.campanha_id==c.id).sort((a,b)=>(a.papel=='mestre'?0:1)-(b.papel=='mestre'?0:1)||nomeEm(c.id,a.user_id).localeCompare(nomeEm(c.id,b.user_id)));
+  const l=ms.map(m=>{const nm=nomeEm(c.id,m.user_id)||'Jogador',eu=m.user_id==ME.id,edit=pp=='mestre'&&m.papel!='mestre';
+    return`<div class="jog">${Mesa.avatar(nm,S.fotos[m.user_id],'av')}<div class="c"><b>${esc(nm)}${eu?' (você)':''}</b>${edit?'':`<small>${esc(PAPEL[m.papel])}</small>`}</div>
 ${edit?`<select data-papel data-u="${m.user_id}" aria-label="Papel de ${esc(nm)}"><option value="jogador" ${m.papel=='jogador'?'selected':''}>Jogador</option><option value="admin" ${m.papel=='admin'?'selected':''}>Admin</option></select><button class="mini" data-a="remover" data-u="${m.user_id}" data-n="${esc(nm)}">Remover</button>`:''}</div>`}).join('');
   return`${pp=='mestre'?`<div class="acoes"><div class="codigo">Código de convite <b>${esc(c.codigo)}</b><button class="btn papel-b" style="padding:10px 14px;font-size:13px" data-a="copiar" data-c="${esc(c.codigo)}">Copiar</button></div></div>
 <p class="dica">Admins ajudam a gerir cenas e tokens, mas não veem fichas privadas nem NPCs.</p>`:''}
@@ -638,7 +642,7 @@ async function entrar(){
   await carregar();aba='fichas';location.hash=dest;desenhar();aviso('Você entrou na campanha.')}
 
 async function menu(){
-  return janela(`<div class="conta"><h3>${esc(ME.nome)}</h3><p>${esc(ME.email||'')}</p>${window.APARENCIA?APARENCIA.painel():''}<button class="btn" data-tutorial>Ver o tutorial</button><button class="btn perigo" data-sair>Sair da conta</button><button class="fino" data-x>Fechar</button></div>`)}
+  return janela(`<div class="conta"><h3>${esc(ME.nome)}</h3><p>${esc(ME.email||'')}</p><a class="btn" href="conta.html">Minha conta: foto, nome e apelidos</a>${window.APARENCIA?APARENCIA.painel():''}<button class="btn" data-tutorial>Ver o tutorial</button><button class="btn perigo" data-sair>Sair da conta</button><button class="fino" data-x>Fechar</button></div>`)}
 /* tutorial da página inicial (tutorial.js) */
 function tutorialInicio(forcar){if(!window.TUTORIAL)return;TUTORIAL.inicia('inicio',[
   {sel:'.topo .selo',titulo:'Bem-vindo ao Open RPG',texto:'Toque no dado para rolar um d20 a qualquer hora. Este tour mostra o básico em poucos passos.'},

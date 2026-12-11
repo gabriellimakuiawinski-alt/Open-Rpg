@@ -51,10 +51,11 @@ def handle(req):
     if k=='rpc':
         a=', '.join(f"{n}=>{lit(v)}" for n,v in (req.get('args') or {}).items())
         return run(u,f"select to_jsonb(public.{req['fn']}({a})::text)")
+    bk=req.get('bucket') if req.get('bucket') in ('mesa-arquivos','avatares') else 'mesa-arquivos'
     if k=='up':
-        return run(u,f"insert into storage.objects(bucket_id,name,owner) values ('mesa-arquivos',{lit(req['path'])},{lit(u)}) returning 1;select '[]'::jsonb")
+        return run(u,f"insert into storage.objects(bucket_id,name,owner) values ({lit(bk)},{lit(req['path'])},{lit(u)}) returning 1;select '[]'::jsonb")
     if k=='rm':
-        return run(u,agg(f"delete from storage.objects where bucket_id='mesa-arquivos' and name in ({', '.join(lit(x) for x in req['paths'])}) returning name"))
+        return run(u,agg(f"delete from storage.objects where bucket_id={lit(bk)} and name in ({', '.join(lit(x) for x in req['paths'])}) returning name"))
     if k=='sign':
         return run(u,f"select coalesce(jsonb_agg(name),'[]'::jsonb) from storage.objects where bucket_id='mesa-arquivos' and name in ({', '.join(lit(x) for x in req['paths'])})")
     return {'error':{'message':'?'+k}}

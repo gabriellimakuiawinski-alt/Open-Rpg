@@ -76,3 +76,6 @@ Feito: catálogo V1.2 (10 classes de infectado, classes humanas, trilhas e orige
 
 ## Cidade: só o descoberto aparece para o jogador (08/12/2026)
 Feito (sem SQL): caixa "Descoberto pelos jogadores" nos locais, botões por bairro, lista/busca/Explorar de perto filtrados, versão pública só com o descoberto (docs/cidade.md, v10). O mestre precisa abrir o mapa uma vez para regravar a versão dos jogadores. Ideia: marcar descoberto também em NPCs e rotas.
+
+## Chamadas de voz e vídeo — etapa A, perfil (11/12/2026)
+Plano completo no doc "claude/plano-chamadas.md" do Projeto (SFU da Cloudflare, até 10 pessoas, chamada que segue em segundo plano, canais de voz). Feito: etapa 35 (foto da conta, nome, apelido por campanha; `conta.html`). Próximas: B (configurações de voz), C (casca da campanha e canais), D (chamada), E (câmera e tela), F (integração com a mesa).
