@@ -68,3 +68,6 @@ Sem rede, `cloudSave` desfaz o `LAST` e tenta de novo em 5 s (e na hora, no even
 ## Parede do interior e luzes fixas (04/11/2026, etapa 17)
 - **Parede**: ao marcar um interior, a borda inteira vira 4 paredes (`S.walls` com `iid` = id do interior). Mover/redimensionar o interior refaz as paredes; remover o interior apaga as paredes dele. Bloqueiam a luz (tokens e luzes fixas).
 - **Luzes fixas** (`mesa-luzes.js`, `window.LUZ`, ferramenta Luz fixa, tecla L, só mestre/admin): toque no mapa põe uma luz; toque numa luz edita/arrasta. Cada luz `{id,x,y,R (quadrados),c (cor),a (intensidade),t ('l' lampião | 'c' lanterna),la (abertura),d (direção em graus)}` em `S.luzes` / `cenas.luzes` (`schema_etapa17_luzes.sql`). Entram em `lightsData()` (furam a escuridão com a intensidade `a`) e `LUZ.tint` pinta o brilho colorido por cima (modo `screen`). Só valem com a cena escura ligada (botão no painel). Teste `t47.py`.
+
+## Subpastas (etapa 34)
+Pasta do tabletop tem `p` (pai). Os chips mostram "Todos > pasta atual" (trilha) e as subpastas da pasta aberta; "＋ Pasta" cria dentro da pasta aberta. `nuvem.js` grava `pai_id` (pais primeiro no upsert).

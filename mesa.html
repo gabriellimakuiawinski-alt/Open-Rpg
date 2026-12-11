@@ -195,7 +195,7 @@ const sceneFrom=c=>({id:c.id,n:c.nome,maps:[],tok:[],fg:c.nevoa||[],walls:c.pare
 /* abertos (etapa 30): pedaços do mapa que a névoa deixa ver; só vai ao banco quando o mapa já foi cortado */
 const mapRow=(m,sc,i)=>{const o={id:m.id,cena_id:sc,arquivo_id:m.i,x:r2n(m.x),y:r2n(m.y),escala:+m.s||1,travado:!!m.l,ordem:i};if(m.ab!==undefined)o.abertos=m.ab;return o},
 mapFrom=r=>{const o={id:r.id,i:r.arquivo_id,x:+r.x,y:+r.y,s:+r.escala,l:r.travado?1:0};if(r.abertos!==undefined)o.ab=r.abertos;return o};
-const folderRow=f=>({id:f.id,mesa_id:MESA.id,tipo:K2T[f.k]||'chr',nome:f.n||''}),plRow=p=>({id:p.id,mesa_id:MESA.id,nome:p.n||'',faixas:(p.t||[]).filter(isU)});
+const folderRow=f=>({id:f.id,mesa_id:MESA.id,tipo:K2T[f.k]||'chr',nome:f.n||'',pai_id:f.p||null}),plRow=p=>({id:p.id,mesa_id:MESA.id,nome:p.n||'',faixas:(p.t||[]).filter(isU)});
 function applyScene(s){S.cur=s.id;S.tok=s.tok;S.fg=s.fg;S.maps=s.maps;S.walls=s.walls||(s.walls=[]);S.ints=s.ints||(s.ints=[]);S.luzes=s.luzes||(s.luzes=[]);S.nt=s.nt||0;S.dl=s.dl==null?.92:s.dl;S.gs=s.gs||50;S.gm=s.gm==null?1.5:s.gm;S.grid=s.grid!==false;S.fcol=s.fcol||'#000000';S.fa=s.fa==null?.6:s.fa;WV++}
 const tkSnap=(t,sc)=>{const r=rowTok(t,sc);return{s:sc,k:ss(r),kb:ss({...r,x:0,y:0})}};
 function snapLast(){LAST.s.clear();LAST.m.clear();LAST.t.clear();LAST.f.clear();LAST.p.clear();
@@ -213,7 +213,7 @@ async function carregarTudo(keep){
  const sc=c.data.map(sceneFrom);
  mp.data.forEach(r=>{const s=sc.find(x=>x.id==r.cena_id);if(s)s.maps.push(mapFrom(r))});
  tk.data.forEach(r=>{const s=sc.find(x=>x.id==r.cena_id);if(s)s.tok.push(tokFrom(r))});
- S.scenes=sc;S.fl=(pa.data||[]).map(p=>({id:p.id,n:p.nome,k:T2K[p.tipo]||'chr'}));
+ S.scenes=sc;S.fl=(pa.data||[]).map(p=>({id:p.id,n:p.nome,k:T2K[p.tipo]||'chr',p:p.pai_id||null}));
  if(DONO){const[pl,nt]=await Promise.all([sb.from('playlists').select('*').eq('mesa_id',MESA.id),sb.from('notas').select('texto').eq('mesa_id',MESA.id).maybeSingle()]);
   S.pls=(pl.data||[]).map(p=>({id:p.id,n:p.nome,t:p.faixas||[]}));S.notes=(nt.data&&nt.data.texto)||'';if(S.mp.pl&&!S.pls.some(p=>p.id==S.mp.pl))S.mp.pl=S.pls.length?S.pls[0].id:null}
  snapLast()}
@@ -244,7 +244,7 @@ function diffs(){
  return o}
 const hasWork=o=>o.fo.length||o.sc.length||o.mp.length||o.tk.length||o.tu.length||o.mv.length||o.dm.length||o.dt.length||o.ds.length||o.df.length||o.pl.length||o.dp.length||o.nt!==null||o.bad;
 async function runDiff(o){const E=[],ck=(r,l)=>{if(r&&r.error){const e=r.error;E.push({m:l+': '+(e.message||e),net:!e.code&&!r.status&&/fetch|network|timeout|load failed|conex/i.test(e.message||'')})}},ch=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
- if(o.fo.length)ck(await sb.from('pastas').upsert(o.fo),'pastas');
+ if(o.fo.length){const dp=r=>{let d=0,q=r;while(q&&q.pai_id&&d<9){q=S.fl.find(x=>x.id==q.pai_id)&&{pai_id:S.fl.find(x=>x.id==q.pai_id).p};d++}return d};o.fo.sort((a,b)=>dp(a)-dp(b));ck(await sb.from('pastas').upsert(o.fo),'pastas')}
  if(o.sc.length)ck(await sb.from('cenas').upsert(o.sc),'cenas');
  for(const c of ch(o.mp,100))ck(await sb.from('mapas_cena').upsert(c),'mapas');
  for(const c of ch(o.tk,100))ck(await sb.from('tokens').upsert(c),'tokens');
@@ -484,7 +484,8 @@ $('tm').oninput=e=>{const k=e.target.dataset.f,v=e.target.value;if(!k)return;if(
 const fname=c=>(S.fl.find(q=>q.id==c)||{}).n||'',srt=(a,b)=>a.n.localeCompare(b.n);
 function items(k,c,q){q=q.toLowerCase();if(k=='scn')return S.scenes.filter(s=>!q||s.n.toLowerCase().includes(q)).map(s=>{const m=s.maps[0],im=m&&LIB.get(m.i);return{id:s.id,n:(s.id==MESA.cena_ativa?'':'')+s.n,url:im&&(im.th||im.url),sc:1}});
 return[...LIB.values()].filter(i=>i.k==k&&(GER||i.by===ME.id)&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))).sort(srt)}
-const chips=(k,c)=>k=='scn'||!GER?'':`<div class=chips><button class="chip ${c?'':'on'}" data-fid="">Todos</button>${S.fl.filter(q=>q.k==k).map(q=>`<button class="chip ${c==q.id?'on':''}" data-fid=${q.id}>${esc(q.n)}${c==q.id?`<u data-ef=${q.id}>${I('pen')}</u>`:''}</button>`).join('')}<button class=chip data-a=nfold>＋ Pasta</button></div>`;
+const fpath=c=>{const r=[];let q=S.fl.find(x=>x.id==c),n=0;while(q&&n++<6){r.unshift(q);q=S.fl.find(x=>x.id==q.p)}return r};
+const chips=(k,c)=>{if(k=='scn'||!GER)return'';const cur=S.fl.find(q=>q.id==c),sub=S.fl.filter(q=>q.k==k&&(cur?q.p==c:!q.p)),pt=fpath(c);return`<div class=chips><button class="chip ${c?'':'on'}" data-fid="">Todos</button>${pt.map((q,i)=>`<button class="chip ${i==pt.length-1?'on':''}" data-fid=${q.id}>${esc(q.n)}${i==pt.length-1?`<u data-ef=${q.id}>${I('pen')}</u>`:''}</button>`).join('')}${sub.map(q=>`<button class=chip data-fid=${q.id}>${esc(q.n)}</button>`).join('')}<button class=chip data-a=nfold>＋ Pasta</button></div>`};
 function drow(){const c=cf[dk],its=items(dk,c,qs);$('dch').innerHTML=chips(dk,c);$('dr').innerHTML=(dk=='scn'?'<div class="th sc" data-a=nscn>＋ Nova cena</div>':'')+its.map(i=>i.sc?`<div class="th sc ${i.id==S.cur?'cur':''}" data-id=${i.id}>${i.url?`<img draggable=false src=${i.th||i.url}>`:''}<span>${esc(i.n)}</span></div>`:`<div class=th draggable=true data-id=${i.id} title="${esc(i.n)}"><img draggable=false src=${i.th||i.url}></div>`).join('')||'<span class=em>Vazio. Use a janela de mapas ou de tokens para importar.</span>'}
 function dock(){$('dx').classList.toggle('hid',!dkx);$('dq').classList.toggle('hid',!dsr);$('da').className=dkx?'':'up';$('da').innerHTML=I('chev')+'<span>ASSETS</span>';
 $('dt').innerHTML=C.map(([k,l])=>`<button data-tab=${k} class="${dk==k?'on':''}">${I(k)} ${l}</button>`).join('')+'<button data-a="mgr">Gerenciar</button>';if(dkx)drow();document.documentElement.style.setProperty('--dkh',$('dk').offsetHeight+'px')}
@@ -510,7 +511,7 @@ function use(id){if(scene(id)){loadScene(id);if(M){M=null;mrender()}if(innerWidt
 function act(a,inM){
 if(a=='ativar')return ativarCena(S.cur);if(a=='trocar'){localStorage.removeItem('mesa_atual');location.href=location.pathname;return}if(a=='sair'){MX.sair();return}
 if(a=='add'){if(mk=='scn')sedit(null);else{if(!GER&&!MESA.jogadores_adicionam)return toast('O mestre não permitiu enviar imagens.');fk=mk;$('fi').click()}}else if(a=='nscn')sedit(null)
-else if(a=='nfold'){const k=inM?mk:dk,n=prompt('Nome da pasta');if(n){S.fl.push({id:uid(),n,k});save();mgrid2()}}
+else if(a=='nfold'){const k=inM?mk:dk,n=prompt('Nome da pasta');if(n){S.fl.push({id:uid(),n,k,p:cf[k]||null});save();mgrid2()}}
 else if(a=='done'){M=null;mrender()}
 else if(a=='mgr'){M=GR.maps.some(([k])=>k==dk)?'maps':'toks';mk=dk;mrender()}
 else if(a.startsWith('m_')){$('mm').classList.add('hid');if(a=='m_vw')openView();else if(a=='m_fit'){fit();draw()}else{M=a=='m_maps'?'maps':a=='m_toks'?'toks':a.slice(2);mrender()}}
@@ -526,7 +527,7 @@ else if(a=='det_go'){detect();$('ed').classList.add('hid')}
 else if(a=='e_no')$('ed').classList.add('hid');
 else if(a=='e_ok'){if(ED.sc)svScene();else{const o=ED.isF?S.fl.find(q=>q.id==ED.id):LIB.get(ED.id);o.n=$('e_n').value||o.n;if(!ED.isF){if($('e_k'))o.k=$('e_k').value;if($('e_f'))o.fid=$('e_f').value||null;sv(o)}save()}$('ed').classList.add('hid');ui();mgrid2()}
 else if(a=='e_del'){if(ED.sc){if(S.scenes.length<2)return toast('Precisa existir ao menos uma cena.');const ED0=ED;pergunta({titulo:'Excluir cena',texto:'Excluir esta cena com seus tokens e névoa?',sim:'Excluir'}).then(ok=>{if(!ok)return;S.scenes=S.scenes.filter(s=>s.id!=ED0.id);if(S.cur==ED0.id)loadScene(S.scenes[0].id);else save();$('ed').classList.add('hid');draw();mgrid2()});return}
-else{pergunta({titulo:'Excluir',texto:'Excluir? Esta ação não pode ser desfeita.',sim:'Excluir'}).then(ok=>{if(!ok)return;if(ED.isF){LIB.forEach(i=>{if(i.fid==ED.id){i.fid=null;sv(i)}});S.fl=S.fl.filter(q=>q.id!=ED.id);Object.keys(cf).forEach(k=>{if(cf[k]==ED.id)cf[k]=null});save()}else{del(ED.id);LIB.delete(ED.id)}$('ed').classList.add('hid');draw();mgrid2()});return}
+else{pergunta({titulo:'Excluir',texto:'Excluir? Esta ação não pode ser desfeita.',sim:'Excluir'}).then(ok=>{if(!ok)return;if(ED.isF){LIB.forEach(i=>{if(i.fid==ED.id){i.fid=null;sv(i)}});S.fl.forEach(q=>{if(q.p==ED.id)q.p=null});S.fl=S.fl.filter(q=>q.id!=ED.id);Object.keys(cf).forEach(k=>{if(cf[k]==ED.id)cf[k]=null});save()}else{del(ED.id);LIB.delete(ED.id)}$('ed').classList.add('hid');draw();mgrid2()});return}
 $('ed').classList.add('hid');draw();mgrid2()}}
 const mgrid2=()=>{if(M&&GR[M])mgrid();dock();ui()};
 document.addEventListener('click',e=>{const T=e.target,g=s=>T.closest(s),inM=!!g('#md');

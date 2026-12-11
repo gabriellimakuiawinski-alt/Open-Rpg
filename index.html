@@ -612,8 +612,8 @@ async function novaMesa(pref){
   let id=null;
   await pedir({titulo:'Nova mesa',texto:'A mesa é onde o jogo acontece: mapa, tokens e música.',campos:[
     {id:'nome',rot:'Nome da mesa',ph:'Ex.: Sessão 1'},
-    {id:'camp',rot:'Campanha',opcoes:ops,val:pref||'',ajuda:v=>v?'O grupo todo entra na mesa e as fichas ficam disponíveis.':'Mesa sem campanha não tem fichas. Quem joga entra pelo código da mesa.'}],ok:'Criar e abrir',carimbo:'Aberta',validar:v=>v.nome?'':'Dê um nome à mesa.'},
-    async v=>{const n=uuid(),{error}=await db.from('mesas').insert({id:n,nome:v.nome,mestre_id:ME.id,campanha_id:v.camp||null});if(error)throw error;id=n});
+    {id:'camp',rot:'Campanha',opcoes:ops,val:pref||'',ajuda:v=>v?'Cada campanha tem uma só mesa: se ela já tem, você entra nela. O grupo todo entra e as fichas ficam disponíveis.':'Mesa sem campanha não tem fichas. Quem joga entra pelo código da mesa.'}],ok:'Criar e abrir',carimbo:'Aberta',validar:v=>v.nome?'':'Dê um nome à mesa.'},
+    async v=>{if(v.camp){const ex=await db.from('mesas').select('id').eq('campanha_id',v.camp).limit(1);if(ex.data&&ex.data[0]){id=ex.data[0].id;return}}const n=uuid(),{error}=await db.from('mesas').insert({id:n,nome:v.nome,mestre_id:ME.id,campanha_id:v.camp||null});if(error)throw error;id=n});
   if(id)location.href='mesa.html?mesa='+id}
 
 async function novaFicha(pref){

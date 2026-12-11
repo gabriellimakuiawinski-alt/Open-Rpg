@@ -78,7 +78,7 @@ const sceneFrom=c=>({id:c.id,n:c.nome,maps:[],tok:[],fg:c.nevoa||[],walls:c.pare
 /* abertos (etapa 30): pedaços do mapa que a névoa deixa ver; só vai ao banco quando o mapa já foi cortado */
 const mapRow=(m,sc,i)=>{const o={id:m.id,cena_id:sc,arquivo_id:m.i,x:r2n(m.x),y:r2n(m.y),escala:+m.s||1,travado:!!m.l,ordem:i};if(m.ab!==undefined)o.abertos=m.ab;return o},
 mapFrom=r=>{const o={id:r.id,i:r.arquivo_id,x:+r.x,y:+r.y,s:+r.escala,l:r.travado?1:0};if(r.abertos!==undefined)o.ab=r.abertos;return o};
-const folderRow=f=>({id:f.id,mesa_id:MESA.id,tipo:K2T[f.k]||'chr',nome:f.n||''}),plRow=p=>({id:p.id,mesa_id:MESA.id,nome:p.n||'',faixas:(p.t||[]).filter(isU)});
+const folderRow=f=>({id:f.id,mesa_id:MESA.id,tipo:K2T[f.k]||'chr',nome:f.n||'',pai_id:f.p||null}),plRow=p=>({id:p.id,mesa_id:MESA.id,nome:p.n||'',faixas:(p.t||[]).filter(isU)});
 function applyScene(s){S.cur=s.id;S.tok=s.tok;S.fg=s.fg;S.maps=s.maps;S.walls=s.walls||(s.walls=[]);S.ints=s.ints||(s.ints=[]);S.luzes=s.luzes||(s.luzes=[]);S.nt=s.nt||0;S.dl=s.dl==null?.92:s.dl;S.gs=s.gs||50;S.gm=s.gm==null?1.5:s.gm;S.grid=s.grid!==false;S.fcol=s.fcol||'#000000';S.fa=s.fa==null?.6:s.fa;WV++}
 const tkSnap=(t,sc)=>{const r=rowTok(t,sc);return{s:sc,k:ss(r),kb:ss({...r,x:0,y:0})}};
 function snapLast(){LAST.s.clear();LAST.m.clear();LAST.t.clear();LAST.f.clear();LAST.p.clear();
@@ -96,7 +96,7 @@ async function carregarTudo(keep){
  const sc=c.data.map(sceneFrom);
  mp.data.forEach(r=>{const s=sc.find(x=>x.id==r.cena_id);if(s)s.maps.push(mapFrom(r))});
  tk.data.forEach(r=>{const s=sc.find(x=>x.id==r.cena_id);if(s)s.tok.push(tokFrom(r))});
- S.scenes=sc;S.fl=(pa.data||[]).map(p=>({id:p.id,n:p.nome,k:T2K[p.tipo]||'chr'}));
+ S.scenes=sc;S.fl=(pa.data||[]).map(p=>({id:p.id,n:p.nome,k:T2K[p.tipo]||'chr',p:p.pai_id||null}));
  if(DONO){const[pl,nt]=await Promise.all([sb.from('playlists').select('*').eq('mesa_id',MESA.id),sb.from('notas').select('texto').eq('mesa_id',MESA.id).maybeSingle()]);
   S.pls=(pl.data||[]).map(p=>({id:p.id,n:p.nome,t:p.faixas||[]}));S.notes=(nt.data&&nt.data.texto)||'';if(S.mp.pl&&!S.pls.some(p=>p.id==S.mp.pl))S.mp.pl=S.pls.length?S.pls[0].id:null}
  snapLast()}
@@ -127,7 +127,7 @@ function diffs(){
  return o}
 const hasWork=o=>o.fo.length||o.sc.length||o.mp.length||o.tk.length||o.tu.length||o.mv.length||o.dm.length||o.dt.length||o.ds.length||o.df.length||o.pl.length||o.dp.length||o.nt!==null||o.bad;
 async function runDiff(o){const E=[],ck=(r,l)=>{if(r&&r.error){const e=r.error;E.push({m:l+': '+(e.message||e),net:!e.code&&!r.status&&/fetch|network|timeout|load failed|conex/i.test(e.message||'')})}},ch=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
- if(o.fo.length)ck(await sb.from('pastas').upsert(o.fo),'pastas');
+ if(o.fo.length){const dp=r=>{let d=0,q=r;while(q&&q.pai_id&&d<9){q=S.fl.find(x=>x.id==q.pai_id)&&{pai_id:S.fl.find(x=>x.id==q.pai_id).p};d++}return d};o.fo.sort((a,b)=>dp(a)-dp(b));ck(await sb.from('pastas').upsert(o.fo),'pastas')}
  if(o.sc.length)ck(await sb.from('cenas').upsert(o.sc),'cenas');
  for(const c of ch(o.mp,100))ck(await sb.from('mapas_cena').upsert(c),'mapas');
  for(const c of ch(o.tk,100))ck(await sb.from('tokens').upsert(c),'tokens');

@@ -31,3 +31,6 @@ Arquivos em `supabase/functions/mcp/`: `util.ts` (ajudantes), `ferramentas.ts` (
 - **Etapa 3** (`fichas.ts`): `buscar_item_livro`, `criar_ficha` (dona = conta do mestre; o site completa perícias ao abrir), `atualizar_ficha` (troca um campo inteiro; trava otimista por `atualizado_em`; `inv`, `id` e `v` não), `dar_item` (soma se já existe), `tirar_item`, `dar_dinheiro` (só o mestre da campanha; saldo não fica negativo).
 - **Etapa 4** (`schema_etapa33_historico_conector.sql`, com `_desfazer` e `_celular`): `historico_anota` põe " (pelo conector)" depois do nome quando o token tem `client_id` (token OAuth). Teste: `tools/tests/m/perm14.sql`. Rodada no banco em 11/12/2026.
 - Não testado ao vivo ainda: login OAuth do Claude e upload ao Storage (URL assinada). Gravações no banco foram conferidas numa transação desfeita.
+
+## Etapa 34
+`criar_pasta` aceita `pasta_pai`; `listar_pastas` devolve `pai_id`; nova `ligar_mesa_a_campanha` (34 ferramentas). A função precisa de redeploy a cada mudança em `supabase/functions/mcp`.

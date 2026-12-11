@@ -2,7 +2,7 @@
 # Testes automáticos (GitHub Actions ou qualquer máquina com Postgres 16, psql e o Chromium do Playwright).
 #   bash tools/tests/ci.sh banco-local    sobe o Postgres de teste em /tmp/pgtest (porta 54329) e cria os papéis
 #   bash tools/tests/ci.sh checagens      mesa.html gerado está em dia + supabase.js igual ao do npm + regras do SFL (node)
-#   bash tools/tests/ci.sh permissoes     testes SQL de permissão (run3, perm4 a perm14)
+#   bash tools/tests/ci.sh permissoes     testes SQL de permissão (run3, perm4 a perm15)
 #   bash tools/tests/ci.sh e2e t1 t2 ...  testes de navegador (cada um num banco recém-criado)
 # Sai com erro se algum teste falhar. Falhas só de rede (fontes do Google bloqueadas, net::ERR_...) não contam.
 set -u
@@ -38,7 +38,7 @@ checagens)
   out=$(node tools/tests/u/sfl-motor.test.js 2>&1); echo "regras SFL (node): $(echo "$out" | tail -1)"; echo "$out" | grep -q '^PASSOU' || { echo "$out" | grep XX; falhou=1; };;
 permissoes)
   out=$(bash "$T/m/run3.sh" 2>&1); echo "$out" | tail -1; echo "$out" | grep -q "falhas: 0" || { echo "$out" | grep "XX"; falhou=1; }
-  for f in perm4 perm5 perm6 perm7 perm8 perm9 perm10 perm11 perm12 perm13 perm14; do
+  for f in perm4 perm5 perm6 perm7 perm8 perm9 perm10 perm11 perm12 perm13 perm14 perm15; do
     bash "$T/t/mkdb.sh" >/dev/null || { echo "XX mkdb"; exit 1; }
     out=$($P -d e2e -f "$T/m/$f.sql" 2>&1)
     ok=$(echo "$out" | grep -c '^  ok'); xx=$(echo "$out" | grep -c '^  XX'); er=$(echo "$out" | grep -c 'ERROR')
