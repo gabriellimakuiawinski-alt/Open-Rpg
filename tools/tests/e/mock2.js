@@ -19,9 +19,10 @@
  window.supabase={createClient(){return{
   from:qb,
   rpc:async(fn,args)=>{window.__calls.push('rpc '+fn);const r=await call({kind:'rpc',fn,args});return r.error?{data:null,error:r.error}:{data:r.data,error:null}},
-  storage:{from(){return{
-   async upload(path,blob){window.__calls.push('upload');const r=await call({kind:'up',path});if(r.error)return{data:null,error:r.error};blobs.set(path,URL.createObjectURL(blob));return{data:{path},error:null}},
-   async remove(paths){const r=await call({kind:'rm',paths});if(r.error)return{data:null,error:r.error};paths.forEach(p=>blobs.delete(p));return{data:r.data,error:null}},
+  storage:{from(bk){return{
+   getPublicUrl(path){return{data:{publicUrl:'https://riltokltdqpccckpqmal.supabase.co/storage/v1/object/public/'+bk+'/'+path}}},
+   async upload(path,blob){window.__calls.push('upload');const r=await call({kind:'up',path,bucket:bk});if(r.error)return{data:null,error:r.error};blobs.set(path,URL.createObjectURL(blob));return{data:{path},error:null}},
+   async remove(paths){const r=await call({kind:'rm',paths,bucket:bk});if(r.error)return{data:null,error:r.error};paths.forEach(p=>blobs.delete(p));return{data:r.data,error:null}},
    async createSignedUrl(path){const r=await call({kind:'sign',paths:[path]});if(r.error)return{data:null,error:r.error};return{data:{signedUrl:blobs.get(path)||PIX},error:null}},
    async createSignedUrls(paths){const r=await call({kind:'sign',paths});if(r.error)return{data:null,error:r.error};return{data:r.data.map(n=>({path:n,signedUrl:blobs.get(n)||PIX,error:null})),error:null}}}}},
   channel(n,o){(window.__chans=window.__chans||[]).push({n,o});const c={send(m){(window.__sentEv=window.__sentEv||[]).push(m);(window.__sent=window.__sent||[]).push(m.payload);return Promise.resolve('ok')},on(t,cfg,cb){if(t=='presence'){(window.__presCb=window.__presCb||{})[cfg.event]=cb;return c}if(t=='broadcast'){(window.__bcs=window.__bcs||{})[cfg.event]=cb;window.__bc=(window.__bcs.musica)||cb;return c}H.push({table:cfg.table,event:cfg.event,cb});return c},subscribe(cb){window.__subCb=cb;cb&&setTimeout(()=>cb('SUBSCRIBED'),0);return c},track(p){(window.__tracked=window.__tracked||[]).push(p);return Promise.resolve('ok')},presenceState(){return window.__presence||{}}};return c},

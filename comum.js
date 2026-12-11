@@ -203,5 +203,12 @@ window.abaVisivel = function (nav) {
     return telaLogin();
   }
 
-  window.Mesa = { db, exigirLogin, sair: () => db.auth.signOut() };
+  // foto da conta (etapa 35): caminho no bucket público "avatares" -> link; sem foto, a inicial do nome
+  const fotoUrl = (p) => (p && /^[0-9a-f-]{36}\/[A-Za-z0-9_.-]{1,80}$/.test(p)) ? SUPABASE_URL + '/storage/v1/object/public/avatares/' + p : '';
+  const escF = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function avatar(nome, foto, cls) {
+    const u = fotoUrl(foto), ini = escF((String(nome || '?').trim()[0] || '?').toUpperCase());
+    return u ? `<img class="${escF(cls || 'av')}" src="${escF(u)}" alt="" loading="lazy" decoding="async">` : `<span class="${escF(cls || 'av')}">${ini}</span>`;
+  }
+  window.Mesa = { db, exigirLogin, sair: () => db.auth.signOut(), fotoUrl, avatar };
 })();
