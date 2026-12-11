@@ -95,7 +95,7 @@ with sync_playwright() as p:
     chk("codigo invalido mostra erro claro",'Código não encontrado' in pg.inner_text('#jerr'),pg.inner_text('#jerr'))
     pg.fill('#jan input[name=cod]',cod.lower()); pg.click('#jan button[type=submit]'); pg.wait_for_selector('.cab h1',timeout=5000)
     chk("entrar com codigo (minusculo) abre a campanha",pg.locator('.cab h1').inner_text()=='Campanha Teste')
-    chk("novo membro entrou nas mesas da campanha",pgx.aj(f"select to_jsonb(count(*)) from public.membros where user_id='{U['X']}'")==2)
+    chk("novo membro entrou nas mesas da campanha",pgx.aj(f"select to_jsonb(count(*)) from public.membros where user_id='{U['X']}'")==1)  # etapa 34: uma mesa por campanha
     pg.wait_for_timeout(1200)
     chk("X ve so a ficha publica do J",[pg.locator('.fch').nth(i).locator('b').inner_text() for i in range(pg.locator('.fch').count())]==['Heroi do J'])
     pg.click('button:has-text("Criar ficha nesta campanha")'); pg.wait_for_selector('#jan form')
