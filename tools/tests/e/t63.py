@@ -23,7 +23,9 @@ with sync_playwright() as p:
     pg.check('[data-letras]');pg.wait_for_timeout(100)
     chk("letras maiores",pg.evaluate("getComputedStyle(document.body).zoom")=='1.12')
     # o tema vale nas outras páginas
-    pf=pg.context.new_page();pf.goto(BASE+'ficha.html');pf.wait_for_timeout(1500)
+    pf=pg.context.new_page();pf.goto(BASE+'ficha.html')
+    try: pf.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()=='#000'",timeout=10000)
+    except Exception: pass
     chk("tema vale na ficha",pf.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()")=='#000')
     pg.click('[data-tutorial]');pg.wait_for_timeout(600)
     chk("Ver o tutorial abre de novo",pg.evaluate("TUTORIAL.aberto()"))
