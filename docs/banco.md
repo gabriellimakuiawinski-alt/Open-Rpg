@@ -107,3 +107,8 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - `voz_sessoes` (sessão da Cloudflare, dono, canal, visto_em) e `voz_uso` (GB estimados por mês): sem acesso direto pela API. Funções: `voz_registrar(canal, sessao)` (uma sessão por conta; recusa se `voz_pode` falhar ou o mês passar de 800 GB), `voz_dono`, `voz_pode_puxar` (mesmo canal, sessão viva há < 3 min), `voz_ping` (a cada minuto; soma ~0,05 Mbps por áudio, 0,6 por câmera, 1,5 por tela, +10%), `voz_sair`, `voz_uso_mes`.
 - Edge Function `voz` (`supabase/functions/voz/index.ts`, verify_jwt ligado): única ponte com o SFU da Cloudflare (`CF_SFU_APP_ID`, `CF_SFU_TOKEN` nos segredos). Operações nova/enviar/puxar/renegociar/fechar/ping/sair; confere dono e canal pelo banco antes de cada uma; nome de faixa começa com o id da conta.
 - Teste `m/perm18.sql`; navegador t73 (SFU falso no próprio navegador). Desfazer: `schema_etapa37_voz_sessoes_desfazer.sql`.
+
+## Etapa 38 — poderes do mestre na chamada (11/12/2026)
+- `voz_mudos` (campanha, conta): silenciado para todos. Membros leem; mestre/admin (`c_gerir`) criam e apagam; ninguém silencia a si mesmo nem o mestre da campanha.
+- `voz_comandos` (alvo, acao `tirar|mover`, canal): só o alvo e quem gere leem; só quem gere cria; mover só para canal da mesma campanha em que o alvo pode entrar; guarda 1 dia. Gatilho `voz_mestre_travas` (security definer; `por` = quem fez). Realtime ligado nas duas.
+- Teste `m/perm19.sql`; navegador t74. Desfazer: `schema_etapa38_voz_mestre_desfazer.sql`.
