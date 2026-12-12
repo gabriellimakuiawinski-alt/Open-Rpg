@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Quadro de investigação · Open RPG</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://riltokltdqpccckpqmal.supabase.co" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet"></noscript>
 <script src="temas.js?v=1"></script><link rel="stylesheet" href="tema.css?v=12">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -91,32 +91,48 @@ function desenha(){
       +((it.etiquetas||[]).length?`<div class="et">${it.etiquetas.map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:'')
       +(it.privada?'<small>nota privada: só você vê</small>':it.so_mestre?(gerir()?`<small>escondido dos jogadores${vp.length?' · revelado para '+esc(vp.join(', ')):''}</small>`:'<small>revelado só para você</small>'):`<small>${esc(NOMES[it.autor]||'')}</small>`);
     qd.append(d)});
-  fios();chips()}
+  mede();fios();chips()}
 function chips(){const el=$('#chips');if(!el)return;const t=new Map;ITENS.forEach(it=>(it.etiquetas||[]).forEach(e=>{const k=norm(e);if(!t.has(k))t.set(k,e)}));
   if(ETQ&&!t.has(norm(ETQ)))ETQ=null;
   el.innerHTML=[...t.values()].sort((a,b)=>a.localeCompare(b,'pt')).map(e=>`<button class="chip${ETQ&&norm(ETQ)==norm(e)?' on':''}" data-etq="${esc(e)}">${esc(e)}</button>`).join(' ')}
+/* centros dos cartões em cache (desempenho, 12/12/2026): medir o layout de cada cartão a cada fio e a cada movimento do dedo
+   deixava o quadro lento com muitos papéis. Mede-se uma vez ao montar (desenha) e, ao arrastar, só o cartão que se move. */
+const CT=new Map;
+const centro=e=>[e.offsetLeft+e.offsetWidth/2,e.offsetTop+6];
+function mede(){CT.clear();document.querySelectorAll('#qd .c').forEach(e=>CT.set(e.dataset.id,centro(e)))}
+const LN=new Map;
 function fios(){
-  const sv=$('#fios');let h='';
-  LIG.forEach(l=>{const a=ITENS.find(x=>x.id==l.de),b=ITENS.find(x=>x.id==l.para);if(!a||!b)return;
-    const ea=$(`.c[data-id="${a.id}"]`),eb=$(`.c[data-id="${b.id}"]`);if(!ea||!eb)return;
-    const c=e=>[e.offsetLeft+e.offsetWidth/2,e.offsetTop+6];const[x1,y1]=c(ea),[x2,y2]=c(eb);
+  const sv=$('#fios');let h='';const por=new Map(ITENS.map(x=>[String(x.id),x]));
+  LIG.forEach(l=>{const a=por.get(String(l.de)),b=por.get(String(l.para));if(!a||!b)return;
+    const ca=CT.get(String(a.id)),cb=CT.get(String(b.id));if(!ca||!cb)return;
+    const[x1,y1]=ca,[x2,y2]=cb;
     const da=dashFio(l.estilo);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" data-l="${l.id}" class="${ligar?'alvo':''}" style="stroke:${corFio(l.cor)}"${da?` stroke-dasharray="${da}"`:''}/>`;
     if(l.rotulo)h+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-6}" text-anchor="middle">${esc(l.rotulo)}</text>`});
-  sv.innerHTML=h}
+  sv.innerHTML=h;
+  /* guarda a linha e o rótulo de cada fio para mexer só neles ao arrastar um papel */
+  LN.clear();let cur=null;for(const e of sv.children){if(e.localName=='line'){cur={l:e,t:null};LN.set(e.dataset.l,cur)}else if(cur&&!cur.t)cur.t=e}}
+/* ao arrastar um papel só os fios ligados a ele mudam: troca os números das linhas em vez de refazer todas (no máximo 1x por quadro) */
+function fiosMove(id){
+  const c=CT.get(id);if(!c)return;
+  LIG.forEach(l=>{const de=String(l.de),pa=String(l.para);if(de!==id&&pa!==id)return;const n=LN.get(String(l.id));if(!n)return;
+    const a=CT.get(de),b=CT.get(pa);if(!a||!b)return;
+    n.l.setAttribute('x1',a[0]);n.l.setAttribute('y1',a[1]);n.l.setAttribute('x2',b[0]);n.l.setAttribute('y2',b[1]);
+    if(n.t){n.t.setAttribute('x',(a[0]+b[0])/2);n.t.setAttribute('y',(a[1]+b[1])/2-6)}})}
+let fq=0,fid=null;const fiosQ=id=>{fid=id;if(!fq)fq=requestAnimationFrame(()=>{fq=0;fiosMove(fid)})},fiosJa=()=>{if(fq){cancelAnimationFrame(fq);fq=0;fiosMove(fid)}};
 
 /* ---------- arrastar ---------- */
 document.addEventListener('pointerdown',e=>{
   const c=e.target.closest('.c');if(!c)return;const it=ITENS.find(x=>x.id==c.dataset.id);if(!it)return;
   if(ligar)return;
   if(!pode(it)){drag={it,c,ro:true,x0:e.clientX,y0:e.clientY,mov:false};return}
-  drag={it,c,x0:e.clientX,y0:e.clientY,ox:it.x,oy:it.y,mov:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)});
+  mede();drag={it,c,x0:e.clientX,y0:e.clientY,ox:it.x,oy:it.y,mov:false};c.setPointerCapture&&c.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{
   if(!drag)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
   if(!drag.mov&&Math.hypot(dx,dy)<6)return;drag.mov=true;if(drag.ro)return;
   drag.c.classList.add('arrasta');drag.it.x=Math.max(0,Math.min(2400,Math.round(drag.ox+dx)));drag.it.y=Math.max(0,Math.min(1650,Math.round(drag.oy+dy)));
-  drag.c.style.left=drag.it.x+'px';drag.c.style.top=drag.it.y+'px';fios()});
+  drag.c.style.left=drag.it.x+'px';drag.c.style.top=drag.it.y+'px';CT.set(String(drag.it.id),centro(drag.c));fiosQ(String(drag.it.id))});
 document.addEventListener('pointerup',async()=>{
-  if(!drag)return;const d=drag;drag=null;d.c.classList.remove('arrasta');
+  if(!drag)return;const d=drag;drag=null;fiosJa();d.c.classList.remove('arrasta');
   if(!d.mov){abrir(d.it);return}
   if(d.ro)return;
   try{chk(await db.from('quadro_itens').update({x:d.it.x,y:d.it.y}).eq('id',d.it.id).select('id'))}catch(err){toast('Não consegui salvar a posição: '+esc(err.message||err))}});

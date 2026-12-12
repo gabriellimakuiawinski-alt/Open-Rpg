@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Mesa Paranormal</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="preconnect" href="https://riltokltdqpccckpqmal.supabase.co" crossorigin><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src 'self' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Mesa Paranormal</title>
 <style>
 :root{--bg:#1d2133;--p:#2a2e44;--p2:#343954;--m:#9aa0bd;--a:#bb99ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;height:100vh;height:100dvh;background:var(--bg);color:#fff;font:15px Roboto,system-ui,sans-serif;overflow:hidden}
@@ -77,7 +77,7 @@ body.jog [data-t=fog],body.jog [data-t=wall],body.jog [data-t=int],body.jog [dat
 #mx-pick{position:fixed;inset:0;z-index:100;background:#1d2133;display:flex;align-items:center;justify-content:center;padding:16px}
 #mx-pick .box{background:#2a2e44;border-radius:24px;padding:24px;width:min(420px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 32px #0009;max-height:90vh;overflow:auto}
 #mx-pick h2{margin:0 0 4px;font-weight:500;font-size:24px}#mx-pick button[data-m]{justify-content:space-between;width:100%;background:#343954;padding:14px 16px;font-size:16px}#mx-pick small{color:var(--m)}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet"><link rel="stylesheet" href="tema.css?v=12"><link rel="stylesheet" href="tema-mesa.css?v=11"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet"></noscript><link rel="stylesheet" href="tema.css?v=12"><link rel="stylesheet" href="tema-mesa.css?v=11"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
 <canvas id="c"></canvas>
 <div id="rm" class="fl"><button id="rmb" data-a="rm"></button><div id="pl" class="hid"><div class="pr"><span class="dot"></span><span>GM (você)</span><span class="sp"></span><b class="gm">GM</b></div><div class="pr"><span data-i="eye"></span><span>Espectador</span><span class="sp"></span><button data-a="m_vw">Abrir</button></div></div></div>
 <button id="dcb" class="fl" data-a="dice" data-i="dice" title="Dados"></button>
@@ -152,8 +152,10 @@ function lazyImg(r){if(r.k=='aud'||Object.getOwnPropertyDescriptor(r,'img'))retu
   if(!im&&!r.url&&r.lad&&!GER&&window.LAD)return LAD.tela(r)||DUMMY; /* jogador: mapa montado com os pedaços abertos (etapa 30) */
   if(!im&&r.url){im=new Image;im.crossOrigin='anonymous';im.onload=()=>{tentaFit();draw();dockQ();mkThumb(r)};im.onerror=()=>{if(im.crossOrigin){const u=im.src;im.crossOrigin=null;im.src=u}};im.src=r.url}
   return im||DUMMY}})}
-async function signAll(rs){const need=rs.filter(r=>r.path&&!r.url);
- for(let i=0;i<need.length;i+=150){const ch=need.slice(i,i+150);try{const{data,error}=await sb.storage.from(BUCKET).createSignedUrls(ch.map(r=>r.path),86400);if(error||!data)continue;const mp=new Map(data.map(d=>[d.path,d.signedUrl]));ch.forEach(r=>{const u=mp.get(r.path);if(u)r.url=u})}catch(e){}}}
+/* os lotes de 150 links assinados vão juntos (antes eram em fila: biblioteca grande esperava uma ida ao servidor por lote) */
+async function signAll(rs){const need=rs.filter(r=>r.path&&!r.url),lotes=[];
+ for(let i=0;i<need.length;i+=150)lotes.push(need.slice(i,i+150));
+ await Promise.all(lotes.map(async ch=>{try{const{data,error}=await sb.storage.from(BUCKET).createSignedUrls(ch.map(r=>r.path),86400);if(error||!data)return;const mp=new Map(data.map(d=>[d.path,d.signedUrl]));ch.forEach(r=>{const u=mp.get(r.path);if(u)r.url=u})}catch(e){}}))}
 async function loadLib(){if(!MESA)return;const{data,error}=await sb.from('arquivos').select('*').eq('mesa_id',MESA.id);
  if(error){nerr(error,'Erro ao carregar a biblioteca');return}
  const ids=new Set(data.map(a=>a.id));LIB.forEach((v,k)=>{if(!ids.has(k)&&!v._pend)LIB.delete(k)});
@@ -204,8 +206,10 @@ function snapLast(){LAST.s.clear();LAST.m.clear();LAST.t.clear();LAST.f.clear();
 
 /* ---------- carregar dados da mesa ---------- */
 async function carregarTudo(keep){
- if(MESA.campanha_id&&SISM===undefined){try{const q=await sb.from('campanhas').select('*').eq('id',MESA.campanha_id);SISM=(q.data&&q.data[0]&&q.data[0].sistema)||null}catch(e){SISM=null}}
+ /* o sistema da campanha é pedido junto com cenas, pastas e fichas (antes era uma ida ao servidor a mais, em fila; e só a coluna que importa, sem o config) */
+ const pSis=(MESA.campanha_id&&SISM===undefined)?Promise.resolve(sb.from('campanhas').select('sistema').eq('id',MESA.campanha_id)).then(q=>{SISM=(q.data&&q.data[0]&&q.data[0].sistema)||null},()=>{SISM=null}):null;
  const[c,pa,pe]=await Promise.all([sb.from('cenas').select('*').eq('mesa_id',MESA.id).order('ordem').order('criado_em'),sb.from('pastas').select('*').eq('mesa_id',MESA.id),(MESA.campanha_id?sb.from('personagens').select('id,user_id,nome,npc,privada,dados').eq('campanha_id',MESA.campanha_id):Promise.resolve({data:[]}))]);
+ if(pSis)await pSis;
  if(c.error)throw c.error;
  PERS=new Map((pe.data||[]).map(p=>[p.id,{...p,inv:(p.dados||{}).inv}]));
  const ids=c.data.map(x=>x.id);let mp={data:[]},tk={data:[]};
@@ -357,13 +361,13 @@ async function nuvemMain(){
   if(!m&&ms.data.length==1)m=ms.data[0];
   if(!m){if(VIEW)return falta('Abra primeiro o tabletop e escolha a mesa.');location.replace('index.html');return}
   localStorage.mesa_atual=m.id;MESA=m;ROLE=(mb.data.find(x=>x.mesa_id==m.id)||{}).papel||'jogador';GER=ROLE!='jogador';DONO=ROLE=='mestre';
-  if(VIEW){await loadLib();CLOUD=false;try{recv(JSON.parse(localStorage.mesa3s).s)}catch(e){}bc.postMessage({hello:1});opts();ui();dock();upd();draw();mpr();return}
+  if(VIEW){await loadLib();CLOUD=false;try{recv(JSON.parse(localStorage.mesa3s).s)}catch(e){}bc.postMessage({hello:1,v:VID});opts();ui();dock();upd();draw();mpr();return}
   nuvemRole();sb.rpc('marcar_acesso_mesa',{p_mesa:m.id}).then(()=>{},()=>{});
   await Promise.all([carregarTudo(),loadLib()]);
   if(GER&&!S.scenes.length){const s={id:uid(),n:'Cena 1',maps:[],tok:[],fg:[],walls:[],nt:0,dl:.92,gs:50,gm:1.5,grid:true,fcol:'#000000',fa:.6};S.scenes.push(s);CLOUD=true;await cloudFlush();CLOUD=false}
   const alvo=scene(GER?(localStorage['mesa_cena_'+m.id]||MESA.cena_ativa):MESA.cena_ativa)||(GER?S.scenes[0]:null);
   if(alvo){applyScene(alvo);HS=[snapJ()];if(!S.maps.length&&GER)dkx=true;if(S.maps.length){fit();pedeFit()}}else{esperaJogador(1)}
-  CLOUD=true;ouvir();nuvemPanel();if(window.LAD)LAD.depoisLib();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');await garanteAtiva();
+  CLOUD=true;ouvir();nuvemPanel();if(window.LAD)LAD.depoisLib();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');try{bc.postMessage({ping:1})}catch(e){}await garanteAtiva();
  }catch(e){console.error(e);falta('Erro ao abrir a mesa: '+esc((e&&e.message)||e)+'<br><button onclick="location.reload()">Tentar de novo</button>')}}
 /* cenas, mapas e estado */
 const scene=id=>(S.scenes||[]).find(s=>s.id==id),snapJ=()=>JSON.stringify({t:S.tok,f:S.fg,m:S.maps,n:S.ints||[],l:S.luzes||[],w:S.walls.filter(w=>!w.a)}),upd=()=>{$('undo').disabled=HS.length<2;$('redo').disabled=!RD.length};
@@ -375,9 +379,11 @@ function loadScene(id){const s=scene(id);if(!s)return;applyScene(s);sel=selM=nul
 function ld(j){const o=JSON.parse(j);S.tok=o.t;S.fg=o.f;S.maps=o.m;S.ints=o.n||[];S.luzes=o.l||[];S.walls=[...S.walls.filter(w=>w.a),...(o.w||[])];WV++;sel=selM=null;ui();save();upd();draw()}
 const undo=()=>{if(HS.length>1){RD.push(HS.pop());ld(HS[HS.length-1])}},redo=()=>{if(RD.length){const j=RD.pop();HS.push(j);ld(j)}};
 /* sincronização com a janela do espectador */
-let st=0;const sync=()=>{if(st)return;st=setTimeout(()=>{st=0;const p={s:{cur:S.cur,gs:S.gs,gm:S.gm,grid:S.grid,fg:S.fg,fcol:S.fcol,tok:S.tok,maps:S.maps,ints:S.ints||[],luzes:S.luzes||[],nt:S.nt,dl:S.dl,lg:S.nt?lightsData():[]}};bc.postMessage(p);lsP=p;if(!lsT)lsT=setTimeout(()=>{lsT=0;try{localStorage.mesa3s=JSON.stringify({n:Math.random(),...lsP})}catch(e){}},500)},40)};
+let st=0,ESP=typeof BroadcastChannel=='undefined'?1:0;const sync=()=>{if(st||!ESP)return;st=setTimeout(()=>{st=0;const p={s:{cur:S.cur,gs:S.gs,gm:S.gm,grid:S.grid,fg:S.fg,fcol:S.fcol,tok:S.tok,maps:S.maps,ints:S.ints||[],luzes:S.luzes||[],nt:S.nt,dl:S.dl,lg:S.nt?lightsData():[]}};bc.postMessage(p);lsP=p;if(!lsT)lsT=setTimeout(()=>{lsT=0;try{localStorage.mesa3s=JSON.stringify({n:Math.random(),...lsP})}catch(e){}},500)},40)};
 const recv=async s=>{if(s.cur!==S.cur)autoFit=true;Object.assign(S,s);WV++;if([...s.maps.map(m=>m.i),...(s.ints||[]).map(o=>o.i),...s.tok.flatMap(t=>[t.i,t.di])].some(i=>i&&!LIB.has(i)))await loadLib();draw()};
-bc.onmessage=e=>{if(VIEW&&e.data.s)recv(e.data.s);else if(!VIEW&&e.data.hello)sync()};
+const VID=Math.random().toString(36).slice(2),ESPS=new Set;
+bc.onmessage=e=>{const m=e.data||{};if(VIEW){if(m.s)recv(m.s);else if(m.ping)bc.postMessage({hello:1,v:VID})}else if(m.hello){ESPS.add(m.v||'?');ESP=1;sync()}else if(m.bye){ESPS.delete(m.v||'?');if(!ESPS.size&&typeof BroadcastChannel!='undefined')ESP=0}};
+addEventListener('pagehide',()=>{if(VIEW)try{bc.postMessage({bye:1,v:VID})}catch(e){}});
 addEventListener('storage',e=>{if(VIEW&&e.key=='mesa3s'&&e.newValue)try{recv(JSON.parse(e.newValue).s)}catch(x){}});
 function openView(){const u=location.href.split('#')[0]+'#view',w=window.open(u,'mesaview','width=1100,height=750');if(!w){try{navigator.clipboard.writeText(u)}catch(e){}toast('O navegador bloqueou a nova janela. Permita pop-ups para este arquivo, ou abra o endereço do arquivo com #view no final numa nova aba (link copiado).')}}
 const mrect=m=>{const im=(LIB.get(m.i)||{}).img,ok=im&&im.complete&&im.width;return{x:m.x,y:m.y,w:(ok?(im.lw||im.width):500)*m.s,h:(ok?(im.lh||im.height):500)*m.s}},hit=(r,p)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h,RC=o=>o.s!==undefined?mrect(o):{x:o.x,y:o.y,w:o.z*S.gs,h:o.z*S.gs};
@@ -486,7 +492,9 @@ function items(k,c,q){q=q.toLowerCase();if(k=='scn')return S.scenes.filter(s=>!q
 return[...LIB.values()].filter(i=>i.k==k&&(GER||i.by===ME.id)&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))).sort(srt)}
 const fpath=c=>{const r=[];let q=S.fl.find(x=>x.id==c),n=0;while(q&&n++<6){r.unshift(q);q=S.fl.find(x=>x.id==q.p)}return r};
 const chips=(k,c)=>{if(k=='scn'||!GER)return'';const cur=S.fl.find(q=>q.id==c),sub=S.fl.filter(q=>q.k==k&&(cur?q.p==c:!q.p)),pt=fpath(c);return`<div class=chips><button class="chip ${c?'':'on'}" data-fid="">Todos</button>${pt.map((q,i)=>`<button class="chip ${i==pt.length-1?'on':''}" data-fid=${q.id}>${esc(q.n)}${i==pt.length-1?`<u data-ef=${q.id}>${I('pen')}</u>`:''}</button>`).join('')}${sub.map(q=>`<button class=chip data-fid=${q.id}>${esc(q.n)}</button>`).join('')}<button class=chip data-a=nfold>＋ Pasta</button></div>`};
-function drow(){const c=cf[dk],its=items(dk,c,qs);$('dch').innerHTML=chips(dk,c);$('dr').innerHTML=(dk=='scn'?'<div class="th sc" data-a=nscn>＋ Nova cena</div>':'')+its.map(i=>i.sc?`<div class="th sc ${i.id==S.cur?'cur':''}" data-id=${i.id}>${i.url?`<img draggable=false src=${i.th||i.url}>`:''}<span>${esc(i.n)}</span></div>`:`<div class=th draggable=true data-id=${i.id} title="${esc(i.n)}"><img draggable=false src=${i.th||i.url}></div>`).join('')||'<span class=em>Vazio. Use a janela de mapas ou de tokens para importar.</span>'}
+/* lista só é refeita quando o HTML muda (cada imagem que carrega chama dockQ); imagem fora da tela só carrega quando chega perto */
+function drow(){const c=cf[dk],its=items(dk,c,qs),h1=chips(dk,c),h2=(dk=='scn'?'<div class="th sc" data-a=nscn>＋ Nova cena</div>':'')+its.map(i=>i.sc?`<div class="th sc ${i.id==S.cur?'cur':''}" data-id=${i.id}>${i.url?`<img draggable=false loading=lazy decoding=async src=${i.th||i.url}>`:''}<span>${esc(i.n)}</span></div>`:`<div class=th draggable=true data-id=${i.id} title="${esc(i.n)}"><img draggable=false loading=lazy decoding=async src=${i.th||i.url}></div>`).join('')||'<span class=em>Vazio. Use a janela de mapas ou de tokens para importar.</span>';
+if(drow.a!==h1)$('dch').innerHTML=drow.a=h1;if(drow.b!==h2)$('dr').innerHTML=drow.b=h2}
 function dock(){$('dx').classList.toggle('hid',!dkx);$('dq').classList.toggle('hid',!dsr);$('da').className=dkx?'':'up';$('da').innerHTML=I('chev')+'<span>ASSETS</span>';
 $('dt').innerHTML=C.map(([k,l])=>`<button data-tab=${k} class="${dk==k?'on':''}">${I(k)} ${l}</button>`).join('')+'<button data-a="mgr">Gerenciar</button>';if(dkx)drow();document.documentElement.style.setProperty('--dkh',$('dk').offsetHeight+'px')}
 $('dq').oninput=e=>{qs=e.target.value;drow()};
