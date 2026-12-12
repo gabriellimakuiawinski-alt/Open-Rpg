@@ -34,6 +34,7 @@ ORDEM = [
     "p10_camadas",
     "p11_nevoa_servidor",
     "p12_dialogo",
+    "p13_dock_leve",
 ]
 
 # Módulos do tabletop carregados no fim do <body> (arquivo, versão). Mudou o arquivo? Suba a versão.

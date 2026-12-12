@@ -35,8 +35,10 @@ function lazyImg(r){if(r.k=='aud'||Object.getOwnPropertyDescriptor(r,'img'))retu
   if(!im&&!r.url&&r.lad&&!GER&&window.LAD)return LAD.tela(r)||DUMMY; /* jogador: mapa montado com os pedaços abertos (etapa 30) */
   if(!im&&r.url){im=new Image;im.crossOrigin='anonymous';im.onload=()=>{tentaFit();draw();dockQ();mkThumb(r)};im.onerror=()=>{if(im.crossOrigin){const u=im.src;im.crossOrigin=null;im.src=u}};im.src=r.url}
   return im||DUMMY}})}
-async function signAll(rs){const need=rs.filter(r=>r.path&&!r.url);
- for(let i=0;i<need.length;i+=150){const ch=need.slice(i,i+150);try{const{data,error}=await sb.storage.from(BUCKET).createSignedUrls(ch.map(r=>r.path),86400);if(error||!data)continue;const mp=new Map(data.map(d=>[d.path,d.signedUrl]));ch.forEach(r=>{const u=mp.get(r.path);if(u)r.url=u})}catch(e){}}}
+/* os lotes de 150 links assinados vão juntos (antes eram em fila: biblioteca grande esperava uma ida ao servidor por lote) */
+async function signAll(rs){const need=rs.filter(r=>r.path&&!r.url),lotes=[];
+ for(let i=0;i<need.length;i+=150)lotes.push(need.slice(i,i+150));
+ await Promise.all(lotes.map(async ch=>{try{const{data,error}=await sb.storage.from(BUCKET).createSignedUrls(ch.map(r=>r.path),86400);if(error||!data)return;const mp=new Map(data.map(d=>[d.path,d.signedUrl]));ch.forEach(r=>{const u=mp.get(r.path);if(u)r.url=u})}catch(e){}}))}
 async function loadLib(){if(!MESA)return;const{data,error}=await sb.from('arquivos').select('*').eq('mesa_id',MESA.id);
  if(error){nerr(error,'Erro ao carregar a biblioteca');return}
  const ids=new Set(data.map(a=>a.id));LIB.forEach((v,k)=>{if(!ids.has(k)&&!v._pend)LIB.delete(k)});
@@ -87,8 +89,10 @@ function snapLast(){LAST.s.clear();LAST.m.clear();LAST.t.clear();LAST.f.clear();
 
 /* ---------- carregar dados da mesa ---------- */
 async function carregarTudo(keep){
- if(MESA.campanha_id&&SISM===undefined){try{const q=await sb.from('campanhas').select('*').eq('id',MESA.campanha_id);SISM=(q.data&&q.data[0]&&q.data[0].sistema)||null}catch(e){SISM=null}}
+ /* o sistema da campanha é pedido junto com cenas, pastas e fichas (antes era uma ida ao servidor a mais, em fila; e só a coluna que importa, sem o config) */
+ const pSis=(MESA.campanha_id&&SISM===undefined)?Promise.resolve(sb.from('campanhas').select('sistema').eq('id',MESA.campanha_id)).then(q=>{SISM=(q.data&&q.data[0]&&q.data[0].sistema)||null},()=>{SISM=null}):null;
  const[c,pa,pe]=await Promise.all([sb.from('cenas').select('*').eq('mesa_id',MESA.id).order('ordem').order('criado_em'),sb.from('pastas').select('*').eq('mesa_id',MESA.id),(MESA.campanha_id?sb.from('personagens').select('id,user_id,nome,npc,privada,dados').eq('campanha_id',MESA.campanha_id):Promise.resolve({data:[]}))]);
+ if(pSis)await pSis;
  if(c.error)throw c.error;
  PERS=new Map((pe.data||[]).map(p=>[p.id,{...p,inv:(p.dados||{}).inv}]));
  const ids=c.data.map(x=>x.id);let mp={data:[]},tk={data:[]};
@@ -240,11 +244,11 @@ async function nuvemMain(){
   if(!m&&ms.data.length==1)m=ms.data[0];
   if(!m){if(VIEW)return falta('Abra primeiro o tabletop e escolha a mesa.');location.replace('index.html');return}
   localStorage.mesa_atual=m.id;MESA=m;ROLE=(mb.data.find(x=>x.mesa_id==m.id)||{}).papel||'jogador';GER=ROLE!='jogador';DONO=ROLE=='mestre';
-  if(VIEW){await loadLib();CLOUD=false;try{recv(JSON.parse(localStorage.mesa3s).s)}catch(e){}bc.postMessage({hello:1});opts();ui();dock();upd();draw();mpr();return}
+  if(VIEW){await loadLib();CLOUD=false;try{recv(JSON.parse(localStorage.mesa3s).s)}catch(e){}bc.postMessage({hello:1,v:VID});opts();ui();dock();upd();draw();mpr();return}
   nuvemRole();sb.rpc('marcar_acesso_mesa',{p_mesa:m.id}).then(()=>{},()=>{});
   await Promise.all([carregarTudo(),loadLib()]);
   if(GER&&!S.scenes.length){const s={id:uid(),n:'Cena 1',maps:[],tok:[],fg:[],walls:[],nt:0,dl:.92,gs:50,gm:1.5,grid:true,fcol:'#000000',fa:.6};S.scenes.push(s);CLOUD=true;await cloudFlush();CLOUD=false}
   const alvo=scene(GER?(localStorage['mesa_cena_'+m.id]||MESA.cena_ativa):MESA.cena_ativa)||(GER?S.scenes[0]:null);
   if(alvo){applyScene(alvo);HS=[snapJ()];if(!S.maps.length&&GER)dkx=true;if(S.maps.length){fit();pedeFit()}}else{esperaJogador(1)}
-  CLOUD=true;ouvir();nuvemPanel();if(window.LAD)LAD.depoisLib();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');await garanteAtiva();
+  CLOUD=true;ouvir();nuvemPanel();if(window.LAD)LAD.depoisLib();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');try{bc.postMessage({ping:1})}catch(e){}await garanteAtiva();
  }catch(e){console.error(e);falta('Erro ao abrir a mesa: '+esc((e&&e.message)||e)+'<br><button onclick="location.reload()">Tentar de novo</button>')}}

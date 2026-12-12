@@ -19,6 +19,14 @@ with sync_playwright() as p:
     # ligar com fio
     pj.click('#blig');pj.locator('.c').nth(0).click();pj.locator('.c').nth(1).click();pj.wait_for_timeout(600)
     chk("fio criado entre as duas",q("select to_jsonb(count(*)) from public.quadro_ligacoes")==1 and pj.locator('#fios line').count()==1)
+    # o fio acompanha o papel arrastado (12/12/2026: ao arrastar só os fios ligados ao papel são atualizados)
+    FIO="(()=>{const l=LIG[0],c=id=>{const e=document.querySelector('.c[data-id=\"'+id+'\"]');return[e.offsetLeft+e.offsetWidth/2,e.offsetTop+6]},a=c(l.de),b=c(l.para),n=document.querySelector('#fios line');return Math.abs(+n.getAttribute('x1')-a[0])<.51&&Math.abs(+n.getAttribute('y1')-a[1])<.51&&Math.abs(+n.getAttribute('x2')-b[0])<.51&&Math.abs(+n.getAttribute('y2')-b[1])<.51})()"
+    b1=pj.locator('.c').nth(1).bounding_box()
+    pj.mouse.move(b1['x']+40,b1['y']+30);pj.mouse.down();pj.mouse.move(b1['x']+90,b1['y']+160,steps=7);pj.mouse.up();pj.wait_for_timeout(700)
+    chk("depois de arrastar um papel, o fio liga os centros dos dois",pj.evaluate(FIO))
+    b2=pj.locator('.c').nth(0).bounding_box()
+    pj.mouse.move(b2['x']+40,b2['y']+30);pj.mouse.down();pj.mouse.move(b2['x']-30,b2['y']+80,steps=7);pj.mouse.up();pj.wait_for_timeout(700)
+    chk("e também ao arrastar o outro papel",pj.evaluate(FIO))
     # outro jogador vê; mestre esconde
     pk=abre_pg(b,'K','quadro.html?camp='+CID,w=1100,h=800);pk.wait_for_timeout(1800)
     chk("outro jogador vê as cartas",pk.locator('.c').count()==2)
