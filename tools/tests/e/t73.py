@@ -45,7 +45,7 @@ with sync_playwright() as p:
     # alguém entra
     pg.evaluate("__fazRemoto('00000003-a-remoto1')")
     J=dict(u=U['J'],canal=geral,sessao='sessRemotoJ1',a='00000003-a-remoto1',mudo=False,surdo=False)
-    presenca(pg,[J]);pg.wait_for_function(f"Chamada.estado().remotos.includes('{U['J']}')",timeout=10000)
+    presenca(pg,[J]);pg.wait_for_function(f"Chamada.estado().remotos.includes('{U['J']}|a')",timeout=10000)
     chk("puxou o áudio de quem entrou (puxar + renegociar)",pg.evaluate("__sfu.ops.includes('puxar')&&__sfu.ops.includes('renegociar')"))
     chk("J aparece no canal",pg.locator(f'[data-quem="{geral}"] .pessoa[data-u="{U["J"]}"]').count()==1)
     pg.wait_for_function(f"document.querySelector('.pessoa[data-u=\"{U['J']}\"]').classList.contains('fala')",timeout=8000)

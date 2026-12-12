@@ -41,7 +41,7 @@ MODULOS = [
     ("sistemas.js", 10), ("sfl-dados.js", 4), ("sfl-regras.js", 3), ("sfl-motor.js", 1), ("mesa-sfl.js", 2), ("mesa-fx.js", 11), ("mesa-musica.js", 11), ("mesa-dados.js", 10),
     ("mesa-presenca.js", 2), ("mesa-area.js", 1), ("mesa-camera.js", 1), ("mesa-historico.js", 1),
     ("mesa-ficha.js", 3), ("mesa-notas.js", 11), ("mesa-interior.js", 5), ("mesa-luzes.js", 3),
-    ("mesa-exportar.js", 10), ("mesa-restaurar.js", 1), ("mesa-ambiente.js", 2), ("mesa-cinema.js", 2), ("mesa-camadas.js", 2), ("tutorial.js", 1), ("mesa-janelas.js", 1), ("mesa-ladrilhos.js", 1),
+    ("mesa-exportar.js", 10), ("mesa-restaurar.js", 1), ("mesa-ambiente.js", 2), ("mesa-cinema.js", 2), ("mesa-camadas.js", 2), ("tutorial.js", 1), ("mesa-janelas.js", 1), ("mesa-ladrilhos.js", 1), ("mesa-voz.js", 1),
 ]
 
 
