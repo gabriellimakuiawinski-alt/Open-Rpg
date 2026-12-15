@@ -2130,6 +2130,14 @@ const SOUTH_LANES=[
   ...[50,155,205,360,525,590,745,795,1045,1190,1300,1360].map(px=>[[[px,lerpY(C0_PTS,px)],[px+7,790],[px-6,880],[px+3,lerpY(L107_PTS,px+3)]],8,'terra']),
   [[[310,807],[315,850],[305,897]],8,'terra']
 ];
+/* v11: o estádio ocupa o antigo quarteirão da pista. As ruas 225 e 315 voltam a atravessar (estavam cortadas), a 270 vira a avenida de acesso
+   (sul: ao estacionamento; norte: ao portão) e duas vias de serviço ligam o estacionamento às ruas do lado. */
+{const yN=px=>lerpY([[150,435],[280,440],[400,440]],px),yS=px=>lerpY([[150,545],[280,550],[410,550]],px);
+ for(const px of [225,315])RUAS.push([[[px,yN(px)],[px,yS(px)]],9,'rua']);
+ RUAS.push([[[270,yS(270)],[270,494.5]],12,'rua']);
+ RUAS.push([[[270,yN(270)],[270,448]],9,'rua']);
+ RUAS.push([[[315,490],[304,490]],8,'rua']);
+ RUAS.push([[[225,490],[250,490]],8,'rua']);}
 RUAS.push(...SOUTH_COLLECTORS,...SOUTH_LANES);
 function reserveSouthRoads(){
   // Every street (and the stone paths of the old town) keeps a clear band for its sidewalks.
@@ -3241,7 +3249,7 @@ function createStadium(){
   const FX=100,Z0=98,Z1=138;
   const pad=new THREE.Mesh(new THREE.PlaneGeometry(2*FX,Z1-Z0),BM.gravel);pad.rotation.x=-Math.PI/2;pad.position.set(0,.03,(Z0+Z1)/2);pad.receiveShadow=true;perim.add(pad);
   {
-    const FH=2.6,sides=[[-FX,Z1,FX,Z1],[-FX,Z0,-FX,Z1],[FX,Z0,FX,Z1],[-FX,Z0,-3,Z0],[3,Z0,FX,Z0]];
+    const FH=2.6,sides=[[-FX,Z1,-34,Z1],[-26,Z1,FX,Z1],[-FX,Z0,-FX,114],[-FX,122,-FX,Z1],[FX,Z0,FX,114],[FX,122,FX,Z1],[-FX,Z0,-3,Z0],[3,Z0,FX,Z0]];
     const pos=[],uv=[];
     sides.forEach(s=>{const L=Math.hypot(s[2]-s[0],s[3]-s[1]),u=L/1.2,vv=FH/1.2;
       pos.push(s[0],0,s[1],s[2],0,s[3],s[2],FH,s[3],s[0],0,s[1],s[2],FH,s[3],s[0],FH,s[1]);uv.push(0,0,u,0,u,vv,0,0,u,vv,0,vv)});
@@ -3257,6 +3265,8 @@ function createStadium(){
       bx(lf,2.9,2.4,.08,BM.dkm,0,1.3,0);bx(lf,3.1,.12,.12,BM.dkm,0,2.5,0);
       const d1=bx(lf,3.6,.07,.07,BM.dkm,0,1.3,0);d1.rotation.z=.68;const d2=bx(lf,3.6,.07,.07,BM.dkm,0,1.3,0);d2.rotation.z=-.68;perim.add(lf)});
     [-3,3].forEach(x=>cyl(perim,.2,3.2,BM.dkm,x,1.6,Z0,8));
+    [[-34,Z1],[-26,Z1],[-FX,114],[-FX,122],[FX,114],[FX,122]].forEach(([x,z])=>cyl(perim,.2,3.2,BM.dkm,x,1.6,z,8));
+    bagWall(-40,Z1+3,0,6,4);bagWall(-20,Z1+3,0,6,4);
   }
   /* guarita e bunker de sacos no portão do estacionamento */
   bagWall(-8,Z0+4.5,0,6,4);bagWall(8,Z0+4.5,0,6,4);bagWall(-11,Z0+2,Math.PI/2,4,3);bagWall(11,Z0+2,Math.PI/2,4,3);
@@ -5147,6 +5157,8 @@ function makeRoads(){
   bays.mesh(new THREE.MeshStandardMaterial({color:0x9e9273,side:THREE.DoubleSide}),3.6);
   // v11: estádio no lugar da pista de atletismo da escola
   v11Estadio();
+  if(V11.amc){const x=V11.amc.group.position.x,z=V11.amc.group.position.z;{const tex=ROADTEX.pedra.clone();tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(6,6);tex.needsUpdate=true;
+   const disk=new THREE.Mesh(new THREE.CircleGeometry(34,40).rotateX(-Math.PI/2),roadMat(tex));disk.position.set(x,H(x,z)+.5,z);disk.renderOrder=3.1;disk.receiveShadow=true;disk.name='v11-torre-praca';scene.add(disk)}}
   // praça calçada no alto do morro
   {const [x,z]=W(650,195);const tex=ROADTEX.pedra.clone();tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(9,9);tex.needsUpdate=true;
     const disk=new THREE.Mesh(new THREE.CircleGeometry(54,48).rotateX(-Math.PI/2),roadMat(tex));disk.position.set(x,H(x,z)+.55,z);disk.renderOrder=3.2;disk.receiveShadow=true;scene.add(disk)}
