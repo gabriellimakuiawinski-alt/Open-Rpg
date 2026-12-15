@@ -11,7 +11,8 @@ const CATFAM=[
  [[1.5,1.02,1.1],[1.4,1.12,1.32],[1.46,.96,.96]],
  [[.88,.88,.94],[.74,.76,.82],[.96,.94,.9]]];
 const CATMAX={c01:2,c02:3,c07:2,c09:2,c10:3,c13:2,c18:2,c06:5,r06:2,r15:3};
-const CATWEAR=new Set(['c04','c06','c10','c12','c14','c16','r01','r02','r07','r09','r10','r14']);
+// nível de degradação de cada prédio, sorteado individualmente: 0 conservado, 1 abandonado, 2 muito castigado, 3 ruína
+function catLv(p){const r=catR();return r<(p?.[0]??.16)?0:r<(p?.[1]??.46)?1:r<(p?.[2]??.78)?2:3}
 function catEscolher(sw,sd,o={}){
   const minS=o.minS??.74,maxS=o.maxS??1.12,L=[];
   for(const m of V12.MODELOS){
@@ -33,8 +34,8 @@ function catColocar(id,rot,s,x,z,a,d,o={}){
   const [mw,md,mh]=CATM[id],fw=(rot?md:mw)*s,fd=(rot?mw:md)*s;
   if(!o.semOk&&!okRect(x,z,fw+1,fd+1,a,d))return false;
   const y=catAltura(x,z,a,fw,fd)+(o.y0||0)-.12;
-  const wear=o.wear??(CATWEAR.has(id)&&catR()<(o.pw??.2)?1:0);
-  V12.colocar(id,wear,x,y,z,a+(rot?Math.PI/2:0)+(o.vira?Math.PI:0),s,o.tint||[1,1,1],d);
+  const lv=o.lv??catLv(o.pl);
+  V12.colocar(id,lv,x,y,z,a+(rot?Math.PI/2:0)+(o.vira?Math.PI:0),s,o.tint||[1,1,1],d,Math.floor(catR()*4294967296));
   CATU[id]=(CATU[id]||0)+1;if(!o.semOk)markOcc(x,z,fw,fd,a);return true}
 /* conjunto: o mesmo modelo repetido com cores diferentes */
 function catCluster(sw,sd,o={}){const c=catEscolher(sw,sd,o);if(!c)return null;c.fam=catR()<.15?0:1+Math.floor(catR()*(CATFAM.length-1));c.off=Math.floor(catR()*4);c.n=0;return c}
