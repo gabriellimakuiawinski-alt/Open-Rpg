@@ -42,3 +42,10 @@ Lore: cofre `SFL` (pastas `Facções/` e `Mundo/`). Tudo no `cidade.html`, bloco
 - **Teste**: `tools/tests/e/t65.py` (abre o mapa com backend simulado; locais e zonas novos, segredos fora da versão pública, interruptor de territórios, jogador, migração).
 - **Rampa do portão (07/12/2026)**: o Centro Histórico fica ~30 m acima da avenida. `H()` agora é `Hbase()` + a rampa `RAMPA` (176 m, ~17%): a Pärnu maantee sobe em aterro reto até o portão da muralha, com laje, muros de arrimo, parapeito e postes (`v9Rampa`). A rampa termina antes da rua da py 300, então nenhuma rua fica bloqueada.
 - **Sem destaque ao passar o mouse e botão "Esconder tudo" (07/12/2026)**: o bairro não fica mais azul com o mouse em cima (só ao clicar). Botão "Esconder tudo" (canto de baixo à esquerda; no celular, canto de cima à direita; tecla O) some com painéis, nomes, zonas e bordas; "Mostrar tudo" volta (`v9SetLimpo`, classe `body.limpo`).
+
+## Pacote v11 — estádio e Torre da AMC em 3D (14/12/2026)
+Tudo no `cidade.html`, bloco `V11` (antes de "Centro Comercial"; sem SQL novo). Modelos feitos antes como artefatos e embutidos em funções `createStadium()` e `createAMC()`.
+- **Estádio** (`v11Estadio`): substitui a pista de atletismo da escola. Versão "base de facção", paleta azul/amarelo. Fica sobre uma plataforma plana: `H(x,z)` agora passa por `v11Pad` (nivela ~230×212 m e suaviza 55 m em volta; `H0` é a altura antiga). De noite só materiais emissivos (`v11Noite`), **sem PointLight/SpotLight** (pesaria em todos os materiais da cidade). Animação em `v11Frame`.
+- **Torre da AMC** (`v11Torre`): substitui `tower(712,330,...)` no `genComercial`, escala 0,6 (raio do pódio ≈25 m, cabe no `markDisk` do local; ~178 m de altura). Sem nenhuma luz (janelas e antena apagadas). Detalhes: base e 3 primeiros andares quase intactos, 3 explosões, abandono antigo com ferrugem e pouca vegetação, interiores, ar-condicionado, tubulações, passarelas e letreiros.
+- O three embutido é enxuto: não tem `CubeTexture` nem `Object3D`; os modelos usam `Group`, sem `envMap` e metalness ≤ 0,2.
+- Peso: ~90 KB a mais no `cidade.html`; sem LOD (se o celular pesar, reduzir pelo `set()` dos modelos).
