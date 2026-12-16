@@ -374,6 +374,9 @@ async function carregar(){
 const meuPapel=c=>{const x=S.cm.find(m=>m.campanha_id==c&&m.user_id==ME.id);return x?x.papel:null},
 papelMesa=m=>{const x=S.mb.find(b=>b.mesa_id==m);return x?x.papel:null},
 campDe=id=>S.camps.find(c=>c.id==id),
+// ficha de NPC de campanha que eu mestro fica só na Central do mestre (aba NPCs)
+naCentral=f=>!!(f.npc&&f.campanha_id&&meuPapel(f.campanha_id)=='mestre'),
+fichasDe=id=>S.fichas.filter(f=>f.campanha_id==id&&!naCentral(f)),
 ultima=()=>{let best=null;for(const b of S.mb)if(b.ultimo_acesso&&(!best||b.ultimo_acesso>best.ultimo_acesso))best=b;return best?{...best,mesa:S.mesas.find(m=>m.id==best.mesa_id)}:null};
 
 /* miniatura do mapa da cena ativa, na polaroid (melhor esforço: se falhar, fica o desenho) */
@@ -403,7 +406,7 @@ function htmlHero(){
 <figure class="polaroid fita" style="margin:0">${foto}</figure></div><i class="mancha"></i></a>`}
 
 function htmlCamps(){
-  const l=S.camps.map(c=>{const n=S.cm.filter(m=>m.campanha_id==c.id).length,nm=S.mesas.filter(m=>m.campanha_id==c.id).length,nf=S.fichas.filter(f=>f.campanha_id==c.id).length;
+  const l=S.camps.map(c=>{const n=S.cm.filter(m=>m.campanha_id==c.id).length,nm=S.mesas.filter(m=>m.campanha_id==c.id).length,nf=fichasDe(c.id).length;
     return`<a class="camp" href="#/c/${c.id}"><span class="aba-pasta">Campanha</span><span class="etq">${esc(PAPEL[meuPapel(c.id)]||'')}</span><div class="c"><b>${esc(c.nome)}</b><small>${plural(n,'pessoa','pessoas')} · ${plural(nm,'mesa','mesas')}</small><small>${plural(nf,'ficha','fichas')}</small></div>${meuPapel(c.id)=='mestre'?`<button class="mini exc" data-del="camp" data-id="${c.id}" title="Excluir">Excluir</button>`:''}</a>`}).join('');
   return l?`<div class="grade">${l}</div>`:`<div class="vazia"><b>Nenhuma campanha ainda</b>Crie uma para reunir seu grupo e as fichas, ou entre com o código que o mestre te passou.</div>`}
 
@@ -426,11 +429,11 @@ function cartaoFicha(f){
   return`<a class="fch fichario pin" href="ficha.html?id=${f.id}"><div class="top"><b>${esc(f.nome||'Sem nome')}</b><span class="sel2">${f.npc?'<span class="npc">NPC</span>':''}${f.privada?'<span>privada</span>':''}</span></div>${sub?`<div class="sub">${esc(sub)}</div>`:''}${barras(f)}${f.user_id==ME.id?`<button class="mini exc" data-del="ficha" data-id="${f.id}" title="Excluir">Excluir</button>`:''}</a>`}
 
 function htmlMinhasFichas(){
-  const fs=S.fichas.filter(f=>f.user_id==ME.id);
+  const fs=S.fichas.filter(f=>f.user_id==ME.id&&!naCentral(f));
   return fs.length?`<div class="fichas">${fs.map(cartaoFicha).join('')}</div>`:`<div class="vazia"><b>Nenhuma ficha ainda</b>Crie o seu personagem para jogar. Você pode colocá-lo numa campanha depois.</div>`}
 
 function renderHome(){
-  const nc=S.camps.length,nm=S.mesas.length,nf=S.fichas.filter(f=>f.user_id==ME.id).length;
+  const nc=S.camps.length,nm=S.mesas.length,nf=S.fichas.filter(f=>f.user_id==ME.id&&!naCentral(f)).length;
   return`${topo()}
 <div class="ola"><h1>${saudacao()}, ${esc(ME.nome.split(' ')[0])}.<svg class="risco" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 9C60 2 120 14 180 6S280 10 298 4"/></svg></h1><p>${nc||nm?plural(nc,'campanha','campanhas')+' · '+plural(nm,'mesa','mesas')+' · '+plural(nf,'ficha','fichas'):'Vamos montar sua primeira mesa.'}</p></div>
 ${htmlHero()}
@@ -447,11 +450,11 @@ ${htmlHero()}
 <section><div class="titulo"><h2>Suas fichas</h2><span class="chip">${nf}</span></div>${htmlMinhasFichas()}</section>`}
 
 function abaFichas(c,pp){
-  const fs=S.fichas.filter(f=>f.campanha_id==c.id);
+  const fs=fichasDe(c.id);
   const donos=[...new Set(fs.map(f=>f.user_id))].sort((a,b)=>a==ME.id?-1:b==ME.id?1:(S.nomes[a]||'').localeCompare(S.nomes[b]||''));
   const corpo=donos.map(d=>{const mine=fs.filter(f=>f.user_id==d),nm=nomeEm(c.id,d)||'Jogador';
     return`<div class="dono"><span class="av">${esc(ini(nm))}</span>${esc(nm)}${d==ME.id?' <small>(você)</small>':''}<small>${plural(mine.length,'ficha','fichas')}</small></div><div class="fichas">${mine.map(cartaoFicha).join('')}</div>`}).join('');
-  return`<div class="acoes"><button class="btn" data-a="novaFicha" data-c="${c.id}">Criar ficha nesta campanha</button></div>`+
+  return`<div class="acoes"><button class="btn" data-a="novaFicha" data-c="${c.id}">Criar ficha nesta campanha</button>${pp=='mestre'?`<a class="btn papel-b" href="mestre.html?camp=${c.id}&aba=npc">Fichas de NPC</a>`:''}</div>`+
   (corpo||`<div class="vazia" style="margin-top:14px;color:var(--tinta2);border-color:#0003"><b style="color:var(--tinta)">Nenhuma ficha aqui ainda</b>As fichas dos jogadores desta campanha aparecem juntas nesta tela.</div>`)}
 
 
@@ -530,7 +533,7 @@ ${edit?`<select data-papel data-u="${m.user_id}" aria-label="Papel de ${esc(nm)}
 function renderCamp(id){
   const c=campDe(id),pp=meuPapel(id);
   if(!c||!pp)return`${topo()}<a class="volta" href="#/">${IC.volta}Início</a><div class="vazia"><b>Campanha não encontrada</b>Ela pode ter sido excluída, ou você saiu dela.</div>`;
-  const nf=S.fichas.filter(f=>f.campanha_id==id).length,nm=S.mesas.filter(m=>m.campanha_id==id).length,ng=S.cm.filter(m=>m.campanha_id==id).length;
+  const nf=fichasDe(id).length,nm=S.mesas.filter(m=>m.campanha_id==id).length,ng=S.cm.filter(m=>m.campanha_id==id).length;
   const gere=pp=='mestre'||pp=='admin',np=S.pedidos.filter(x=>x.campanha_id==id&&x.estado=='pendente').length;
   const A=[['fichas','Fichas',nf],['mesas','Mesas',nm],['grupo','Grupo',ng]];if(gere)A.push(['pedidos','Pedidos',np]);if(pp=='mestre')A.push(['combate','Combate','']);if(aba=='pedidos'&&!gere)aba='fichas';if(aba=='combate'&&pp!='mestre')aba='fichas';
   const corpo=aba=='mesas'?abaMesas(c,pp):aba=='grupo'?abaGrupo(c,pp):aba=='pedidos'?abaPedidos(c):aba=='combate'?abaCombate(c):abaFichas(c,pp);

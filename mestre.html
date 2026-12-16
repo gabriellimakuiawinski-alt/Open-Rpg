@@ -29,6 +29,7 @@ input.busca{background:#0003;color:var(--giz2);border:1px solid #ffffff22;border
 .linha-tempo{list-style:none;margin:0;padding:0 0 0 14px;border-left:1px solid #ffffff44;display:flex;flex-direction:column;gap:10px}
 .linha-tempo li{position:relative}.linha-tempo li::before{content:'';position:absolute;left:-22px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--papel3)}.linha-tempo li.passado::before{background:#6b6b6b}.linha-tempo li.hoje-ev::before{background:var(--carimbo)}
 .atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.atalhos a{display:block;background:var(--papel3);color:var(--tinta);padding:14px;border-radius:4px;text-decoration:none;font:400 15px var(--maq)}.atalhos a small{display:block;font:400 12px var(--corpo);color:var(--tinta2);margin-top:4px}
+.solta{cursor:default}.solta .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.abrir{display:inline-block;background:var(--carimbo);color:var(--papel2);border-radius:4px;padding:9px 13px;font:400 14px var(--maq);text-decoration:none;box-shadow:0 3px 0 var(--carimbo-sombra)}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;transition:transform .35s;z-index:30;max-width:92vw}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
 .vazio{padding:24px;border:1px solid #ffffff1a;background-color:#ffffff07;border-radius:4px;text-align:center;opacity:.9}
@@ -51,8 +52,8 @@ const CAMPOS={
   npc:[['titulo','Nome','text'],['quem','Quem é','area'],['local','Onde está','text'],['faccao','Grupo ou facção','text'],['estado','Situação','sel',['vivo','morto','desaparecido','desconhecido']],['relacao','Com o grupo','sel',['aliado','neutro','hostil','desconhecido']],['segredo','Segredo','area'],['ficha','Ficha de NPC ligada','ficha']],
   nota:[['titulo','Título','text'],['texto','Anotação','area']],
   evento:[['titulo','Evento','text'],['dia','Dia no jogo (ex.: 14/03/2024)','text'],['descricao','Descrição','area']]};
-let ME=null,CAMP=null,ITENS=[],FICHAS=[],ABA='sessao',Q='',ED=null,tt;
-try{ABA=localStorage.getItem('mestre_aba')||'sessao'}catch(e){}
+let mudou=false,ME=null,CAMP=null,ITENS=[],FICHAS=[],ABA='sessao',Q='',ED=null,tt;
+try{ABA=new URLSearchParams(location.search).get('aba')||localStorage.getItem('mestre_aba')||'sessao'}catch(e){}
 if(!ABAS.some(a=>a[0]==ABA))ABA='sessao';
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),4500)}
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -99,9 +100,10 @@ function desenha(){
 function linhaTempo(L){const h=diaN((CAMP.config||{}).hojeJogo);
   return`<ul class="linha-tempo">${L.map(it=>{const n=diaN(D(it).dia),cl=h==null||n==null?'':n<h?'passado':n==h?'hoje-ev':'';return`<li class="${cl}">${cartao(it)}</li>`}).join('')}</ul>`}
 function fichasSoltas(){
-  const ligadas=new Set(ITENS.filter(i=>i.tipo=='npc').map(i=>D(i).ficha).filter(Boolean)),L=FICHAS.filter(f=>!ligadas.has(f.id));
+  const ligadas=new Set(ITENS.filter(i=>i.tipo=='npc').map(i=>D(i).ficha).filter(Boolean)),L=FICHAS.filter(f=>!ligadas.has(f.id)&&(!Q||norm(f.nome).includes(norm(Q))));
   if(!L.length)return'';
-  return`<h3 style="font:400 16px var(--maq);margin:22px 0 8px">Fichas de NPC ainda fora da enciclopédia</h3><div class="lista">${L.map(f=>`<button class="en" data-dafich="${f.id}"><b>${esc(f.nome||'(sem nome)')}</b><small>Adicionar à enciclopédia</small></button>`).join('')}</div>`}
+  return`<h3 style="font:400 16px var(--maq);margin:22px 0 8px">Fichas de NPC ainda fora da enciclopédia</h3><div class="lista">${L.map(f=>`<div class="en solta"><b>${esc(f.nome||'(sem nome)')}</b><span class="ac"><a class="abrir" href="${urlFicha(f.id)}">Abrir ficha</a><button data-dafich="${f.id}">Adicionar à enciclopédia</button></span></div>`).join('')}</div>`}
+const urlFicha=id=>'ficha.html?id='+encodeURIComponent(id);
 
 // ---------- editor ----------
 function campo(k,lab,tipo,op,v){
@@ -110,9 +112,10 @@ function campo(k,lab,tipo,op,v){
   if(tipo=='ficha')return`<label>${lab}<select data-c="${k}"><option value="">Nenhuma</option>${FICHAS.map(f=>`<option value="${f.id}" ${f.id==v?'selected':''}>${esc(f.nome||'(sem nome)')}</option>`).join('')}</select></label>`;
   return`<label>${lab}<input data-c="${k}" type="${tipo=='date'?'date':'text'}" maxlength="300" value="${esc(v||'')}"></label>`}
 function abrir(it,pre){
+  mudou=false;
   ED=it?{...it,dados:{...D(it)}}:{id:null,tipo:ABA,titulo:'',dados:{...(pre||{})}};
   const F=CAMPOS[ED.tipo],o=document.createElement('div');o.id='md';
-  o.innerHTML=`<div class="mb" role="dialog" aria-label="${esc(NOVO[ED.tipo])}"><h3>${ED.id?'Editar':esc(NOVO[ED.tipo])}</h3>${F.map(([k,l,t,op])=>campo(k,l,t,op,k=='titulo'?ED.titulo:ED.dados[k])).join('')}${ED.tipo=='npc'?'<p class="m">Só você vê tudo o que está aqui, inclusive o segredo.</p>':''}<div class="bt">${ED.id?'<button class="perigo" data-a="apagar">Apagar</button>':''}<span style="flex:1"></span><button data-a="fechar">Cancelar</button><button class="on" data-a="salvar">Salvar</button></div></div>`;
+  o.innerHTML=`<div class="mb" role="dialog" aria-label="${esc(NOVO[ED.tipo])}"><h3>${ED.id?'Editar':esc(NOVO[ED.tipo])}</h3>${ED.tipo=='npc'?`<button class="on" id="abrirf" data-a="abrirficha" ${FICHAS.some(f=>f.id==ED.dados.ficha)?'':'hidden'}>Abrir ficha</button>`:''}${F.map(([k,l,t,op])=>campo(k,l,t,op,k=='titulo'?ED.titulo:ED.dados[k])).join('')}${ED.tipo=='npc'?'<p class="m">Só você vê tudo o que está aqui, inclusive o segredo.</p>':''}<div class="bt">${ED.id?'<button class="perigo" data-a="apagar">Apagar</button>':''}<span style="flex:1"></span><button data-a="fechar">Cancelar</button><button class="on" data-a="salvar">Salvar</button></div></div>`;
   document.body.append(o);const f=o.querySelector('[data-c=titulo]');if(f&&!ED.id)f.focus()}
 function fechar(){const o=$('#md');if(o)o.remove();ED=null}
 async function salvar(){
@@ -126,6 +129,12 @@ async function salvar(){
   const n=(r.data||[])[0];if(!n){toast('Sem permissão.');return}
   const i=ITENS.findIndex(x=>x.id==n.id);if(i>=0)ITENS[i]=n;else ITENS.push(n);
   fechar();desenha();toast('Salvo.')}
+// abre a ficha escolhida no NPC; se a pessoa mexeu em algo, salva antes para não perder
+async function abrirFicha(){
+  const o=$('#md'),sel=o&&o.querySelector('[data-c=ficha]');if(!sel||!sel.value)return;
+  const url=urlFicha(sel.value);
+  if(mudou){if(!ED.id){toast('Salve o NPC antes de abrir a ficha.');return}await salvar();if(ED)return}
+  location.href=url}
 async function apagar(){
   if(!ED||!ED.id||!await pergunta({titulo:'Apagar',texto:'Apagar "'+ED.titulo+'"? Não dá para desfazer.',sim:'Apagar'}))return;
   const r=await db.from('mestre_entradas').delete().eq('id',ED.id).select('id');
@@ -170,9 +179,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.ed){abrir(ITENS.find(x=>x.id==b.dataset.ed));return}
   if(b.dataset.dafich){const f=FICHAS.find(x=>x.id==b.dataset.dafich);if(f){ABA='npc';abrir(null,{ficha:f.id});const i=$('#md [data-c=titulo]');if(i)i.value=f.nome||''}return}
   const a=b.dataset.a;
-  if(a=='novo')abrir(null);else if(a=='fechar')fechar();else if(a=='salvar')salvar();else if(a=='apagar')apagar();else if(a=='hoje')salvarHoje();else if(a=='exportar')exportar();else if(a=='importar'){let i=document.getElementById('imp');if(!i){i=document.createElement('input');i.type='file';i.id='imp';i.accept='.json,application/json';i.hidden=true;document.body.append(i);i.onchange=()=>{const f=i.files&&i.files[0];i.value='';if(f)importar(f)}}i.click()}});
+  if(a=='novo')abrir(null);else if(a=='fechar')fechar();else if(a=='salvar')salvar();else if(a=='abrirficha')abrirFicha();else if(a=='apagar')apagar();else if(a=='hoje')salvarHoje();else if(a=='exportar')exportar();else if(a=='importar'){let i=document.getElementById('imp');if(!i){i=document.createElement('input');i.type='file';i.id='imp';i.accept='.json,application/json';i.hidden=true;document.body.append(i);i.onchange=()=>{const f=i.files&&i.files[0];i.value='';if(f)importar(f)}}i.click()}});
 document.addEventListener('change',e=>{const p=e.target.dataset&&e.target.dataset.passo;if(p){const[id,i]=p.split(':');passo(id,+i,e.target.checked)}});
-document.addEventListener('input',e=>{if(e.target.id=='q'){Q=e.target.value;desenha()}});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#md')){mudou=true;if(e.target.dataset.c=='ficha')$('#abrirf').hidden=!e.target.value}if(e.target.id=='q'){Q=e.target.value;desenha()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#md'))fechar()});
 
 (async()=>{

@@ -33,6 +33,7 @@ with sync_playwright() as p:
     # NPC: ficha solta aparece e vira entrada
     pg.click('[data-aba=npc]');pg.wait_for_timeout(200)
     chk("ficha de NPC fora da enciclopédia aparece",'Velho Bibliotecário' in pg.inner_text('#app'))
+    chk("ficha solta tem Abrir ficha",pg.get_attribute('#app a.abrir','href')=='ficha.html?id='+NPC)
     pg.click(f'[data-dafich="{NPC}"]');pg.wait_for_timeout(200)
     chk("editor já vem com nome e ficha",pg.input_value('#md [data-c=titulo]')=='Velho Bibliotecário' and pg.input_value('#md [data-c=ficha]')==NPC)
     preenche(pg,{'quem':'Guarda os livros proibidos','relacao':'aliado','segredo':'Trabalha para o culto <img src=x onerror=window.__pwn=1>'})
