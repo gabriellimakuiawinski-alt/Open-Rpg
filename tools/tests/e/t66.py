@@ -1,6 +1,7 @@
 # SFL V1.2 na mesa (etapa 31): ataque com alvo, reação do alvo, dano no banco, Viral (2 ataques, 1 reação),
 # corrida de dois cliques, Infecção 10 com intervenção, pedido de teste com DT escondida, rodada, Alerta, criar infectado.
 from lib import *
+from livro_sfl import testar_livro
 import subprocess
 d=seed()
 camp=ids(9,1)
@@ -23,6 +24,7 @@ def pv(f,s='pv'): return q(f"select to_jsonb((x->>'cur')::numeric) from public.p
 def acoes(extra=''): return q(f"select coalesce(jsonb_agg(to_jsonb(a) order by criado),'[]'::jsonb) from public.sfl_acoes a where true {extra}")
 with sync_playwright() as p:
     b=p.chromium.launch()
+    testar_livro(b, chk)
     J=abre(b,'J',d);M_=abre(b,'M',d);K=abre(b,'K',d)
     for pg in (J,M_,K): pg.evaluate("MesaSFL.carregar()");pg.wait_for_timeout(400)
     chk("botão SFL aparece na campanha SFL",J.locator('#sflb').count()==1 and M_.locator('#sflb').count()==1)

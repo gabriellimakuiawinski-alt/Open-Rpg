@@ -60,3 +60,5 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - **Cidade, prédios do catálogo (15/12/2026)**: t76 — modelos V12 entram no Centro Comercial e no Bairro dos Prédios (≥100 cada, ≥24 modelos diferentes), malhas fundidas por bairro a cor do bairro selecionado vale também para elas, os 4 níveis de degradação aparecem (≥5% cada), há marcas coladas nas paredes e o entorno do estádio recebe ≥8 prédios do catálogo.
 
 - **Etapa 39**: `node tools/tests/u/sfl-motor.test.js` verifica também travas de rodada, consumo diário, falta de suprimento, escala de reputação e dependência de base/UV. `m/perm12.sql` inclui regressões de idempotência e preço; `t66` avança a rodada antes de ações consecutivas. `mkdb.sh` inclui a migração 39.
+
+- **Leitor de livro SFL**: t66 também serve o leitor via HTTP local com CSP ativa, navega no PDF atual e troca a resposta de `livros/sfl.pdf` por uma versão de teste de duas páginas; verifica que a quantidade, o limite de navegação e o zoom se ajustam sem alterar o leitor.

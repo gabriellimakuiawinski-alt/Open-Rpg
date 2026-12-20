@@ -79,7 +79,7 @@
     const D = ULT, s = f.sfl, meu = f._dono == ME.id, pp = meuPapel(f._camp), M = podeMec(f);
     const C = D.C, O = D.O;
     return `${meu ? '' : `<p class=m style="margin:0 0 10px">Ficha de <b>${esc(f._donoNome || 'outro jogador')}</b>. ${podeEditar(f) ? 'Você a edita como ' + (pp == 'mestre' ? 'mestre' : 'admin') + ' da campanha.' : 'Somente leitura.'}</p>`}${avisos(f, D)}
-<section class="card dossie"><div class="carimbo-op">Search For Light</div><p><a href="livro-sfl.html" target="_blank" rel="noopener">Livro de regras V1.2 ↗</a></p>
+<section class="card dossie"><div class="carimbo-op">Search For Light</div><p><a href="livro-sfl.html" target="_blank" rel="noopener">Livro de regras SFL ↗</a></p>
 <label class=fld>Nome do personagem${inp('nome', f.nome)}</label>
 <div class="g2b"><label class=fld>Classe${sel('sfl.classe', [['', '— escolha —']].concat(R.dados.classes.map(c => [c.id, c.n])), s.classe, 'data-rr data-cls')}</label>
 <label class=fld>Origem${sel('sfl.origem', [['', '— escolha —']].concat(R.dados.origens.map(o => [o.id, o.n])), s.origem, 'data-rr')}</label></div>
