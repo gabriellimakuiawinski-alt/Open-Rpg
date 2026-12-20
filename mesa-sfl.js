@@ -19,6 +19,8 @@
     if ('sflTf' in ds) { el.checked ? FORM.tf.add(ds.sflTf) : FORM.tf.delete(ds.sflTf) } }, true);
   document.addEventListener('change', e => { const el = e.target; if (el.closest && el.closest('#sflpn') && el.type == 'checkbox') el.dispatchEvent(new Event('input', { bubbles: true })) }, true);
   const T = () => M.relogio(CAMP);
+  const zonaUV = t => { const z=((CAMP&&CAMP.config||{}).sfl||{}).zonaUV; return !!(z&&z.cena===S.cur&&t&&Math.hypot(Number(t.x)-z.x,Number(t.y)-z.y)<=z.r) };
+  const uvFicha = id => T().uv || S.tok.some(t=>t.pj===id&&zonaUV(t));
   const ehMestre = () => !!CAMP && CAMP.mestre_id === ME.id;
   const meu = p => !!p && p.user_id === ME.id;
   const ficha = (id, dados) => { const p = PERS.get(id); const d = dados || (p && p.dados); if (!d) return null; const f = structuredClone(d); f.id = id; f.nome = (p && p.nome) || f.nome || ''; R.aplicar(f); return f };
@@ -91,7 +93,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
   }
 
   /* ---------- ataque e poder com alvo ---------- */
-  const efUso = (k, Tt) => ({ uso: k, v: { c: Tt.cena, s: Tt.sessao, d: Tt.dia } });
+  const efUso = (k, Tt) => ({ uso: k, v: { c: Tt.cena, s: Tt.sessao, d: Tt.dia, r:Tt.rodada } });
   function municao(f, it, g) {
     const m = g.mun, ef = [], n = g.ataques > 1 && m && m.rajada ? 2 : 1, Tt = T();
     if (!m || it.virtual) return { ok: true, ef };
@@ -105,15 +107,20 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
   }
   async function agir(t, itId, poderN, hp) {
     const alvoId = ALVO[t.id], at = S.tok.find(x => x.id == alvoId);
-    await fresca(t.pj); const f = ficha(t.pj); if (!f) return;
-    const Tt = T(), antes = JSON.stringify(f.stats), usosAntes = JSON.parse(JSON.stringify(f.sfl.usos || {})), ef = [];
+    await Promise.all([carregaCamp(), fresca(t.pj)]); const f = ficha(t.pj); if (!f) return;
+    const Tt = {...T(),uv:uvFicha(t.pj)}, antes = JSON.stringify(f.stats), usosAntes = JSON.parse(JSON.stringify(f.sfl.usos || {})), ef = [];
     let poder = null, u = null, nome = esc(nomeFicha(t.pj) || t.n);
+    if(!poderN && !hp){const trava=M.impedimento(f,Tt,"acao");if(trava){aviso(trava);return}}
     if (poderN || hp) {
       u = hp ? M.usarHP(f, Tt) : M.usarPoder(f, poderN, Tt); if (!u.ok) { aviso(esc(u.msg.join(' '))); return }
       poder = hp ? u.poder : u.poder; ef.push({ uso: 'poderCena', v: { c: Tt.cena, s: Tt.sessao, d: Tt.dia } });
       ['pv', 'pe', 'medo', 'inf'].forEach(id => { const a = (JSON.parse(antes).find(x => x.id == id) || {}).cur, b = (f.stats.find(x => x.id == id) || {}).cur; if (n0(b) != n0(a)) ef.push({ st: id, d: n0(b) - n0(a) }) });
       Object.entries(f.sfl.usos || {}).forEach(([k, v]) => { if (JSON.stringify(usosAntes[k]) != JSON.stringify(v)) ef.push({ uso: k, v }) });
       if (u.alerta) avisaAlerta(u.alerta, nome);
+    }
+    if (u && u.perdeRodada) {
+      const q=await sb.rpc('sfl_ajustar',{p_ficha:t.pj,p_efeitos:ef}); if(q.error){aviso(esc(q.error.message));return}
+      publica(nome+': '+esc(u.msg.join(' · '))); await fresca(t.pj); avisa(); ui(); return;
     }
     const msgPoder = u ? `${nome} usa <b>${esc(poder.n)}</b>: Infecção ${u.antes} → ${u.depois}${u.msg.length ? ' · ' + esc(u.msg.join(' · ')) : ''}` : '';
     if (poder && poder.teste != 'ataque') {   /* sem alvo atacado: mente, cura, livre */
@@ -122,10 +129,11 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
       if (poder.teste == 'mente') { const r = R.teste(R.atr(f, 'pre'), 0, R.treinoDe(f, 'Vontade') + u.bonus); x += ` · Presença + Vontade: [${r.r}] → ${r.d} ${sinal(R.treinoDe(f, 'Vontade') + u.bonus)} = <b>${r.total}</b>${at ? ' contra ' + esc(at.n) : ''} (DT ${poder.dt || 15})` }
       else { const e = M.efeitoPoder(poder, f);
         if (e.cura && poder.alvo == 'aliado' && at && at.pj) { await curar(t.pj, at.pj, e.cura, poder.n, poder.infAlvo ? [{ f: 'b', st: 'inf', d: poder.infAlvo }] : []); x += ' · ' + esc(e.txt) + ' em ' + esc(at.n) }
+        else if (poder.armadura) { const c=M.condJunta(f.sfl.cond,{k:'armadura',v:n0(poder.armadura),cena:Tt.cena}); const q=await sb.rpc('sfl_ajustar',{p_ficha:t.pj,p_efeitos:[{cond:c}]}); if(q.error){aviso(esc(q.error.message));return} x+=' · armadura +'+n0(poder.armadura)+' nesta cena' }
         else if (e.cura) { await sb.rpc('sfl_ajustar', { p_ficha: t.pj, p_efeitos: [{ st: 'pv', d: e.cura }] }); x += ' · ' + esc(e.txt) }
         else if (poder.medoAlvo && at && at.pj) { await curar(t.pj, at.pj, 0, poder.n, [{ f: 'b', st: 'medo', d: poder.medoAlvo }]); x += ' · Medo −1 em ' + esc(at.n) }
         else if (poder.infAlvo && at && at.pj && poder.infAlvo < 0) { await curar(t.pj, at.pj, 0, poder.n, [{ f: 'b', st: 'inf', d: poder.infAlvo }]); x += ' · Infecção ' + poder.infAlvo + ' em ' + esc(at.n) }
-        else if (e.txt) x += ' · ' + esc(e.txt) }
+        else if (e.txt) x += ' · ' + esc(e.txt); else if(poder.d || poder.nota) x += ' · efeito a aplicar: '+esc(poder.d || poder.nota) }
       publica(x); await fresca(t.pj); ui();
       if (u.transformacao) abreTransformacao(t.pj);
       return;
@@ -139,7 +147,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     const o = Object.assign({}, OPC, poder ? { poder, bonusPoder: u.bonus } : {});
     if (o.pancada) { if (n0((f.stats.find(x => x.id == 'pe') || {}).cur) < 1) { aviso('Sem Fôlego para a Pancada pesada.'); return } ef.push({ st: 'pe', d: -1 }) }
     const g = M.golpe(f, it, o, Tt), mu = poder && !poder.arma ? { ok: true, ef: [] } : municao(f, it, g); if (!mu.ok) { aviso(esc(mu.txt)); return }
-    ef.push(...mu.ef); g.usos.forEach(k => ef.push(efUso({ _facaCostas: 'faca-costas', _maoFirme: 'mao-firme', _golpeRapido: 'golpe-rapido' }[k], Tt)));
+    ef.push(...mu.ef); if(!poder && Tt.rodada)ef.push(efUso("turno-acao",Tt)); g.usos.forEach(k => ef.push(efUso({ _facaCostas: 'faca-costas', _maoFirme: 'mao-firme', _golpeRapido: 'golpe-rapido' }[k], Tt)));
     if (ef.length) { const r = await sb.rpc('sfl_ajustar', { p_ficha: t.pj, p_efeitos: ef }); if (r.error) { aviso('Não consegui gastar munição/custo: ' + esc(r.error.message)); return } }
     /* quem ataca rola o ataque e o dano (normal e crítico); o alvo só escolhe a reação */
     const atks = Array.from({ length: g.ataques }, (_, k) => Object.assign(M.rolaGolpe(g, k && /Rajada/.test(g.nome) ? -1 : 0), { danoN: M.rolaDano(g, false), danoC: M.rolaDano(g, true) }));
@@ -161,10 +169,11 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     await fresca(para); return true;
   }
   async function recarregar(t, itId) {
-    await fresca(t.pj); const f = ficha(t.pj), it = f && f.inv.items.find(x => x.id == itId), m = it && M.municaoDe(it); if (!m || !m.cap) return;
+    await Promise.all([carregaCamp(), fresca(t.pj)]); const f = ficha(t.pj), it = f && f.inv.items.find(x => x.id == itId), m = it && M.municaoDe(it); if (!m || !m.cap) return;
     const falta = m.cap - n0(it.carga), pil = f.inv.items.filter(x => x.tipo == 'municao' && R.norm(x.n).startsWith(R.norm(m.nome).slice(0, 12)) && R.qtdDe(x) > 0 && x.id);
     let q = Math.min(falta, pil.reduce((a, x) => a + R.qtdDe(x), 0)); if (falta <= 0) { aviso('Já está cheia.'); return } if (q <= 0) { aviso('Sem munição na reserva.'); return }
-    const ef = [{ item: it.id, carga: n0(it.carga) + q }]; let r_ = q; for (const x of pil) { if (r_ <= 0) break; const u = Math.min(r_, R.qtdDe(x)); ef.push({ item: x.id, qtd: -u }); r_ -= u }
+    const Tt=T(), rapida=R.tem(f,'Recarga rápida'), tipo=rapida?'movimento':'acao', trava=M.impedimento(f,Tt,tipo);if(trava){aviso(trava);return}
+    const ef = [{ item: it.id, carga: n0(it.carga) + q }];if(Tt.rodada)ef.push(efUso('turno-'+tipo,Tt));if(Tt.rodada&&m.lenta&&!rapida&&!(it.mods||[]).includes('carregador-rapido')){const v=M.impedimento(f,Tt,'movimento');if(v){aviso(v);return}ef.push(efUso('turno-movimento',Tt))} let r_ = q; for (const x of pil) { if (r_ <= 0) break; const u = Math.min(r_, R.qtdDe(x)); ef.push({ item: x.id, qtd: -u }); r_ -= u }
     const r = await sb.rpc('sfl_ajustar', { p_ficha: t.pj, p_efeitos: ef }); if (r.error) { aviso(esc(r.error.message)); return }
     publica(`${esc(nomeFicha(t.pj))} recarrega ${esc(it.n)} (${n0(it.carga) + q}/${m.cap})${m.lenta && !R.tem(f, 'Recarga rápida') && !(it.mods || []).includes('carregador-rapido') ? ': ação e movimento' : R.tem(f, 'Recarga rápida') ? ': ação de movimento' : ''}.`);
     await fresca(t.pj); ui();
@@ -173,8 +182,8 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
   /* ---------- responder um ataque (quem é atacado ou o mestre) ---------- */
   async function responder(a, k, qual, contraId) {
     const g = (a.dados || {}).golpe, atks = (a.dados || {}).ataques || []; if (!g) return;
-    let fa = null; if (a.alvo) { await fresca(a.alvo); fa = ficha(a.alvo) }
-    const Tt = T();
+    let fa = null; await Promise.all([carregaCamp(), a.alvo ? fresca(a.alvo) : Promise.resolve()]); if (a.alvo) fa = ficha(a.alvo);
+    const Tt = {...T(),uv:uvFicha(a.alvo)};
     if (!fa) {   /* token sem ficha: o mestre resolve (comum acerta com 10, senão contra 10) */
       const tk = S.tok.find(x => x.id == a.alvo_token), fixo = k == 'comum' ? { k: 'nenhuma', total: M.ADJ.comumAcerta, comum: true } : { k: 'nenhuma', total: M.ADJ.reacaoFixa, fixo: true };
       const fake = { stats: [], inv: { items: [] }, sfl: { infectado: 'comum' }, attrs: [] }; R.preparar(fake);
@@ -196,7 +205,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     if (dano) { ef.push({ f: 'b', st: 'pv', d: -dano }, { f: 'b', tratado: false }) }
     const peB = n0((fa.stats.find(x => x.id == 'pe') || {}).cur); if (peB != peA) ef.push({ f: 'b', st: 'pe', d: peB - peA });
     if (JSON.stringify(fa.sfl.cond || []) != JSON.stringify((ficha(a.alvo).sfl.cond) || [])) ef.push({ f: 'b', cond: fa.sfl.cond || [] });
-    if (JSON.stringify(fa.sfl.usos || {}) != usosA) Object.entries(fa.sfl.usos || {}).forEach(([kk, v]) => ef.push({ f: 'b', uso: kk, v }));
+    if (JSON.stringify(fa.sfl.usos || {}) != usosA) {const antigos=JSON.parse(usosA);Object.entries(fa.sfl.usos||{}).forEach(([kk,v])=>{if(JSON.stringify(antigos[kk])!==JSON.stringify(v))ef.push({f:'b',uso:kk,v})})}
     if (res.some(x => x.quebraArma) && g.arma) ef.push({ f: 'a', item: g.arma, quebrada: true });
     if (res.some(x => x.quebraBloqueio) && rea.item) ef.push({ f: 'b', item: rea.item, quebrada: true });
     let contraTxt = '';
@@ -242,7 +251,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     publica(`O mestre pede <b>${esc(per)}</b>${oculta ? '' : ' (DT ' + dt + ')'} para ${fids.map(nomeFicha).map(esc).join(', ')}${fids.length > 1 ? ' (teste em grupo: passa se metade ou mais passar)' : ''}.`); avisa(); await carregaAcoes() }
   async function rolarTeste(a) {
     await fresca(a.alvo); const f = ficha(a.alvo), k = f.skills.find(x => x.n == (a.dados || {}).pericia); if (!k) return;
-    const L = R.desvAuto(f, R.derivar(f), k.n), r = R.teste(R.atr(f, k.a), L.length ? -1 : 0, R.treinoDe(f, k.n)), dt = (a.dados || {}).dt;
+    const L = R.desvAuto(f, R.derivar(f), k.n), r = R.teste(R.atr(f, k.a), (L.length || (uvFicha(f.id) && M.fracoUV(f))) ? -1 : 0, R.treinoDe(f, k.n)), dt = (a.dados || {}).dt;
     const c = dt ? M.comDT(r, dt) : null;
     const q = await sb.rpc('sfl_responder', { p_acao: a.id, p_resposta: { total: r.total, d: r.d, r: r.r }, p_efeitos: [] }); if (q.error) { aviso(esc(q.error.message)); return }
     publica(`${esc(nomeFicha(a.alvo))} · ${esc(k.n)} [${r.r}] → ${r.d} ${sinal(R.treinoDe(f, k.n))} = <b>${r.total}</b>${c ? ' (DT ' + dt + ': ' + esc(c.txt) + ')' : ''}`); avisa(); await carregaAcoes(); if (ehMestre()) resultadosTeste() }
@@ -256,15 +265,43 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
   async function proximaRodada() {
     await mudaCamp(c => c.rodada = n0(c.rodada) + 1);
     const fids = [...new Set(S.tok.filter(t => t.pj).map(t => t.pj))], msg = [];
-    for (const fid of fids) { await fresca(fid); const f = ficha(fid); if (!f || !f.sfl) continue; const antes = JSON.stringify(f.sfl.cond || []); if (!(f.sfl.cond || []).length) continue;
-      const r = M.tickRodada(f); const ef = [{ cond: f.sfl.cond }]; if (r.dano) ef.push({ st: 'pv', d: -r.dano }); const pv0 = n0((f.stats.find(x => x.id == 'pv') || {}).cur);
+    for (const fid of fids) { await fresca(fid); const f = ficha(fid); if (!f || !f.sfl) continue; const antes = JSON.stringify(f.sfl.cond || []);
+      f.sfl.cond=(f.sfl.cond||[]).filter(c=>c.cena===undefined||c.cena===T().cena);
+      const r = M.tickRodada(f); const ef = [{ cond: f.sfl.cond }];
+      const U=T(), medo=n0((f.stats.find(x=>x.id==='medo')||{}).cur), pan=(f.sfl.usos||{}).panico||{};
+      if(medo>=5 && !pan.ativo){ef.push(efUso('perde-rodada',U),{uso:'panico',v:{ativo:true}});r.txt.push('Medo 5: congela ou foge nesta rodada')}
+      if(medo<5 && pan.ativo)ef.push({uso:'panico',v:{ativo:false}});
+      if(uvFicha(fid) && f.sfl.infectado==='volatil'){const d=M.rolar('1d6').soma;r.dano+=d;r.txt.push('luz UV: −'+d+' PV; não avança')}
+      if(uvFicha(fid)&&f.sfl.linha==='sombra'){const d=M.rolar('1d4').soma;r.dano+=d;r.txt.push('Sombra sob UV: −'+d+' PV')}
+      if(uvFicha(fid)&&M.hpAprovada(f)&&(f.sfl.hp.fraq||[]).includes('uv')){const d=M.rolar(f.sfl.hp.reforco||n0(f.sfl.hp.grau)>1?'1d6':'1d4').soma;r.dano+=d;r.txt.push('fraqueza UV: −'+d+' PV')}
+       if (r.dano) ef.push({ st: 'pv', d: -r.dano }); const pv0 = n0((f.stats.find(x => x.id == 'pv') || {}).cur);
       if (r.dano && pv0 > 0 && pv0 - r.dano <= 0) ef.push({ cond: M.condJunta(f.sfl.cond, { k: 'caido', r: 3 }) });
-      if (JSON.stringify(f.sfl.cond) == antes && !r.dano) continue;
+      if (JSON.stringify(f.sfl.cond) == antes && !r.dano && ef.length===1) continue;
       const q = await sb.rpc('sfl_ajustar', { p_ficha: fid, p_efeitos: ef }); if (q.error) { msg.push(esc(nomeFicha(fid)) + ': ' + esc(q.error.message)); continue }
       if (r.txt.length) msg.push(esc(nomeFicha(fid)) + ': ' + esc(r.txt.join(', ')) + (r.dano ? ' (−' + r.dano + ' PV)' : '') + (r.morreu ? ' — <b>morreu sem socorro</b> (o mestre confirma)' : '')); await fresca(fid) }
     publica(`<b>Rodada ${T().rodada}.</b> ${msg.join(' · ') || 'Sem efeitos contínuos.'}`); ui(); painel();
   }
 
+  async function consumoDia(){
+    if(!ehMestre())return;
+    const Tt=T(), msg=[];
+    const r=await sb.from('personagens').select('id,user_id,nome,npc,privada,dados').eq('campanha_id',CAMP.id);
+    if(r.error){aviso('Não consegui consultar as fichas: '+esc(r.error.message));return}
+    for(const p of r.data||[]){
+      if(p.npc || !p.dados || !p.dados.sfl)continue;
+      const f=ficha(p.id,p.dados), x=M.sobrevivenciaDia(f,Tt); if(!x)continue;
+      const q=await sb.rpc('sfl_ajustar',{p_ficha:p.id,p_efeitos:x.ef});
+      if(q.error)msg.push(esc(p.nome)+': '+esc(q.error.message));else{msg.push(esc(p.nome)+': '+esc(x.txt.join(', ')));await fresca(p.id)}
+    }
+    publica('<b>Suprimentos do dia '+Tt.dia+'</b>: '+(msg.join(' · ')||'Já processados.'));
+    avisa(); ui();
+  }
+  async function avancaDia(){
+    if(!ehMestre())return;
+    const antes=T().dia;
+    await mudaCamp(c=>{c.dia=Math.max(1,n0(c.dia)||1)+1; c.base=M.baseAjustada(c.base||{energia:3,comida:3,uv:3,moral:3}); if(c.base.comida===0)c.base.moral=Math.max(0,n0(c.base.moral)-1)},'Novo dia. Processando comida e água.');
+    if(T().dia===antes+1)await consumoDia();
+  }
   /* ---------- mestre: criar infectado (perfil sugerido, editável) ---------- */
   async function criaInfectado(tipo, nome, img) {
     const P = (M.TIPOS.find(x => x[0] == tipo) || M.TIPOS[0]), v = P[3];
@@ -309,8 +346,8 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
       const perd = [...PERS.values()].filter(p => p.dados && p.dados.sfl && n0(((p.dados.stats || []).find(x => x.id == 'inf') || {}).cur) >= 10 && !p.dados.sfl.perdido);
       h.push(`<h5>Mestre</h5><div class="q" style="flex-wrap:wrap"><button data-sfl-m="cena" style="width:auto">Nova cena</button><button data-sfl-m="sessao" style="width:auto">Nova sessão</button><button data-sfl-m="rodada" style="width:auto">Próxima rodada</button></div>
 <div class="q" style="align-items:center"><span class="m" style="flex:1">Alerta ${Tt.alerta}</span><button data-sfl-m="al-" style="width:auto">−</button><button data-sfl-m="al+" style="width:auto">＋</button><button data-sfl-m="al0" style="width:auto">Zerar</button></div>
-<div class="q" style="align-items:center"><span class="m" style="flex:1">Dia ${Tt.dia}, ${String(Tt.hora).padStart(2, '0')}h</span><button data-sfl-m="h+" style="width:auto">+1 hora</button><button data-sfl-m="d+" style="width:auto">+1 dia</button></div>
-<div class="q" style="flex-wrap:wrap"><button data-sfl-m="fechado" class="${Tt.fechado ? 'on' : ''}" style="width:auto">Lugar fechado</button><button data-sfl-m="escuro" class="${Tt.escuro ? 'on' : ''}" style="width:auto">Escuro</button><button data-sfl-m="uv" class="${Tt.uv ? 'on' : ''}" style="width:auto">Luz UV</button></div>
+<div class="q" style="align-items:center"><span class="m" style="flex:1">Dia ${Tt.dia}, ${String(Tt.hora).padStart(2, '0')}h</span><button data-sfl-m="h+" style="width:auto">+1 hora</button><button data-sfl-m="d+" style="width:auto">+1 dia</button><button data-sfl-m="consumo" style="width:auto">Conferir suprimentos do dia</button></div>
+<div class="q" style="flex-wrap:wrap"><button data-sfl-m="fechado" class="${Tt.fechado ? 'on' : ''}" style="width:auto">Lugar fechado</button><button data-sfl-m="escuro" class="${Tt.escuro ? 'on' : ''}" style="width:auto">Escuro</button><button data-sfl-m="uv" class="${Tt.uv ? 'on' : ''}" style="width:auto">Luz UV geral</button><button data-sfl-m="zonauv" style="width:auto">Zona UV no token selecionado</button><button data-sfl-m="limpauv" style="width:auto">Remover zona UV</button></div>
 <div class="m">Base: ${['energia', 'comida', 'uv', 'moral'].map(k => `${{ energia: 'Energia', comida: 'Comida', uv: 'Luz UV', moral: 'Moral' }[k]} <button data-sfl-b="${k}" data-d="-1" style="width:auto;padding:0 6px">−</button><b>${B[k]}</b><button data-sfl-b="${k}" data-d="1" style="width:auto;padding:0 6px">＋</button>`).join(' ')}${B.energia == 0 ? ' · Energia 0: a UV da base apaga' : ''}${B.comida == 0 ? ' · Comida 0: a Moral cai' : ''}</div>
 <div class="m">Reputação: ${rep.map(([k, v]) => `${esc(k)} <button data-sfl-rep="${esc(k)}" data-d="-1" style="width:auto;padding:0 6px">−</button><b>${sinal(n0(v))}</b><button data-sfl-rep="${esc(k)}" data-d="1" style="width:auto;padding:0 6px">＋</button>`).join(' · ') || 'nenhuma'} <button data-sfl-m="rep+" style="width:auto">＋ Facção</button></div>
 <h5>Pedir teste</h5><div class="q" style="flex-wrap:wrap"><select data-sfl-tp style="flex:1;min-width:0">${R.PERICIAS.map(x => `<option ${x[0] == FORM.tp ? 'selected' : ''}>${esc(x[0])}</option>`).join('')}</select><input type="number" data-sfl-tdt value="${FORM.tdt}" min="0" max="40" style="width:60px"><label class="m"><input type="checkbox" data-sfl-toc ${FORM.toc ? 'checked' : ''}> DT escondida</label></div>
@@ -339,7 +376,7 @@ ${perd.map(p => `<div class="q" style="align-items:center"><span class="m" style
       if (d.sflAcao && t) {
         const f = ficha(t.pj); if (!f) return;
         if (d.sflAcao == 'pericia') { const sec = b.closest('section'), k = f.skills.find(x => x.n == sec.querySelector('[data-sfl-per]').value), dt = n0(sec.querySelector('[data-sfl-dt]').value); if (!k) return;
-          const L = R.desvAuto(f, R.derivar(f), k.n), r = R.teste(R.atr(f, k.a), L.length ? -1 : 0, R.treinoDe(f, k.n)), c = dt ? M.comDT(r, dt) : null;
+          const L = R.desvAuto(f, R.derivar(f), k.n), r = R.teste(R.atr(f, k.a), (L.length || (uvFicha(f.id) && M.fracoUV(f))) ? -1 : 0, R.treinoDe(f, k.n)), c = dt ? M.comDT(r, dt) : null;
           publica(`${esc(nomeFicha(t.pj) || t.n)} · ${esc(k.n)} [${r.r}] → ${r.d} ${sinal(R.treinoDe(f, k.n))} = <b>${r.total}</b>${L.length ? ' (desvantagem: ' + esc(L.join(', ')) + ')' : ''}${c ? ' · DT ' + dt + ': ' + esc(c.txt) : ''}`); return }
         if (d.sflAcao == 'descontrole' && GER) { const inf = n0((f.stats.find(x => x.id == 'inf') || {}).cur), fc = M.faces(inf); if (!fc) { aviso(inf >= 10 ? 'Infecção 10: transformação.' : 'Sem descontrole nessa faixa.'); return } const v = 1 + Math.floor(Math.random() * fc);
           publica(`${esc(nomeFicha(t.pj))} · descontrole d${fc} = <b>${v}</b>${v == fc ? ' · <b>perde a rodada</b>' : ' · mantém o controle'}`); return }
@@ -356,7 +393,7 @@ ${perd.map(p => `<div class="q" style="align-items:center"><span class="m" style
       if (d.sflTe) { const a = ACOES.find(x => x.id == d.sflTe); if (a) await rolarTeste(a); return }
       if (d.sflCancel) { const r = await sb.rpc('sfl_cancelar', { p_acao: d.sflCancel }); if (r.error) aviso(esc(r.error.message)); avisa(); await carregaAcoes(); return }
       if (d.sflFim) { await desfecho(d.f, d.sflFim); return }
-      if (d.sflB) { const k = d.sflB, v = +d.d; await mudaCamp(c => { c.base = c.base || {}; c.base[k] = Math.max(0, Math.min(5, (c.base[k] === undefined ? 3 : n0(c.base[k])) + v)) }, null); return }
+      if (d.sflB) { const k = d.sflB, v = +d.d; await mudaCamp(c => { c.base = c.base || {}; c.base[k] = Math.max(0, Math.min(5, (c.base[k] === undefined ? 3 : n0(c.base[k])) + v)); c.base=M.baseAjustada(c.base) }, null); return }
       if (d.sflRep) { const k = d.sflRep, v = +d.d; await mudaCamp(c => { c.rep = c.rep || {}; c.rep[k] = Math.max(-3, Math.min(3, n0(c.rep[k]) + v)) }, `Reputação com ${esc(k)}: ${sinal(Math.max(-3, Math.min(3, n0(T().rep[k]) + v)))}.`); return }
       if (d.sflM) { const k = d.sflM;
         if (k == 'cena') return mudaCamp(c => { c.cena = n0(c.cena) + 1; c.rodada = 0; c.alerta = 0 }, '<b>Nova cena.</b> Usos de "uma vez por cena" voltam; Alerta 0.');
@@ -364,7 +401,9 @@ ${perd.map(p => `<div class="q" style="align-items:center"><span class="m" style
         if (k == 'rodada') return proximaRodada();
         if (k == 'al+' || k == 'al-' || k == 'al0') return mudaCamp(c => { c.alerta = k == 'al0' ? 0 : Math.max(0, Math.min(5, n0(c.alerta) + (k == 'al+' ? 1 : -1))) }, null);
         if (k == 'h+') return mudaCamp(c => { const h = (c.hora === undefined ? 8 : n0(c.hora)) + 1; c.hora = h % 24; if (h >= 24) c.dia = Math.max(1, n0(c.dia) || 1) + 1 }, null);
-        if (k == 'd+') return mudaCamp(c => { c.dia = Math.max(1, n0(c.dia) || 1) + 1 }, `<b>Novo dia.</b> Cada um gasta 1 Suprimento de comida e 1 de água; sem abrigo no frio, desvantagem em Corpo e Reflexo.`);
+        if (k == 'd+') return avancaDia(); if(k==='consumo')return consumoDia();
+        if(k==='zonauv'){if(!t){aviso('Selecione o token no centro da zona.');return}const raio=Number(prompt('Raio em quadrados:', '4'));if(!Number.isFinite(raio)||raio<=0||raio>100)return;return mudaCamp(c=>c.zonaUV={cena:S.cur,x:Number(t.x),y:Number(t.y),r:raio*S.gs},'Zona UV definida no mapa.')}
+        if(k==='limpauv')return mudaCamp(c=>delete c.zonaUV,'Zona UV removida.');
         if (k == 'fechado' || k == 'escuro' || k == 'uv') return mudaCamp(c => { c[k] = !c[k] }, null);
         if (k == 'rep+') { const n = prompt('Nome da facção:'); if (n && n.trim()) await mudaCamp(c => { c.rep = c.rep || {}; c.rep[n.trim().slice(0, 30)] = n0(c.rep[n.trim().slice(0, 30)]) }, null); return }
         if (k == 'teste') { const fids = [...FORM.tf]; if (!fids.length) { aviso('Marque quem faz o teste.'); return } const r = await pedirTeste(fids, FORM.tp, FORM.tdt, FORM.toc); FORM.tf.clear(); painel(); return r }

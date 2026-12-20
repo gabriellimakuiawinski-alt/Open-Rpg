@@ -170,3 +170,17 @@ select public.chk('ajustes pela função não mexem no marco', public.erro(forma
 insert into public.personagens(user_id,nome,campanha_id,dados) values (:'J','Nova',:'C','{"sfl":{"marco":8,"hpOk":"x"}}');
 select public.chk('ficha nova na campanha nasce sem marco', (select dados->'sfl'->'marco' is null and dados->'sfl'->'hpOk' is null from public.personagens where nome='Nova'));
 reset role;
+
+-- Etapa 39: a repetição da marca aborta toda a alteração na transação.
+set role authenticated;
+select set_config('request.jwt.claim.sub',:'M',false) \gset
+update public.campanhas set config=jsonb_set(coalesce(config,'{}'::jsonb),'{sfl}','{"rep":{"Aliados":3,"Inimigos":-3}}') where id=:'C';
+select public.chk('preço com reputação +3', public.sfl_preco_loja(100,:'C','Aliados')=80);
+select public.chk('preço com reputação -3', public.sfl_preco_loja(100,:'C','Inimigos')=140);
+select public.chk('preço sem facção', public.sfl_preco_loja(100,:'C',null)=100);
+select public.chk('marca de ação aceita',public.erro(format($$select public.sfl_ajustar(%L,'[{"uso":"turno-acao","v":{"c":1,"s":1,"d":1,"r":1}}]')$$, :'FJ'))='');
+select public.chk('marca duplicada rejeitada',public.erro(format($$select public.sfl_ajustar(%L,'[{"uso":"turno-acao","v":{"c":1,"s":1,"d":1,"r":1}}]')$$, :'FJ')) like '%já foi usada%');
+select public.chk('rodada seguinte permitida',public.erro(format($$select public.sfl_ajustar(%L,'[{"uso":"turno-acao","v":{"c":1,"s":1,"d":1,"r":2}}]')$$, :'FJ'))='');
+select public.chk('suprimento do dia aceito',public.erro(format($$select public.sfl_ajustar(%L,'[{"uso":"sobrevivencia-dia","v":{"d":1,"comida":0,"agua":0}}]')$$, :'FJ'))='');
+select public.chk('suprimento repetido rejeitado',public.erro(format($$select public.sfl_ajustar(%L,'[{"uso":"sobrevivencia-dia","v":{"d":1,"comida":0,"agua":0}}]')$$, :'FJ')) like '%já processados%');
+reset role;

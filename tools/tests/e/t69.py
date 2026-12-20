@@ -9,7 +9,7 @@ src=open(os.path.join(HERE,'t65.py'),encoding='utf-8').read()
 STUB=src.split('STUB=r"""',1)[1].split('"""',1)[0]
 ok=[];bad=[]
 def chk(n,c,x=""):(ok if c else bad).append(n+(" -> "+str(x)[:300] if (not c and x!="") else ""))
-DBG=";window.__t={get DATA(){return DATA},save,refresh,poiDist,selectDistrict,selectPoi};"
+DBG=";window.__t={get DATA(){return DATA},get settled(){return !OR.pend&&!OR.busy},save,refresh,poiDist,selectDistrict,selectPoi};"
 def abre(b,role,store,js=None,js2=None):
     ctx=b.new_context(viewport={"width":1200,"height":800},bypass_csp=True)
     if store:ctx.add_init_script("localStorage.setItem('__store',"+json.dumps(json.dumps(store))+")")
@@ -30,6 +30,7 @@ def abre(b,role,store,js=None,js2=None):
     pg.wait_for_timeout(1500)
     r2=pg.evaluate(js2) if js2 else None
     pg.wait_for_timeout(4000)
+    if role=="mestre":pg.wait_for_function("()=>window.__t.settled",timeout=60000)
     st=pg.evaluate("()=>window.__STORE");ctx.close();return pg.errs,r,r2,st
 PREP="""()=>{const T=__t,D=T.DATA;const porto=D.distritos.findIndex(d=>d.nome==='Sadam');
  D.nevoaOn=false;D.distritos.forEach((d,i)=>d.descoberto=i!==porto);
@@ -84,3 +85,4 @@ with sync_playwright() as p:
 print("PASSOU:",len(ok));[print("  ok  ",x) for x in ok]
 print("FALHOU:",len(bad));[print("  XX  ",x) for x in bad]
 sys.exit(1 if bad else 0)
+

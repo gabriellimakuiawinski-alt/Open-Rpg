@@ -42,13 +42,14 @@ input:focus,select:focus{outline:0;border-bottom:2px solid var(--carimbo)}select
 <main id="app"><p>Carregando…</p></main><div id="toast"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=5"></script>
-<script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=3"></script>
+<script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script><script src="sfl-motor.js?v=2"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),n0=SIS.n0;
 const Q=new URLSearchParams(location.search),CID=Q.get('camp');let FSEL=Q.get('ficha');
 let ME=null,C=null,PAPEL=null,FICHAS=[],LOJAS=[],ITENS=[],CAT=[],COMPRAS=[],SEMSQL=false,tt;
 const mestre=()=>PAPEL=='mestre',moeda=()=>SIS.moedaDe(C),din=v=>moeda()+' '+n0(v).toLocaleString('pt-BR',{maximumFractionDigits:2});
+function preco(i){const l=LOJAS.find(x=>x.id==i.loja_id);return C&&C.sistema==='sfl'&&l&&l.sfl_faccao ? SIS.sflm.precoReputacao(i.preco,((C.config||{}).sfl||{}).rep?.[l.sfl_faccao]||0) : n0(i.preco)}
 function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}
 const desc=it=>[SIS.TIPOS_ITEM.find(t=>t[0]==it.tipo)?.[1],it.catg?'Cat. '+SIS.ROMANO[it.catg]:'',it.esp!==undefined?it.esp+' esp.':'',it.def?'Defesa +'+it.def:'',it.luz?(it.luz.t=='c'?'Lanterna ':'Lampião ')+it.luz.m+' m':'',it.arma&&it.arma.dano,it.pilha?'pilha de '+it.pilha:'',it.rar||'',it.preco?'preço do livro '+it.preco.toLocaleString('pt-BR')+(it.lote?' a pilha':''):''].filter(Boolean).join(' · ');
 
@@ -80,8 +81,8 @@ function vJogador(){
   return `<section class="card"><h2>Seu personagem</h2>${minhas.length?`<div class="row"><select id="fsel">${minhas.map(x=>`<option value="${x.id}" ${x.id==FSEL?'selected':''}>${esc(x.nome||'Sem nome')}</option>`).join('')}</select><span class="sp"></span><span class="saldo">${esc(din(f?f.dinheiro:0))}</span></div>
 <p class="m" style="font-size:13px;margin:6px 0 0">O dinheiro é dado pelo mestre. O que você compra vai direto para o inventário da ficha.</p>`:'<p>Você ainda não tem ficha nesta campanha.</p>'}</section>
 ${abertas.map(l=>`<section class="card"><div class="row"><h2 style="flex:1;margin:0">${esc(l.nome)}</h2><span class="estado on">Aberta</span></div>${l.descricao?`<p class="m">${esc(l.descricao)}</p>`:''}
-${ITENS.filter(i=>i.loja_id==l.id).map(i=>{const sem=i.estoque!==null&&i.estoque<=0,pobre=!f||n0(f.dinheiro)<n0(i.preco);
-  return `<div class="it"><div class="nm"><b>${esc(i.item.n||'Item')}</b><small>${esc(desc(i.item))}${i.estoque!==null?' · estoque '+i.estoque:''}</small></div><span class="preco">${esc(din(i.preco))}</span><button class="prim" data-a="comprar" data-i="${i.id}" ${sem||pobre||!f?'disabled':''}>${sem?'Esgotado':'Comprar'}</button></div>`}).join('')||'<p class="m">Nada à venda agora.</p>'}</section>`).join('')||'<section class="card"><p class="m" style="margin:0">Nenhuma loja aberta agora. O mestre abre as lojas quando fizer sentido na história.</p></section>'}`}
+${ITENS.filter(i=>i.loja_id==l.id).map(i=>{const sem=i.estoque!==null&&i.estoque<=0,pobre=!f||n0(f.dinheiro)<preco(i);
+  return `<div class="it"><div class="nm"><b>${esc(i.item.n||'Item')}</b><small>${esc(desc(i.item))}${i.estoque!==null?' · estoque '+i.estoque:''}</small></div><span class="preco">${esc(din(preco(i)))}</span><button class="prim" data-a="comprar" data-i="${i.id}" ${sem||pobre||!f?'disabled':''}>${sem?'Esgotado':'Comprar'}</button></div>`}).join('')||'<p class="m">Nada à venda agora.</p>'}</section>`).join('')||'<section class="card"><p class="m" style="margin:0">Nenhuma loja aberta agora. O mestre abre as lojas quando fizer sentido na história.</p></section>'}`}
 
 /* ---------- mestre ---------- */
 let ABA='lojas';
@@ -112,7 +113,7 @@ let NOMES={};const nomeDe=u=>NOMES[u]||'jogador';
 function janela(html,on){const o=document.createElement('div');o.id='md';o.innerHTML=`<div class="mb">${html}</div>`;document.body.append(o);
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))o.remove()});on&&on(o);return o}
 function confirmaCompra(i){
-  const f=FICHAS.find(x=>x.id==FSEL),tem=n0(f&&f.dinheiro),pr=n0(i.preco),fica=tem-pr,d=desc(i.item);
+  const f=FICHAS.find(x=>x.id==FSEL),tem=n0(f&&f.dinheiro),pr=preco(i),fica=tem-pr,d=desc(i.item);
   return pergunta({titulo:'Comprar item',sim:'Comprar',perigo:false,html:`<div class="nmc">${esc(i.item.n)}</div>${d?`<div class="dsc">${esc(d)}</div>`:''}
     <div class="cnt"><span>Saldo de ${esc(f?f.nome||'Sem nome':'—')}</span><b>${esc(din(tem))}</b><span>Preço</span><b>− ${esc(din(pr))}</b>
     <span class="tot">Fica com</span><b class="tot ${fica<0?'neg':''}">${esc(din(fica))}</b></div>
@@ -140,8 +141,8 @@ function escolherCatalogo(ok){
   const o=janela(`<h3>Catálogo</h3><input id="catq" placeholder="Buscar"><div class="catl">${L.map((it,i)=>`<button class="cat-i" data-k="${i}"><b>${esc(it.n)}</b><small>${esc(desc(it))}</small></button>`).join('')||'<p class="m">Catálogo vazio neste sistema: crie itens próprios.</p>'}</div><button data-x class="fino" style="align-self:flex-end">Fechar</button>`);
   o.oninput=e=>{const q=e.target.value.toLowerCase();o.querySelectorAll('.cat-i').forEach((b,i)=>b.style.display=L[i].n.toLowerCase().includes(q)?'':'none')};
   o.addEventListener('click',async e=>{const b=e.target.closest('.cat-i');if(!b)return;try{await ok(JSON.parse(JSON.stringify(L[+b.dataset.k])));o.remove()}catch(x){toast('Erro: '+esc(x.message||x))}})}
-function formLoja(l,ok){const o=janela(`<h3>${l?'Editar loja':'Nova loja'}</h3><label>Nome<input name="n" value="${esc(l?l.nome:'')}" placeholder="Ex.: Arsenal da Ordem"></label><label>Descrição<input name="d" value="${esc(l?l.descricao:'')}" placeholder="Opcional"></label><div class="row"><span class="sp"></span><button data-x class="fino">Cancelar</button><button class="prim" data-ok>Salvar</button></div>`);
-  o.querySelector('[data-ok]').onclick=async()=>{try{await ok(o.querySelector('[name=n]').value.trim()||'Loja',o.querySelector('[name=d]').value.trim());o.remove()}catch(e){toast('Erro: '+esc(e.message||e))}}}
+function formLoja(l,ok){const o=janela(`<h3>${l?'Editar loja':'Nova loja'}</h3><label>Nome<input name="n" value="${esc(l?l.nome:'')}" placeholder="Ex.: Arsenal da Ordem"></label><label>Descrição<input name="d" value="${esc(l?l.descricao:'')}" placeholder="Opcional"></label>${C.sistema==='sfl'? `<label>Facção (reputação)<select name="fac"><option value="">Sem vínculo</option>${Object.keys(((C.config||{}).sfl||{}).rep||{}).map(n=>`<option value="${esc(n)}" ${l&&l.sfl_faccao===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label><p class="m">Aliado +3: 80%; neutro: 100%; inimigo −3: 140%.</p>`:''}<div class="row"><span class="sp"></span><button data-x class="fino">Cancelar</button><button class="prim" data-ok>Salvar</button></div>`);
+  o.querySelector('[data-ok]').onclick=async()=>{try{await ok(o.querySelector('[name=n]').value.trim()||'Loja',o.querySelector('[name=d]').value.trim(),o.querySelector('[name=fac]')?.value||null);o.remove()}catch(e){toast('Erro: '+esc(e.message||e))}}}
 
 const chk=r=>{if(r.error)throw r.error;return r};
 async function recarregar(){await carregar();render()}
@@ -152,8 +153,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
     if(a=='aba'){ABA=d.k;return render()}
     if(!mestre())return;
     if(a=='mais'){const f=FICHAS.find(x=>x.id==d.f);chk(await db.from('personagens').update({dinheiro:Math.max(0,n0(f.dinheiro)+ +d.v)}).eq('id',f.id).select('id'));return recarregar()}
-    if(a=='novaLoja')return formLoja(null,async(n,ds)=>{chk(await db.from('lojas').insert({campanha_id:CID,nome:n,descricao:ds,ordem:LOJAS.length}).select('id'));await recarregar()});
-    if(a=='editLoja'){const l=LOJAS.find(x=>x.id==d.l);return formLoja(l,async(n,ds)=>{chk(await db.from('lojas').update({nome:n,descricao:ds}).eq('id',l.id).select('id'));await recarregar()})}
+    if(a=='novaLoja')return formLoja(null,async(n,ds,fac)=>{chk(await db.from('lojas').insert({campanha_id:CID,nome:n,descricao:ds,ordem:LOJAS.length,...(C.sistema==='sfl'&&fac?{sfl_faccao:fac}:{})}).select('id'));await recarregar()});
+    if(a=='editLoja'){const l=LOJAS.find(x=>x.id==d.l);return formLoja(l,async(n,ds,fac)=>{chk(await db.from('lojas').update({nome:n,descricao:ds,...(C.sistema==='sfl'&&(fac||'sfl_faccao' in l)?{sfl_faccao:fac}:{})}).eq('id',l.id).select('id'));await recarregar()})}
     if(a=='delLoja'){if(!await pergunta({titulo:'Excluir loja',texto:'Excluir esta loja e todos os itens dela? Não dá para desfazer.',sim:'Excluir'}))return;chk(await db.from('lojas').delete().eq('id',d.l).select('id'));return recarregar()}
     if(a=='abrir'){const l=LOJAS.find(x=>x.id==d.l);chk(await db.from('lojas').update({aberta:!l.aberta}).eq('id',l.id).select('id'));toast(l.aberta?'Loja fechada.':'Loja aberta para os jogadores.');return recarregar()}
     if(a=='itemCat')return escolherCatalogo(async it=>{const pr=+it.preco||0;chk(await db.from('loja_itens').insert({loja_id:d.l,item:it,preco:pr,ordem:ITENS.length}).select('id'));await recarregar();toast(pr?'Item na loja com o preço do livro ('+din(pr)+'). Dá para mudar.':'Item na loja. Defina o preço.')});

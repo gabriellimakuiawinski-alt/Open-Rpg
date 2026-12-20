@@ -147,6 +147,8 @@
     if (D.desvArm.includes(nome)) L.push(D.armaduraNome || 'armadura');
     if (D.fol <= 0 && (nome == 'Parkour' || nome == 'Atletismo')) L.push('sem Fôlego');
     if (medo >= 3 && (nome == 'Vontade' || nome == 'Tiro' || nome == 'Arremesso')) L.push('Medo 3+');
+    const u=((f.sfl||{}).usos||{})['sobrevivencia-dia']; if(u && (u.comida || u.agua)) L.push('fome ou sede');
+    const e=((f.sfl||{}).usos||{}).enxaqueca||(f.sfl||{}).enx; if(e && e.n>=3 && (PERICIAS.some(k=>k[0]===nome && k[1]==='men'))) L.push('enxaqueca');
     return L;
   }
 
