@@ -132,6 +132,8 @@ with sync_playwright() as p:
     chk("mestre vê o resultado com a DT escondida",'Técnica' in M_.evaluate("document.getElementById('sflpn').textContent") and 'DT 14' in M_.evaluate("document.getElementById('sflpn').textContent"),M_.evaluate("document.getElementById('sflpn').textContent")[-300:])
     M_.click('#sflpn [data-sfl-m="rodada"]');M_.wait_for_timeout(1200)
     # ---- pistola: gasta bala do pente e Alerta
+    rodada_atual=q(f"select config->'sfl'->'rodada' from public.campanhas where id='{camp}'")
+    J.evaluate("MesaSFL.carregar()");J.wait_for_function(f"()=>MesaSFL.estado().CAMP.config.sfl.rodada==={rodada_atual}")
     J.evaluate(f"sel=S.tok.find(t=>t.id=='{d['tHeroi']}');tmOpen=true;tmTab='g';ui()");J.wait_for_timeout(200)
     J.select_option('#tm [data-sfl-alvo]',d['tGob'])
     pis=J.evaluate("(PERS.get(sel.pj).dados.inv.items.find(i=>i.n=='Pistola 9 mm')||{}).id")

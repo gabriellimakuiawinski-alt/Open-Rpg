@@ -4,6 +4,8 @@ from threading import Thread
 from functools import partial
 from pathlib import Path
 import mimetypes
+import re
+from playwright.sync_api import expect
 
 ROOT_LIVRO = Path(__file__).resolve().parents[3]
 mimetypes.add_type("text/javascript", ".mjs")
@@ -47,22 +49,22 @@ def testar_livro(browser, chk):
     page.on("pageerror", lambda e: errors.append(str(e)))
     try:
         page.goto(url)
-        page.wait_for_function("document.querySelector('#status').textContent.startsWith('Página 1 de ')")
+        expect(page.locator("#status")).to_have_text(re.compile(r"^Página 1 de "), timeout=60000)
         count = int(page.locator('#n').get_attribute('max'))
-        chk("leitor: abre livro real no celular", count > 0 and page.locator('#pg').evaluate("(c)=>c.width>0&&c.height>0"))
+        chk("leitor: abre livro real no celular", count > 0 and int(page.locator("#pg").get_attribute("width")) > 0 and int(page.locator("#pg").get_attribute("height")) > 0)
         if count > 1:
             page.click('#next')
-            page.wait_for_function("document.querySelector('#status').textContent.startsWith('Página 2 de ')")
+            expect(page.locator("#status")).to_have_text(re.compile(r"^Página 2 de "), timeout=60000)
         Handler.fixture = True
         page.goto(url+"?teste=troca")
-        page.wait_for_function("document.querySelector('#status').textContent.startsWith('Página 1 de 2')")
+        expect(page.locator("#status")).to_have_text(re.compile(r"^Página 1 de 2 ·"), timeout=60000)
         chk("leitor: reconhece outro PDF no mesmo caminho", page.locator('#n').get_attribute('max') == '2')
         page.click('#next')
-        page.wait_for_function("document.querySelector('#status').textContent.startsWith('Página 2 de 2')")
+        expect(page.locator("#status")).to_have_text(re.compile(r"^Página 2 de 2 ·"), timeout=60000)
         chk("leitor: limite da nova versão é automático", page.locator('#next').is_disabled())
         page.click('#zoom')
-        page.wait_for_function("document.querySelector('#status').textContent.startsWith('Página 2 de 2')")
-        chk("leitor: amplia PDF no celular", page.locator('#wrap').evaluate("(e)=>e.scrollWidth>e.clientWidth"))
+        expect(page.locator("#status")).to_have_text(re.compile(r"^Página 2 de 2 ·"), timeout=60000)
+        chk("leitor: amplia PDF no celular", page.locator("#sheet").bounding_box()["width"] > page.locator("#wrap").bounding_box()["width"])
         chk("leitor: sem erros de script", not errors, errors)
     finally:
         page.close()

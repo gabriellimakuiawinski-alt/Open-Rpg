@@ -107,7 +107,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
   }
   async function agir(t, itId, poderN, hp) {
     const alvoId = ALVO[t.id], at = S.tok.find(x => x.id == alvoId);
-    await fresca(t.pj); const f = ficha(t.pj); if (!f) return;
+    await Promise.all([carregaCamp(), fresca(t.pj)]); const f = ficha(t.pj); if (!f) return;
     const Tt = {...T(),uv:uvFicha(t.pj)}, antes = JSON.stringify(f.stats), usosAntes = JSON.parse(JSON.stringify(f.sfl.usos || {})), ef = [];
     let poder = null, u = null, nome = esc(nomeFicha(t.pj) || t.n);
     if(!poderN && !hp){const trava=M.impedimento(f,Tt,"acao");if(trava){aviso(trava);return}}
@@ -169,7 +169,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     await fresca(para); return true;
   }
   async function recarregar(t, itId) {
-    await fresca(t.pj); const f = ficha(t.pj), it = f && f.inv.items.find(x => x.id == itId), m = it && M.municaoDe(it); if (!m || !m.cap) return;
+    await Promise.all([carregaCamp(), fresca(t.pj)]); const f = ficha(t.pj), it = f && f.inv.items.find(x => x.id == itId), m = it && M.municaoDe(it); if (!m || !m.cap) return;
     const falta = m.cap - n0(it.carga), pil = f.inv.items.filter(x => x.tipo == 'municao' && R.norm(x.n).startsWith(R.norm(m.nome).slice(0, 12)) && R.qtdDe(x) > 0 && x.id);
     let q = Math.min(falta, pil.reduce((a, x) => a + R.qtdDe(x), 0)); if (falta <= 0) { aviso('Já está cheia.'); return } if (q <= 0) { aviso('Sem munição na reserva.'); return }
     const Tt=T(), rapida=R.tem(f,'Recarga rápida'), tipo=rapida?'movimento':'acao', trava=M.impedimento(f,Tt,tipo);if(trava){aviso(trava);return}
@@ -182,7 +182,7 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
   /* ---------- responder um ataque (quem é atacado ou o mestre) ---------- */
   async function responder(a, k, qual, contraId) {
     const g = (a.dados || {}).golpe, atks = (a.dados || {}).ataques || []; if (!g) return;
-    let fa = null; if (a.alvo) { await fresca(a.alvo); fa = ficha(a.alvo) }
+    let fa = null; await Promise.all([carregaCamp(), a.alvo ? fresca(a.alvo) : Promise.resolve()]); if (a.alvo) fa = ficha(a.alvo);
     const Tt = {...T(),uv:uvFicha(a.alvo)};
     if (!fa) {   /* token sem ficha: o mestre resolve (comum acerta com 10, senão contra 10) */
       const tk = S.tok.find(x => x.id == a.alvo_token), fixo = k == 'comum' ? { k: 'nenhuma', total: M.ADJ.comumAcerta, comum: true } : { k: 'nenhuma', total: M.ADJ.reacaoFixa, fixo: true };
