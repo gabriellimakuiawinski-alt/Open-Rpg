@@ -79,7 +79,7 @@
     const D = ULT, s = f.sfl, meu = f._dono == ME.id, pp = meuPapel(f._camp), M = podeMec(f);
     const C = D.C, O = D.O;
     return `${meu ? '' : `<p class=m style="margin:0 0 10px">Ficha de <b>${esc(f._donoNome || 'outro jogador')}</b>. ${podeEditar(f) ? 'Você a edita como ' + (pp == 'mestre' ? 'mestre' : 'admin') + ' da campanha.' : 'Somente leitura.'}</p>`}${avisos(f, D)}
-<section class="card dossie"><div class="carimbo-op">Search For Light</div>
+<section class="card dossie"><div class="carimbo-op">Search For Light</div><p><a href="livro-sfl.html" target="_blank" rel="noopener">Livro de regras V1.2 ↗</a></p>
 <label class=fld>Nome do personagem${inp('nome', f.nome)}</label>
 <div class="g2b"><label class=fld>Classe${sel('sfl.classe', [['', '— escolha —']].concat(R.dados.classes.map(c => [c.id, c.n])), s.classe, 'data-rr data-cls')}</label>
 <label class=fld>Origem${sel('sfl.origem', [['', '— escolha —']].concat(R.dados.origens.map(o => [o.id, o.n])), s.origem, 'data-rr')}</label></div>
@@ -435,11 +435,11 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
   }
   function descanso(f, tipo) {
     const s = f.sfl, st = id => f.stats.find(x => x.id == id);
-    if (tipo == 'curto') { const fo = st('pe'); fo.cur = n0(fo.max); s.enx = null; calc(f); touch(f); render(); toast('Descanso curto: Fôlego cheio e a enxaqueca passa.'); return }
+    if (tipo == 'curto') { const fo = st('pe'); fo.cur = n0(fo.max); s.enx = null; if(s.usos)delete s.usos.enxaqueca; calc(f); touch(f); render(); toast('Descanso curto: Fôlego cheio e a enxaqueca passa.'); return }
     janela('Descanso longo', '<p class="m" style="margin:0">Uma noite. O mestre decide se o lugar é seguro.</p>', botao('seg', 'Lugar seguro', '1d6 + Corpo de Vida, Medo −2, Infecção −1', false) +
       botao('imp', 'Lugar improvisado', s.origem == 'morador-de-rua' ? 'Morador de rua: Medo −2, Infecção não baixa' : 'Vida e Fôlego, sem baixar Medo nem Infecção', false), (b, fecha) => { fecha();
       const seguro = b.dataset.k == 'seg', medoOk = seguro || s.origem == 'morador-de-rua';
-      const cura = 1 + Math.floor(Math.random() * 6) + R.atr(f, 'cor'); s.adren = 0; s.impulso = 0; s.pers = 0; s.enx = null; calc(f);
+      const cura = 1 + Math.floor(Math.random() * 6) + R.atr(f, 'cor'); s.adren = 0; s.impulso = 0; s.pers = 0; s.enx = null; if(s.usos)delete s.usos.enxaqueca; calc(f);
       const pv = st('pv'), m = st('medo'), inf = st('inf'), fo = st('pe');
       pv.cur = Math.min(n0(pv.max), n0(pv.cur) + cura); if (medoOk) m.cur = Math.max(0, n0(m.cur) - 2); if (seguro) inf.cur = Math.max(0, n0(inf.cur) - 1); fo.cur = n0(fo.max);
       calc(f); touch(f); render(); toast(`Descanso longo: <b>+${cura} Vida</b> (1d6 + Corpo)${medoOk ? ', Medo −2' : ''}${seguro ? ', Infecção −1' : ''}. Fôlego cheio.`) });
@@ -450,7 +450,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
     if (L && usou && L.id == 'predador') { const st = M.temInf(f, 'Estômago de ferro'); const c = f.inv.items.find(it => /ra[cç][aã]o/i.test(it.n || '') && R.qtdDe(it) > 0);
       if (st) msg.push('Estômago de ferro: a Fome espera três cenas.'); else if (c) { c.qtd = R.qtdDe(c) - 1; if (c.qtd <= 0) f.inv.items.splice(f.inv.items.indexOf(c), 1); msg.push('Fome: gastou 1 Ração.') } else { s.fome = true; msg.push('Fome: sem comida, desvantagem em Vontade até comer.') } }
     if (L && usou && L.id == 'toxina') { const inf = n0((f.stats.find(x => x.id == 'inf') || {}).cur), d = M.rolar(inf >= 6 ? '1d6' : '1d4').soma - (M.temInf(f, 'Imunidade') ? 1 : 0); if (d > 0) { M.aplicaDano(f, d, T); msg.push('Intoxicação: −' + d + ' PV (a armadura não reduz).') } }
-    if (s.enx) { s.enx = null; msg.push('A enxaqueca da cena passa.') }
+    if (s.enx) { s.enx = null; if(s.usos)delete s.usos.enxaqueca; msg.push('A enxaqueca da cena passa.') }
     s.poderCena = null; if (s.usos) delete s.usos.poderCena; calc(f); touch(f); render(); toast(msg.length ? msg.join(' ') : 'Fim de cena: nada a pagar.');
   }
 
@@ -469,11 +469,11 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
   const s_ = f => f.sfl;
   function atacar(f, i) {
     const it = itemDe(f, i); if (!it) return; if (it.quebrada) { toast(esc(it.n) + ' está quebrada. Conserte antes.'); return }
-    const T = T_(f), o = Object.assign({}, OPC);
+    const T = T_(f), o = Object.assign({}, OPC); const trava=M.impedimento(f,T,'acao'); if(trava){toast(trava);return}
     if (o.pancada) { if (n0((f.stats.find(x => x.id == 'pe') || {}).cur) < 1) { toast('Sem Fôlego para a Pancada pesada.'); return } gasta(f, 'pe', 1) }
     const g = M.golpe(f, it, o, T), mu = it.virtual ? { ok: true, txt: '' } : gastaMun(f, it, g);
     if (!mu.ok) { toast(esc(mu.txt)); return }
-    g.usos.forEach(k => M.marca(f, { _facaCostas: 'faca-costas', _maoFirme: 'mao-firme', _golpeRapido: 'golpe-rapido' }[k], T));
+    M.marcaTurno(f,T,'acao'); g.usos.forEach(k => M.marca(f, { _facaCostas: 'faca-costas', _maoFirme: 'mao-firme', _golpeRapido: 'golpe-rapido' }[k], T));
     const linhas = [];
     for (let k = 0; k < g.ataques; k++) { const r = M.rolaGolpe(g, VD + (k && g.ataques > 1 && /Rajada/.test(g.nome) ? -1 : 0));
       linhas.push(`[${r.r}] → ${r.d}${g.bonus ? ' ' + sinal(g.bonus) : ''} = <b>${r.total}</b>${r.critico ? ' · <b>CRÍTICO ×' + g.crit.x + '</b> se acertar' + (g.fx.length ? ' (' + esc(g.fx.join('; ')) + ')' : '') : ''}${r.nat1 && g.quebra ? ' · 1 em um dado: se falhou, a arma quebra <button class="mini" data-act="sfl-quebra" data-i="' + i + '">Marcar quebrada</button>' : ''}${r.nat1 && g.explode ? ' · <b>1: explode na mão!</b>' : ''}`) }
@@ -511,7 +511,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
   function usarPoderFicha(f, nv) {
     const s = f.sfl, L = R.linha(s.linha), p = L && nv <= ULT.nivelPoder && L.niveis.find(x => x.nv == nv && x.n === ((s.opcoes || {})[L.id] || {})[nv]); if (!p) return;
     const T = T_(f), u = M.usarPoder(f, p.n, T); if (!u.ok) { toast(esc(u.msg.join(' '))); return }
-    s.poderCena = T.cena; let x = `${rotuloR(f)} · <b>${esc(p.n)}</b>: Infecção ${u.antes} → ${u.depois}${u.msg.length ? ' · ' + esc(u.msg.join(' · ')) : ''}`;
+    s.poderCena = T.cena; if(u.perdeRodada){calc(f);touch(f);render();toast(esc(u.msg.join(' · ')));return} let x = `${rotuloR(f)} · <b>${esc(p.n)}</b>: Infecção ${u.antes} → ${u.depois}${u.msg.length ? ' · ' + esc(u.msg.join(' · ')) : ''}`;
     if (p.teste == 'ataque') { const it = p.arma ? (f.inv.items.find(i => i.tipo == 'arma' && i.pronto && !i.quebrada) || R.PUNHOS(f)) : R.PUNHOS(f), g = M.golpe(f, it, Object.assign({}, OPC, { poder: p, bonusPoder: u.bonus }), T);
       for (let k = 0; k < g.ataques; k++) { const r = M.rolaGolpe(g, VD + (k ? (p.n == 'Rajada' ? -1 : 0) : 0)); x += ` · ataque [${r.r}] → ${r.d} ${sinal(g.bonus)} = <b>${r.total}</b>${r.critico ? ' (crítico se acertar)' : ''}` }
       LAST = { i: -99, g }; x += ` · dano ${esc(g.dano)}${g.dadosDano.length ? ' +' + esc(g.dadosDano.join(' +')) : ''} <button class="mini" data-act="sfl-dano" data-i="-99">Dano</button><button class="mini" data-act="sfl-dano" data-i="-99" data-c="1">Dano crít.</button>` }
@@ -524,6 +524,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
     const T = T_(f), u = M.usarHP(f, T); if (!u.ok) { toast(esc(u.msg.join(' '))); return }
     const s = f.sfl; s.poderCena = T.cena;
     if (u.comida) { const c = f.inv.items.find(it => /ra[cç][aã]o/i.test(it.n || '') && R.qtdDe(it) > 0); if (c) { c.qtd = R.qtdDe(c) - 1; if (c.qtd <= 0) f.inv.items.splice(f.inv.items.indexOf(c), 1) } else u.msg.push('sem comida na mochila') }
+    if(u.perdeRodada){calc(f);touch(f);render();toast(esc(u.msg.join(" · ")));return}
     let x = `${rotuloR(f)} · <b>${esc(s.hp.nome)}</b>: Infecção ${u.antes} → ${u.depois} · ${esc(u.msg.join(' · '))}`;
     if (u.poder.teste == 'ataque') { const g = M.golpe(f, R.PUNHOS(f), { poder: u.poder, bonusPoder: u.bonus }, T); for (let k = 0; k < g.ataques; k++) { const r = M.rolaGolpe(g, VD); x += ` · ataque [${r.r}] → ${r.d} ${sinal(g.bonus)} = <b>${r.total}</b>` } LAST = { i: -99, g };
       x += ' <button class="mini" data-act="sfl-dano" data-i="-99">Dano</button><button class="mini" data-act="sfl-dano" data-i="-99" data-c="1">Dano crít.</button>' }

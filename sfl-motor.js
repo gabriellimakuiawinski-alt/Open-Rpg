@@ -33,10 +33,45 @@
   /* "1 vez por cena/sessão/dia/campanha": guardado na ficha em sfl.usos[chave] = {c, s, d} */
   function usado(f, chave, escopo, T) {
     const u = ((f.sfl || {}).usos || {})[chave]; if (!u) return false;
-    return escopo == 'cena' ? u.c === T.cena : escopo == 'sessão' || escopo == 'sessao' ? u.s === T.sessao : escopo == 'dia' ? u.d === T.dia : escopo == 'campanha';
+    return escopo == 'rodada' ? u.c === T.cena && u.s === T.sessao && u.r === T.rodada : escopo == 'cena' ? u.c === T.cena : escopo == 'sessão' || escopo == 'sessao' ? u.s === T.sessao : escopo == 'dia' ? u.d === T.dia : escopo == 'campanha';
   }
-  function marca(f, chave, T) { const s = f.sfl; s.usos = s.usos && typeof s.usos == 'object' ? s.usos : {}; s.usos[chave] = { c: T.cena, s: T.sessao, d: T.dia } }
+  function marca(f, chave, T) { const s = f.sfl; s.usos = s.usos && typeof s.usos == 'object' ? s.usos : {}; s.usos[chave] = { c: T.cena, s: T.sessao, d: T.dia, r: T.rodada } }
 
+  /* O relógio de combate começa na primeira rodada. Fora de combate não trava ações. */
+  function impedimento(f, T, tipo) {
+    if (!T.rodada) return '';
+    if (cur(f, 'pv') <= 0 || (f.sfl || {}).perdido) return 'Personagem incapacitado.';
+    if (usado(f, 'perde-rodada', 'rodada', T)) return 'Perdeu esta rodada.';
+    if (tipo === 'acao' && (f.sfl.cond || []).some(c => c.k === 'atordoado')) return 'Atordoado: perdeu a ação.';
+    if (usado(f, 'turno-' + tipo, 'rodada', T)) return tipo === 'reacao' ? 'Já reagiu nesta rodada.' : 'Já usou esta ' + tipo + ' na rodada.';
+    return '';
+  }
+  function marcaTurno(f, T, tipo) { if (T.rodada) marca(f, 'turno-' + tipo, T) }
+  function tipoPoder(p) {
+    const d = String(p.d || '');
+    return /como reação|usa sua reação|gasta (?:a |sua )?reação/i.test(d) ? 'reacao' : /como ação livre|é ação livre/i.test(d) ? 'livre' : 'acao';
+  }
+  function perdeRodada(f, T) { if (T.rodada) marca(f, 'perde-rodada', T) }
+  /* O custo diário é um efeito idempotente por ficha/dia. Uma falta por
+     dois dias seguidos causa 1d4, sem duplicar dano por fome e sede. */
+  function sobrevivenciaDia(f, T) {
+    const anterior = ((f.sfl || {}).usos || {})['sobrevivencia-dia'] || {};
+    if (anterior.d === T.dia || ehInfectado(f)) return null;
+    const ef = [], txt = [], faltas = {};
+    for (const [k, re, rot] of [['comida', /^racao$/, 'comida'], ['agua', /^agua(?: |$)/, 'água']]) {
+      const it = (f.inv.items || []).find(x => x.id && re.test(R.norm(x.n)) && R.qtdDe(x) > 0);
+      if (it) { ef.push({item:it.id,qtd:-1}); faltas[k]=0; txt.push('−1 '+rot) }
+      else { faltas[k] = anterior.d === T.dia - 1 ? n0(anterior[k])+1 : 1; txt.push('sem '+rot+' ('+faltas[k]+' dia(s))') }
+    }
+    const dano = Math.max(faltas.comida,faltas.agua) >= 2 ? dado(4) : 0;
+    if (dano) { ef.push({st:'pv',d:-dano},{tratado:false}); if(cur(f,'pv')>0 && cur(f,'pv')<=dano) ef.push({cond:condJunta(f.sfl.cond,{k:'caido',r:3})}); txt.push('−'+dano+' PV') }
+    ef.push({uso:'sobrevivencia-dia',v:{d:T.dia,...faltas}});
+    return {ef,txt,dano};
+  }
+  function baseAjustada(b) { const v={energia:3,comida:3,uv:3,moral:3,...b}; if(v.energia===0)v.uv=0; return v }
+  const fracoUV = f => (f.sfl||{}).linha==='sombra' || (!!hpAprovada(f) && (hpDe(f).fraq||[]).includes('uv'));
+  function fatorReputacao(r) { r=Math.max(-3,Math.min(3,n0(r))); return r>=0 ? 1-r/15 : 1-r*2/15 }
+  function precoReputacao(p,r) { return Math.round((n0(p)*fatorReputacao(r)+Number.EPSILON)*100)/100 }
   /* ---------- poderes de infectado (cap. 7) ---------- */
   const linhaDe = f => R.linha((f.sfl || {}).linha);
   /* opções escolhidas em cada nível liberado */
@@ -60,25 +95,27 @@
     o = o || {}; const L = linhaDe(f), p = L && poderesDe(f).find(x => x.n == nome);
     if (!p) return { ok: false, msg: ['Poder não liberado nesta ficha.'] };
     const s = f.sfl, inf = st(f, 'inf'), msg = [], cU = L.custoUso || {};
+    const tipo = tipoPoder(p), trava = impedimento(f,T,tipo); if (trava) return {ok:false,msg:[trava]};
     if (cU.pe && cur(f, 'pe') < 1) return { ok: false, msg: ['Veloz com Fôlego 0 não usa poderes até descansar.'] };
     if (p.limite && usado(f, 'poder:' + p.n, p.limite, T)) return { ok: false, msg: [p.n + ': já usado nesta ' + p.limite + '.'] };
     const antes = n0(inf.cur); let custo = n0(p.custo);
     let extra = 0;
     /* Carne Viva: um poder que cura cobra +1 de Infecção (no máximo +1 por cena) */
     if (L.id == 'carne-viva' && (p.cura || p.levanta) && !usado(f, 'carne-cura', 'cena', T)) { extra = 1; marca(f, 'carne-cura', T); msg.push('a carne volta errada: +1 de Infecção') }
-    inf.cur = Math.min(10, antes + custo + extra);
+    inf.cur = Math.min(10, antes + custo + extra); if (tipo !== 'livre') marcaTurno(f,T,tipo);
     if (p.limite) marca(f, 'poder:' + p.n, T);
     const out = { ok: true, poder: p, antes, depois: inf.cur, custo: custo + extra, msg, alerta: 0, pv: 0, pe: 0, medo: n0(p.medo) };
     if (cU.pv) { const c = n0(p.pv || cU.pv); out.pv = c; st(f, 'pv').cur = Math.max(0, cur(f, 'pv') - c); msg.push('o corpo paga: −' + c + ' PV') }
     if (cU.pe) { out.pe = 1; st(f, 'pe').cur = Math.max(0, cur(f, 'pe') - 1); msg.push('−1 Fôlego') }
     if (cU.alerta) { out.alerta = temInf(f, 'Passo do rebanho') ? ((s.ecoUsos = n0(s.ecoUsos) + 1) % 2 ? 0 : 1) : 1; if (out.alerta) msg.push('Alerta +1') }
-    if (cU.enxaqueca) { const e = s.enx && s.enx.c === T.cena ? s.enx : { c: T.cena, n: 0 }; e.n++; s.enx = e; msg.push('Enxaqueca ' + e.n + (e.n >= 3 ? ' (desvantagem em Mente e Percepção até um descanso curto)' : '')) }
+    if (cU.enxaqueca) { const ant=(s.usos||{}).enxaqueca||s.enx; const e = ant && ant.c === T.cena ? {...ant} : { c: T.cena, n: 0 }; e.n++; s.usos=s.usos||{}; s.usos.enxaqueca=e; s.enx = e; msg.push('Enxaqueca ' + e.n + (e.n >= 3 ? ' (desvantagem em Mente e Percepção até um descanso curto)' : '')) }
     if (out.medo) { st(f, 'medo').cur = Math.min(5, cur(f, 'medo') + out.medo); msg.push('Medo +' + out.medo) }
     const v = ADJ.faixaDepoisDePagar ? inf.cur : antes;
     out.bonus = v >= 3 && v <= 5 ? 2 : 0;
     out.faces = faces(v);
     if (out.faces) { out.descontrole = dado(out.faces); out.perdeRodada = out.descontrole == out.faces;
       msg.push('descontrole d' + out.faces + ' = ' + out.descontrole + (out.perdeRodada ? ': PERDE A RODADA' : ': mantém o controle')) }
+    if(out.perdeRodada) perdeRodada(f,T);
     out.transformacao = inf.cur >= 10;
     if (out.transformacao) msg.push('Infecção 10: a transformação começa agora');
     return out;
@@ -132,10 +169,11 @@
 
   /* usa a habilidade própria: custo em Infecção, faixa e a fraqueza (cap. 8) */
   function usarHP(f, T) {
+    const trava=impedimento(f,T,'acao'); if(trava)return {ok:false,msg:[trava]};
     const h = hpDe(f); if (!h || !hpAprovada(f)) return { ok: false, msg: ['A habilidade própria precisa da aprovação do mestre.'] };
     const fr = h.fraq || [], msg = [], forte = !!h.reforco || n0(h.grau) > 1;
     if (fr.includes('limite') && usado(f, 'hp', 'cena', T)) return { ok: false, msg: ['Limite: só 1 vez por cena.'] };
-    const inf = st(f, 'inf'), antes = n0(inf.cur), custo = hpCusto(h); inf.cur = Math.min(10, antes + custo); marca(f, 'hp', T);
+    const inf = st(f, 'inf'), antes = n0(inf.cur), custo = hpCusto(h); inf.cur = Math.min(10, antes + custo); marca(f, 'hp', T); marcaTurno(f,T,'acao');
     const out = { ok: true, antes, depois: inf.cur, custo, msg, alerta: 0, comida: 0 };
     if (fr.includes('dor')) { const d = rolar(forte ? '1d6' : '1d4').soma; st(f, 'pv').cur = Math.max(0, cur(f, 'pv') - d); msg.push('Dor: −' + d + ' PV') }
     if (fr.includes('medo')) { const m = forte ? 2 : 1; st(f, 'medo').cur = Math.min(5, cur(f, 'medo') + m); msg.push('Medo +' + m) }
@@ -144,6 +182,7 @@
     if (fr.includes('uv')) msg.push('sob UV: desvantagem e ' + (forte ? '1d6' : '1d4') + ' por rodada');
     const v = ADJ.faixaDepoisDePagar ? inf.cur : antes; out.bonus = v >= 3 && v <= 5 ? 2 : 0; out.faces = faces(v);
     if (out.faces) { out.descontrole = dado(out.faces); out.perdeRodada = out.descontrole == out.faces; msg.push('descontrole d' + out.faces + ' = ' + out.descontrole + (out.perdeRodada ? ': PERDE A RODADA' : ': mantém o controle')) }
+    if(out.perdeRodada) perdeRodada(f,T);
     out.transformacao = inf.cur >= 10; if (out.transformacao) msg.push('Infecção 10: a transformação começa agora');
     /* o molde vira um "poder" para o ataque e o controle */
     const g = GRAUS[n0(h.grau) || 1] || GRAUS[1], mut = h.mut || [];
@@ -242,6 +281,8 @@
     if (!melee && o.correu && !R.tem(f, 'Tiro em movimento') && s.origem != 'biatleta') { vd -= 1; nota.push('atirou depois de correr: desvantagem') }
     if (melee && cur(f, 'pe') <= 0) { vd -= 1; nota.push('sem Fôlego: desvantagem') }
     if ((s.cond || []).some(c => c.k == 'preso')) { vd -= 1; nota.push('preso: desvantagem') }
+    if(T.uv && fracoUV(f)){vd-=1;nota.push('luz UV: desvantagem')}
+    const falta=(s.usos||{})['sobrevivencia-dia']; if(falta && (falta.comida||falta.agua)){vd-=1;nota.push('fome ou sede: desvantagem')}
     const alerta = /Alerta \+(\d)/.exec(a.traco || ''), mun = P && !P.arma ? null : municaoDe(it);
     return { nome: rot, arma: it.virtual ? null : it.id || null, melee, dados, vd, bonus, crit: { m: Math.min(20, critM), x: critX }, dano: danoBase, dadosDano, fixo,
       corpo: melee ? R.atr(f, 'cor') : 0, ign, mods: P && !P.arma ? [] : at.mods, fx: P && !P.arma ? (P.cond ? [P.cond] : []) : at.fx.concat(P && P.cond ? [P.cond] : []), treinada: at.treinada,
@@ -252,7 +293,7 @@
   }
   /* rola o ataque (vd soma vantagem/desvantagem de fora) */
   function rolaGolpe(g, vd) {
-    const r = R.teste(Math.max(0, g.dados), n0(g.vd) + n0(vd), g.bonus);
+    const sinal = Math.sign(n0(g.vd))+Math.sign(n0(vd)); const r = R.teste(Math.max(0, g.dados), Math.sign(sinal), g.bonus);
     return { r: r.r, d: r.d, total: r.total, critico: r.d >= g.crit.m, nat1: r.r.includes(1), baixo: r.baixo };
   }
   function rolaDano(g, critico) {
@@ -272,7 +313,7 @@
     const vest = (fa.inv.items || []).find(it => it.tipo == 'armadura' && it.sub != 'escudo' && it.eq);
     if (vest && vest.sub == 'leve') leve = true;
     if (g.tiro && Dv.armaduraTiro) arm = Math.max(arm, Dv.armaduraTiro);
-    (s.cond || []).forEach(c => { if (c.k == 'armadura') arm = Math.max(arm, Dv.armadura + n0(c.v)); if (c.k == 'acido') arm = Math.max(0, arm - n0(c.v || 1)) });
+    (s.cond || []).filter(c=>c.cena===undefined||c.cena===T.cena).forEach(c => { if (c.k == 'armadura') arm = Math.max(arm, Dv.armadura + n0(c.v)); if (c.k == 'acido') arm = Math.max(0, arm - n0(c.v || 1)) });
     if (R.tem(fa, 'Couro grosso') || temInf(fa, 'Couro grosso')) arm += 1;
     if (g.ign == 'toda') return 0;
     if (g.ign == 'leve' && (leve || (inf && arm <= 1))) return 0;
@@ -283,6 +324,7 @@
   function reacoes(fa, g, T) {
     const s = fa.sfl || {}, inf = s.infectado ? (TIPOS.find(t => t[0] == s.infectado) || [])[3] || {} : null, L = [];
     if (inf && !inf.reage) return [{ k: 'nenhuma', n: 'Infectado comum não reage', fixo: ADJ.comumAcerta, comum: true }];
+    const trava=impedimento(fa,T,'reacao'); if(trava) return [{k:'nenhuma',n:trava,fixo:ADJ.reacaoFixa}];
     const fol = cur(fa, 'pe'), ref = R.atr(fa, 'ref'), cor = R.atr(fa, 'cor');
     const esqB = Math.max(R.treinoDe(fa, 'Parkour'), R.treinoDe(fa, 'Atletismo'));
     let esqCusto = 1;
@@ -311,10 +353,11 @@
   /* rola a reação escolhida; fa = ficha do alvo; muta o Fôlego gasto */
   function rolaReacao(fa, reac, T) {
     if (reac.k == 'nenhuma') return { k: 'nenhuma', total: reac.fixo, fixo: true, comum: !!reac.comum, r: [] };
+    marcaTurno(fa,T,'reacao');
     if (reac.k == 'escapa') { st(fa, 'pe').cur = Math.max(0, cur(fa, 'pe') - 2); marca(fa, 'escapa', T); return { k: 'escapa', total: -1, r: [] } }
     const Dv = R.derivar(fa), vd = (reac.k != 'esquiva' && cur(fa, 'pe') <= 0) ? -1 : 0;
     const desvEsq = reac.k == 'esquiva' && (fa.sfl.cond || []).some(c => c.k == 'lento' || c.k == 'preso') ? -1 : 0;
-    const r = R.teste(reac.dados, vd + desvEsq + (reac.k == 'esquiva' && Dv.desvArm.includes('Parkour') ? -1 : 0), reac.bonus);
+    const r = R.teste(reac.dados, Math.sign(vd + desvEsq - (T.uv && fracoUV(fa) ? 1 : 0) - (((fa.sfl.usos||{})['sobrevivencia-dia']||{}).comida || ((fa.sfl.usos||{})['sobrevivencia-dia']||{}).agua ? 1 : 0) + (reac.k == 'esquiva' && Dv.desvArm.includes('Parkour') ? -1 : 0)), reac.bonus);
     if (reac.k == 'esquiva') { st(fa, 'pe').cur = Math.max(0, cur(fa, 'pe') - n0(reac.custo));
       if (R.tem(fa, 'Pé leve')) { const u = (fa.sfl.usos = fa.sfl.usos || {}); const p = u['pe-leve'] && u['pe-leve'].c === T.cena ? u['pe-leve'] : { c: T.cena, n: 0 }; p.n++; u['pe-leve'] = p } }
     return { k: reac.k, r: r.r, d: r.d, total: r.total, nat1: r.r.includes(1), div: reac.div, item: reac.item };
@@ -419,7 +462,7 @@
   /* teste em grupo: passa se metade ou mais passar */
   const grupo = oks => oks.filter(Boolean).length * 2 >= oks.length && oks.length > 0;
 
-  S.sflm = { ADJ, relogio, noite, usado, marca, poderesDe, trilhaInfDe, temInf, temPoder, temTudo, faces, usarPoder, efeitoPoder,
+  S.sflm = { ADJ, relogio, noite, usado, marca, impedimento, marcaTurno, perdeRodada, sobrevivenciaDia, baseAjustada, fracoUV, fatorReputacao, precoReputacao, poderesDe, trilhaInfDe, temInf, temPoder, temTudo, faces, usarPoder, efeitoPoder,
     MOLDES, MUTACOES, FRAQUEZAS, GRAUS, hpDe, hpCanon, hpAprovada, hpCusto, usarHP, hpProblemas, hpTexto, criacao, marcoInfo,
     TIPOS, municaoDe, reserva, golpe, rolaGolpe, rolaDano, armaduraContra, reacoes, bloqueio, rolaReacao, resolve, condDoEfeito, CONDS, condJunta, condTxt,
     tickRodada, aplicaDano, podeVoltar, iniciativa, comDT, grupo, rolar, ehInfectado };

@@ -112,3 +112,8 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - `voz_mudos` (campanha, conta): silenciado para todos. Membros leem; mestre/admin (`c_gerir`) criam e apagam; ninguém silencia a si mesmo nem o mestre da campanha.
 - `voz_comandos` (alvo, acao `tirar|mover`, canal): só o alvo e quem gere leem; só quem gere cria; mover só para canal da mesma campanha em que o alvo pode entrar; guarda 1 dia. Gatilho `voz_mestre_travas` (security definer; `por` = quem fez). Realtime ligado nas duas.
 - Teste `m/perm19.sql`; navegador t74. Desfazer: `schema_etapa38_voz_mestre_desfazer.sql`.
+
+## Etapa 39 — cobertura SFL V1.2
+- Executar `schema_etapa39_sfl_cobertura.sql` após etapas anteriores; alternativa em uma linha: `schema_etapa39_sfl_cobertura_celular.sql`.
+- Coluna opcional `lojas.sfl_faccao`; `sfl_preco_loja` calcula preço pelo grupo e `comprar` mantém autorização, saldo, estoque e registro da compra. `sfl_efeito` rejeita repetição da marca de ação/movimento/reação na mesma rodada e de suprimento no mesmo dia; a transação inteira é revertida.
+- Reverter com `schema_etapa39_sfl_cobertura_desfazer.sql` (ou `_desfazer_celular.sql`); preserva a coluna e os vínculos como dados inativos. Não é preciso recriar fichas.

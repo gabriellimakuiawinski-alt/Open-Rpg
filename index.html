@@ -317,7 +317,7 @@ section{margin-top:38px}
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=5"></script>
 <script src="som.js?v=9"></script>
-<script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=3"></script>
+<script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px;font-size:16px">Não consegui carregar o login. Confira a internet e se o arquivo <b>comum.js</b> está na mesma pasta deste arquivo.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db;
@@ -539,7 +539,7 @@ function renderCamp(id){
   const corpo=aba=='mesas'?abaMesas(c,pp):aba=='grupo'?abaGrupo(c,pp):aba=='pedidos'?abaPedidos(c):aba=='combate'?abaCombate(c):abaFichas(c,pp);
   return`${topo()}<a class="volta" href="#/">${IC.volta}Início</a>
 <div class="cab"><span class="etq">${esc(PAPEL[pp])}</span><h1>${esc(c.nome)}</h1><p>Você é ${esc(PAPEL[pp].toLowerCase())} · ${plural(ng,'pessoa','pessoas')} · sistema <b>${esc(nomeSis(c))}</b></p>
-<div class="acoes" style="margin-top:10px">${window.top===window.self?`<a class="btn" data-casca href="campanha.html?camp=${c.id}">Tela da campanha com voz</a>`:''}${pp=='mestre'?`<a class="btn papel-b" href="mestre.html?camp=${c.id}">Central do mestre</a><a class="btn papel-b" href="sistema.html?camp=${c.id}">Sistema próprio</a>`:c.sistema=='proprio'?`<a class="btn papel-b" href="sistema.html?camp=${c.id}">Ver o sistema</a>`:''}<a class="btn papel-b" href="loja.html?camp=${c.id}">${pp=='mestre'?'Lojas e dinheiro':'Loja'}</a><a class="btn papel-b" href="quadro.html?camp=${c.id}">Quadro de investigação</a>${c.sistema=='sfl'?`<a class="btn papel-b" href="cidade.html?camp=${c.id}">Mapa da cidade</a>`:''}${pp=='mestre'?`<a class="btn papel-b" href="inimigos.html">Inimigos</a>`:''}${pp=='mestre'?`<button class="btn papel-b" data-a="sistema">Sistema e regras</button>`:''}</div></div>
+<div class="acoes" style="margin-top:10px">${window.top===window.self?`<a class="btn" data-casca href="campanha.html?camp=${c.id}">Tela da campanha com voz</a>`:''}${pp=='mestre'?`<a class="btn papel-b" href="mestre.html?camp=${c.id}">Central do mestre</a><a class="btn papel-b" href="sistema.html?camp=${c.id}">Sistema próprio</a>`:c.sistema=='proprio'?`<a class="btn papel-b" href="sistema.html?camp=${c.id}">Ver o sistema</a>`:''}<a class="btn papel-b" href="loja.html?camp=${c.id}">${pp=='mestre'?'Lojas e dinheiro':'Loja'}</a><a class="btn papel-b" href="quadro.html?camp=${c.id}">Quadro de investigação</a>${c.sistema=='sfl'?`<a class="btn papel-b" href="cidade.html?camp=${c.id}">Mapa da cidade</a><a class="btn papel-b" href="livro-sfl.html" target="_blank" rel="noopener">Livro de regras SFL</a>`:''}${pp=='mestre'?`<a class="btn papel-b" href="inimigos.html">Inimigos</a>`:''}${pp=='mestre'?`<button class="btn papel-b" data-a="sistema">Sistema e regras</button>`:''}</div></div>
 <div class="divisorias abas" role="tablist">${A.map(([k,n,q])=>`<button role="tab" class="${aba==k?'on':''}" aria-selected="${aba==k}" data-a="aba" data-t="${k}">${n}<small>${q}</small></button>`).join('')}</div>
 <div class="folha papel" id="corpo">${corpo}</div>`}
 

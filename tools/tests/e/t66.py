@@ -100,6 +100,7 @@ with sync_playwright() as p:
     a2b=q(f"select to_jsonb(a) from public.sfl_acoes a where id='{a2['id']}'")
     dano=a2b['resposta']['dano']
     chk("dois cliques ao mesmo tempo: o dano entra uma vez só",pv(fK)==max(0,pvk1-dano),(pvk1,pv(fK),dano))
+    M_.click('#sflpn [data-sfl-m="rodada"]');M_.wait_for_timeout(1200)
     # ---- Infecção 10: Ana usa o Espinho com Infecção 9, Kai intervém
     pgx.admin(f"update public.personagens set dados=jsonb_set(dados,'{{stats,3,cur}}','9') where id='{d['fJ']}'")
     J.evaluate("MesaSFL.carregar()");J.wait_for_timeout(300)
@@ -127,6 +128,7 @@ with sync_playwright() as p:
     chk("jogadora rolou o teste pedido",q(f"select to_jsonb(estado) from public.sfl_acoes where id='{te[0]['id']}'")=='resolvida')
     M_.evaluate("MesaSFL.carregar()");M_.wait_for_timeout(800);M_.click('#sflb');M_.wait_for_timeout(200);M_.click('#sflb');M_.wait_for_timeout(1200)
     chk("mestre vê o resultado com a DT escondida",'Técnica' in M_.evaluate("document.getElementById('sflpn').textContent") and 'DT 14' in M_.evaluate("document.getElementById('sflpn').textContent"),M_.evaluate("document.getElementById('sflpn').textContent")[-300:])
+    M_.click('#sflpn [data-sfl-m="rodada"]');M_.wait_for_timeout(1200)
     # ---- pistola: gasta bala do pente e Alerta
     J.evaluate(f"sel=S.tok.find(t=>t.id=='{d['tHeroi']}');tmOpen=true;tmTab='g';ui()");J.wait_for_timeout(200)
     J.select_option('#tm [data-sfl-alvo]',d['tGob'])
@@ -140,3 +142,4 @@ with sync_playwright() as p:
     for nm,pg in (('J',J),('M',M_),('K',K)): chk("sem erros ("+nm+")",not [e for e in pg.errs if 'net::' not in e],pg.errs)
     b.close()
 report()
+

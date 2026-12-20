@@ -79,3 +79,8 @@ Feito (sem SQL): caixa "Descoberto pelos jogadores" nos locais, botões por bair
 
 ## Chamadas de voz e vídeo — etapa A, perfil (11/12/2026)
 Plano completo no doc "claude/plano-chamadas.md" do Projeto (SFU da Cloudflare, até 10 pessoas, chamada que segue em segundo plano, canais de voz). Feito: etapa 35 (foto da conta, nome, apelido por campanha; `conta.html`). Próximas: B (configurações de voz), C (casca da campanha e canais), D (chamada), E (câmera e tela), F (integração com a mesa).
+
+## Cobertura adicional SFL V1.2 (etapa 39)
+- Aplicar migração 39 no Supabase de produção após verificar CI. A plataforma não executa migrações automaticamente.
+- Completar automação específica dos efeitos dos poderes ainda narrativos/manuais, ações extras, movimentos e controle espacial (alcance, cones, duração e consumo UV). Ver `docs/sfl/motor-v12.md`.
+- Conferir fluxo da loja/ficha/mesa e leitor em navegador real antes de promover para produção.

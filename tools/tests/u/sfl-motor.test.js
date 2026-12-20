@@ -139,6 +139,30 @@ chk('1 em qualquer dado numa falha: complicação', M.comDT({ total: 9, d: 9, r:
 /* iniciativa do Batedor: +1 dado */
 chk('Batedor: +1 dado na iniciativa', M.iniciativa(alvo).dados == R.atr(alvo, 'ref') + 1);
 
+/* etapa 39: turno, descontrole, sobrevivência, preços e base */
+const turno = {...T, rodada: 1}, jog = ficha();
+chk('uma ação disponível no início', !M.impedimento(jog, turno, 'acao'));
+M.marcaTurno(jog, turno, 'acao');
+chk('segunda ação na mesma rodada bloqueada', !!M.impedimento(jog, turno, 'acao'));
+chk('ação não consome reação', !M.impedimento(jog, turno, 'reacao'));
+M.marcaTurno(jog, turno, 'reacao');
+chk('reação repetida bloqueada', !!M.impedimento(jog, turno, 'reacao'));
+chk('nova rodada libera ação e reação', !M.impedimento(jog,{...turno,rodada:2},'acao') && !M.impedimento(jog,{...turno,rodada:2},'reacao'));
+M.perdeRodada(jog,turno);
+chk('descontrole bloqueia outros tipos', !!M.impedimento(jog,turno,'movimento'));
+const sem = ficha(); const dia1=M.sobrevivenciaDia(sem,T);
+chk('primeiro dia sem comida/água não causa dano', dia1.dano===0 && dia1.ef.at(-1).v.comida===1 && dia1.ef.at(-1).v.agua===1);
+sem.sfl.usos={'sobrevivencia-dia':dia1.ef.at(-1).v};
+chk('mesmo dia não é processado duas vezes', M.sobrevivenciaDia(sem,T)===null);
+vicia(4,3); const dia2=M.sobrevivenciaDia(sem,{...T,dia:T.dia+1});
+chk('segundo dia sem suprimentos tira 1d4 uma única vez', dia2.dano===3 && dia2.ef.filter(e=>e.st==='pv').length===1);
+const comSup=ficha(); R.poeItem(comSup,'Ração',2); R.poeItem(comSup,'Água (garrafa)',2);
+const sup=M.sobrevivenciaDia(comSup,T);chk('comida e água são consumidas por item',sup.ef.filter(e=>e.item&&e.qtd===-1).length===2 && sup.dano===0,sup);
+chk('energia 0 desativa UV mas mantém comida e moral',M.baseAjustada({energia:0,uv:5}).uv===0 && M.baseAjustada({energia:0,uv:5}).moral===3);
+chk('reputação aliada/neutra/inimiga',M.precoReputacao(100,3)===80 && M.precoReputacao(100,0)===100 && M.precoReputacao(100,-3)===140);
+chk('preços intermediários proporcionais',M.precoReputacao(100,1)===93.33 && M.precoReputacao(100,-1)===113.33);
+chk('Sombra vulnerável à UV',M.fracoUV(ficha({linha:'sombra'})));
+
 Math.random = rnd;
 console.log((falhas ? 'FALHOU: ' + falhas : 'PASSOU: ' + ok));
 process.exit(falhas ? 1 : 0);

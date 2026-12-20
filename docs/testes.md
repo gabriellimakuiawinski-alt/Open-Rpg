@@ -58,3 +58,5 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - **PIN do SFL (08/12/2026)**: `m/perm13.sql` e t68 usam um PIN falso (`pin-de-teste`); o PIN real não pode aparecer no repositório. `mkdb.sh` roda a etapa 32.
 - **Cidade, locais descobertos (08/12/2026)**: t69 — versão pública só com locais descobertos, lista/busca/bairros/atalhos do jogador, botão "Descobrir todos" do mestre e migração de mapa antigo.
 - **Cidade, prédios do catálogo (15/12/2026)**: t76 — modelos V12 entram no Centro Comercial e no Bairro dos Prédios (≥100 cada, ≥24 modelos diferentes), malhas fundidas por bairro a cor do bairro selecionado vale também para elas, os 4 níveis de degradação aparecem (≥5% cada), há marcas coladas nas paredes e o entorno do estádio recebe ≥8 prédios do catálogo.
+
+- **Etapa 39**: `node tools/tests/u/sfl-motor.test.js` verifica também travas de rodada, consumo diário, falta de suprimento, escala de reputação e dependência de base/UV. `m/perm12.sql` inclui regressões de idempotência e preço; `t66` avança a rodada antes de ações consecutivas. `mkdb.sh` inclui a migração 39.
