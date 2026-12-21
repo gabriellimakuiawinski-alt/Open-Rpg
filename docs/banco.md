@@ -117,3 +117,11 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - Executar `schema_etapa39_sfl_cobertura.sql` após etapas anteriores; alternativa em uma linha: `schema_etapa39_sfl_cobertura_celular.sql`.
 - Coluna opcional `lojas.sfl_faccao`; `sfl_preco_loja` calcula preço pelo grupo e `comprar` mantém autorização, saldo, estoque e registro da compra. `sfl_efeito` rejeita repetição da marca de ação/movimento/reação na mesma rodada e de suprimento no mesmo dia; a transação inteira é revertida.
 - Reverter com `schema_etapa39_sfl_cobertura_desfazer.sql` (ou `_desfazer_celular.sql`); preserva a coluna e os vínculos como dados inativos. Não é preciso recriar fichas.
+
+### Etapa 40 — documentos da campanha (Arquivo)
+Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do Supabase (versão compacta: `schema_etapa40_documentos_celular.sql`). A migração é reexecutável.
+- `campanha_documentos_rascunhos`: PK campanha/tipo/id; JSON de fonte e modelos privados. RLS usa **c_mestre**, não c_gerir. Limites de 12 MB por JSON e 300 gravações/minuto.
+- `campanha_documentos_publicados`: PK campanha/id; apenas título, categoria, imagem data URL (máx. 4 MB), audiência e horário de publicação. Só o mestre escreve; outros membros podem ler apenas publicações gerais ou destinadas a eles. RLS impede acesso à tabela de rascunhos mesmo por administrador. Público geral da campanha inclui membros futuros. Remoção da associação impede acesso mesmo a destinatário antigo.
+- Alterar/excluir rascunho não modifica a imagem publicada. Retirar a publicação impede novas consultas, mas não recolhe imagens previamente baixadas. Não há realtime dedicado; a tela consulta metadados periodicamente (12 s) e a imagem só ao abrir.
+- Testes: `tools/tests/m/perm20.sql` (RLS, isolamento, destinos, retirada); `tools/tests/e/t77.py` (interface e adaptador; pode usar checkout real via ARQUIVO_DIR).
+- Desfazer com `schema_etapa40_documentos_desfazer.sql` (ATENÇÃO: remove ambas as tabelas e seu conteúdo; exporte backups antes). Não altera os documentos individuais das fichas ou quadro.

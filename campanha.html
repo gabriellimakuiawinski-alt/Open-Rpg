@@ -86,7 +86,7 @@ const nomeDe=u=>{const m=MEMBROS.find(x=>x.user_id==u);return(m&&m.apelido)||(PE
 
 /* ---- páginas por dentro ---- */
 // só páginas do próprio site, sem caminho estranho
-const PERMITIDAS=/^(index|ficha|mesa|quadro|loja|mestre|sistema|cidade|regras|inimigos|conta|livro-sfl)\.html([?#].*)?$/;
+const PERMITIDAS=/^(index|ficha|mesa|quadro|documentos|loja|mestre|sistema|cidade|regras|inimigos|conta|livro-sfl)\.html([?#].*)?$/;
 function caminhoInicial(){
   const h=new URLSearchParams(location.hash.slice(1)).get('p');
   if(h&&PERMITIDAS.test(h))return h;
@@ -100,7 +100,7 @@ function aoCarregar(){
   marcaNav(p);
   try{const t=$('#pag').contentDocument.title;if(t)document.title=t.replace(/ ?[·—-] ?Open RPG$/,'')+' · '+(CAMP?CAMP.nome:'Campanha')}catch(e){}}
 function navItens(){
-  const L=[['Campanha','index.html#/c/'+CID],['Quadro de investigação','quadro.html?camp='+CID]];
+  const L=[['Campanha','index.html#/c/'+CID],['Quadro de investigação','quadro.html?camp='+CID],['Documentos','documentos.html?camp='+CID]];
   if(MESA)L.splice(1,0,['Mesa','mesa.html?mesa='+MESA]);
   L.push(['Loja','loja.html?camp='+CID]);
   if(CAMP&&CAMP.sistema=='sfl')L.push(['Mapa da cidade','cidade.html?camp='+CID],['Livro de regras SFL','livro-sfl.html']);
