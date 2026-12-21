@@ -41,11 +41,11 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 .pessoas{display:flex;flex-direction:column;gap:4px;padding:6px 0}.pessoas label{flex-direction:row!important;align-items:center;gap:8px}
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-260%) rotate(-2deg);background:#f2df7c;color:#3d3510;font:700 21px/1.1 var(--mao);padding:14px 20px;box-shadow:0 14px 22px -10px #000;z-index:30;transition:transform .3s;max-width:92vw}
 #toast.show{transform:translate(-50%,0) rotate(-2deg)}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
+.c.pista-fixada img{object-fit:contain;filter:none;max-height:260px}.pista-ampliada{width:min(1000px,96vw);max-height:94dvh;overflow:auto;background:var(--papel2);border:1px solid #777;padding:12px;color:var(--tinta)}.pista-ampliada::backdrop{background:#000c}.pista-ampliada>div{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.pista-ampliada img{display:block;width:100%;height:auto}</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone-192.png"><link rel="apple-touch-icon" href="icones/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><script src="pwa.js" defer></script></head><body>
 <header><a href="index.html" id="vi">Início</a><h1>Quadro de investigação</h1><a id="vc" href="index.html">Campanha</a></header>
 <div class="bar" id="bar" hidden>
  <button data-a="nota" title="Um papelzinho com um texto curto">Nova nota</button><button data-a="documento" title="Um papel maior, com título e texto">Novo documento</button><button data-a="foto" title="Uma imagem do seu celular">Adicionar foto</button><button data-a="ligar" id="blig" title="Toque em dois papéis para ligar com um fio vermelho">Ligar com fio</button>
- <button data-a="tempo" title="Os papéis com data no jogo, em ordem">Linha do tempo</button><button data-a="descobertas" title="O que foi revelado e quando">Descobertas</button>
+ <button data-a="pistas" title="Fixar um documento do seu inventário">Do meu inventário</button><button data-a="tempo" title="Os papéis com data no jogo, em ordem">Linha do tempo</button><button data-a="descobertas" title="O que foi revelado e quando">Descobertas</button>
  <input type="file" id="arq" accept="image/*" hidden>
 </div>
 <div class="busca" id="busca" hidden><input id="bq" type="search" placeholder="Buscar no quadro" aria-label="Buscar no quadro"><span id="chips"></span></div>
@@ -57,7 +57,7 @@ button:active{transform:translateY(2px);box-shadow:none}button.on{background:var
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CID=new URLSearchParams(location.search).get('camp');
-let IMG=new Map(),ME=null,PAPEL=null,ITENS=[],LIG=[],NOMES={},MEMB=[],ligar=false,de=null,drag=null,tt,rt,V2=true,BQ='',ETQ=null,DESC=[],painel=null;
+let IMG=new Map(),ME=null,PAPEL=null,ITENS=[],LIG=[],NOMES={},MEMB=[],ligar=false,de=null,drag=null,tt,rt,V2=true,D41=true,BQ='',ETQ=null,DESC=[],painel=null;
 const gerir=()=>PAPEL=='mestre'||PAPEL=='admin',meu=i=>i.autor==ME.id,pode=i=>meu(i)||gerir();
 const CORES=[['amarelo','Amarelo'],['rosa','Rosa'],['azul','Azul'],['verde','Verde'],['papel','Papel']];
 /* fios (etapa 25): estilo e cor */
@@ -74,17 +74,18 @@ const chk=r=>{if(r.error)throw r.error;return r.data};
 async function carregar(){
   /* as fotos (até 900 mil caracteres cada) só vêm uma vez: cada mudança no quadro recarregava todas */
   const COL='id,campanha_id,autor,tipo,titulo,texto,cor,x,y,rot,so_mestre,criado_em';
-  let[i,l]=await Promise.all([db.from('quadro_itens').select(COL+(V2?',etiquetas,quando,privada,visivel_para':'')).eq('campanha_id',CID).order('criado_em'),db.from('quadro_ligacoes').select('*').eq('campanha_id',CID)]);
+  let[i,l]=await Promise.all([db.from('quadro_itens').select(COL+(V2?',etiquetas,quando,privada,visivel_para':'')+(D41?',documento_arquivo_id':'')).eq('campanha_id',CID).order('criado_em'),db.from('quadro_ligacoes').select('*').eq('campanha_id',CID)]);
+  if(D41&&i.error&&/documento_arquivo_id/i.test(i.error.message||'')){D41=false;i=await db.from('quadro_itens').select(COL+(V2?',etiquetas,quando,privada,visivel_para':'')).eq('campanha_id',CID).order('criado_em')}
   /* banco ainda sem a etapa 25: o quadro funciona como antes, sem os recursos novos */
   if(V2&&i.error&&/etiquetas|quando|privada|visivel_para|column/i.test(i.error.message||'')){V2=false;i=await db.from('quadro_itens').select(COL).eq('campanha_id',CID).order('criado_em')}
   if(i.error||l.error){const m=(i.error||l.error).message||'';if(/relation|does not exist|quadro_/i.test(m)){$('#vp').innerHTML='<p style="padding:24px;max-width:520px">O quadro ainda não foi ativado. O dono do projeto precisa rodar o arquivo <b>schema_etapa7_quadro.sql</b> no Supabase (SQL Editor).</p>';return false}throw (i.error||l.error)}
   const falta=i.data.filter(x=>x.tipo=='foto'&&!IMG.has(x.id)).map(x=>x.id);
-  for(let k=0;k<falta.length;k+=20){const r=await db.from('quadro_itens').select('id,imagem').in('id',falta.slice(k,k+20));if(r.error)throw r.error;(r.data||[]).forEach(x=>IMG.set(x.id,x.imagem||''))}
+  for(let k=0;k<falta.length;k+=4){const r=await db.from('quadro_itens').select('id,imagem').in('id',falta.slice(k,k+4));if(r.error)throw r.error;(r.data||[]).forEach(x=>IMG.set(x.id,x.imagem||''))}
   i.data.forEach(x=>{if(IMG.has(x.id))x.imagem=IMG.get(x.id)});
   ITENS=i.data;LIG=l.data;return true}
 function desenha(){
   const qd=$('#qd');qd.querySelectorAll('.c').forEach(e=>e.remove());
-  ITENS.forEach(it=>{const d=document.createElement('div');d.className=`c ${it.tipo} ${it.cor}${it.so_mestre?' escondido':''}${it.privada?' privada':''}${de==it.id?' lig':''}${casa(it)?'':' apagado'}`;d.dataset.id=it.id;
+  ITENS.forEach(it=>{const d=document.createElement('div');d.className=`c ${it.tipo} ${it.cor}${it.documento_arquivo_id?' pista-fixada':''}${it.so_mestre?' escondido':''}${it.privada?' privada':''}${de==it.id?' lig':''}${casa(it)?'':' apagado'}`;d.dataset.id=it.id;
     d.style.left=it.x+'px';d.style.top=it.y+'px';d.style.transform=`rotate(${it.rot}deg)`;
     const vp=(it.visivel_para||[]).map(u=>NOMES[u]||'alguém');
     d.innerHTML=(it.quando?`<span class="dt">${esc(dataBR(it.quando))}</span>`:'')+(it.tipo=='foto'&&it.imagem?`<img alt="" src="${esc(it.imagem)}">`:'')+(it.titulo?`<h4>${esc(it.titulo)}</h4>`:'')+(it.tipo!='foto'&&it.texto?`<p>${esc(it.texto)}</p>`:'')
@@ -140,15 +141,15 @@ document.addEventListener('pointerup',async()=>{
 /* ---------- editar / criar ---------- */
 function abrir(it){
   const ed=pode(it),o=document.createElement('div');o.id='md';
-  o.innerHTML=`<div class="mb"><h3>${it.tipo=='foto'?'Foto':it.tipo=='documento'?'Documento':'Nota'}</h3>
-${it.imagem?`<img alt="" src="${esc(it.imagem)}">`:''}
+  o.innerHTML=`<div class="mb"><h3>${it.documento_arquivo_id?'Pista compartilhada':it.tipo=='foto'?'Foto':it.tipo=='documento'?'Documento':'Nota'}</h3>
+${it.imagem?`<img alt="" src="${esc(it.imagem)}">${it.documento_arquivo_id?'<button data-pista-full>Ver documento completo</button><small>Compartilhado com toda a campanha.</small>':''}`:''}
 <label>Título<input id="qt" value="${esc(it.titulo)}" ${ed?'':'disabled'}></label>
 ${it.tipo!='foto'||it.texto?`<label>Texto<textarea id="qx" ${ed?'':'disabled'}>${esc(it.texto)}</textarea></label>`:''}
 ${ed?`<label>Cor<select id="qc">${CORES.map(([k,n])=>`<option value="${k}" ${it.cor==k?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
 ${V2?`<label>Etiquetas (separe com vírgula)<input id="qe" value="${esc((it.etiquetas||[]).join(', '))}" placeholder="ex.: igreja, suspeito" ${ed?'':'disabled'}></label>
 <label>Data no jogo (para a linha do tempo)<input id="qd_" type="date" value="${esc(it.quando||'')}" ${ed?'':'disabled'}></label>`:''}
-${V2&&meu(it)?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qp" ${it.privada?'checked':''}> Nota privada (só você vê, nem o mestre)</label>`:''}
-${gerir()&&!it.privada?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qm" ${it.so_mestre?'checked':''}> Esconder dos jogadores (só mestre e admin veem)</label>
+${V2&&meu(it)&&!it.documento_arquivo_id?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qp" ${it.privada?'checked':''}> Nota privada (só você vê, nem o mestre)</label>`:''}
+${gerir()&&!it.privada&&!it.documento_arquivo_id?`<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="qm" ${it.so_mestre?'checked':''}> Esconder dos jogadores (só mestre e admin veem)</label>
 ${V2?`<div id="qv" ${it.so_mestre?'':'hidden'}><span class="dica" style="padding:0;color:var(--tinta2)">Revelar só para:</span><div class="pessoas">${MEMB.filter(m=>m.user_id!=ME.id&&m.papel!='mestre'&&m.papel!='admin').map(m=>`<label><input type="checkbox" data-vp="${esc(m.user_id)}" ${(it.visivel_para||[]).includes(m.user_id)?'checked':''}> ${esc(NOMES[m.user_id]||'Jogador')}</label>`).join('')||'<small>Ninguém na campanha ainda.</small>'}</div></div>`:''}`:''}
 <p class="dica" style="padding:0;color:var(--tinta2)">Por ${esc(NOMES[it.autor]||'alguém')}${ed?'':' · só o autor ou o mestre edita'}</p>
 <div class="row">${ed?'<button data-s class="on">Salvar</button><button data-d class="perigo">Apagar</button>':''}<button data-x>Fechar</button></div></div>`;
@@ -156,6 +157,7 @@ ${V2?`<div id="qv" ${it.so_mestre?'':'hidden'}><span class="dica" style="padding
   o.onchange=e=>{if(e.target.id=='qm'&&$('#qv'))$('#qv').hidden=!e.target.checked;if(e.target.id=='qp'&&$('#qm'))$('#qm').closest('label').hidden=e.target.checked};
   o.onclick=async e=>{
     if(e.target===o||e.target.closest('[data-x]')){o.remove();return}
+    if(e.target.closest('[data-pista-full]'))return imagemPista(it);
     try{
       if(e.target.closest('[data-s]')){
         const v={titulo:$('#qt').value.trim().slice(0,120),cor:($('#qc')||{}).value||it.cor};if($('#qx'))v.texto=$('#qx').value;if($('#qm'))v.so_mestre=$('#qm').checked;
@@ -167,6 +169,23 @@ ${V2?`<div id="qv" ${it.so_mestre?'':'hidden'}><span class="dica" style="padding
         if(!await pergunta({titulo:'Quadro',texto:'Apagar este papel e os fios ligados a ele?',sim:'Apagar'}))return;
         chk(await db.from('quadro_itens').delete().eq('id',it.id).select('id'));ITENS=ITENS.filter(x=>x.id!=it.id);LIG=LIG.filter(l=>l.de!=it.id&&l.para!=it.id);o.remove();desenha()}
     }catch(err){toast('Erro: '+esc(err.message||err))}}}
+function imagemPista(it){
+ const d=document.createElement('dialog');d.className='pista-ampliada';d.innerHTML='<div><b>'+esc(it.titulo)+'</b><button type="button">Fechar</button></div><img alt="Documento completo" src="'+esc(it.imagem)+'">';
+ d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+}
+async function pistasInventario(){
+ if(!D41)return toast('A etapa 41 de documentos ainda não foi ativada.');
+ const o=document.createElement('div');o.id='md';o.innerHTML='<div class="mb"><h3>Documentos do meu inventário</h3><p>Fixar cria uma cópia pública para todos os membros da campanha. Você continua com o original.</p><div class="lista" id="pistas-inv-list">Carregando…</div><div class="row"><button data-x>Fechar</button></div></div>';document.body.append(o);
+ o.onclick=e=>{if(e.target===o||e.target.closest('[data-x]'))o.remove()};
+ try{
+  const rows=chk(await db.from('campanha_documentos_publicados').select('arquivo_id,titulo,categoria').eq('campanha_id',CID).eq('estado','inventario').eq('portador_id',ME.id).order('publicado_em',{ascending:false}))||[];
+  const list=o.querySelector('#pistas-inv-list');list.innerHTML=rows.map(p=>`<button data-fixar="${esc(p.arquivo_id)}">${esc(p.titulo)}<small>${esc(p.categoria||'Documento')}${ITENS.some(it=>it.documento_arquivo_id===p.arquivo_id)?' · Já está no quadro':' · Fixar no quadro'}</small></button>`).join('')||'<p>Nenhum documento no seu inventário. Recolha pistas na mesa primeiro.</p>';
+  list.onclick=async e=>{const b=e.target.closest('[data-fixar]');if(!b||b.disabled)return;
+    const ja=ITENS.find(it=>it.documento_arquivo_id===b.dataset.fixar);if(ja){o.remove();irPara(ja.id);return}
+    if(!await pergunta({titulo:'Compartilhar com a campanha?',texto:'Todos os membros poderão abrir esta cópia do documento no quadro de investigação.',sim:'Fixar'}))return;
+    b.disabled=true;try{const id=chk(await db.rpc('documentos_fixar_quadro',{p_campanha:CID,p_arquivo:b.dataset.fixar}));o.remove();if(await carregar()){desenha();irPara(id)}toast('Documento fixado no quadro.')}catch(err){toast('Não consegui fixar: '+esc(err.message||err));b.disabled=false}};
+ }catch(err){o.querySelector('#pistas-inv-list').textContent=err.message||'Não consegui consultar o inventário.'}
+}
 async function novo(tipo,extra){
   try{
     const sc=$('#vp');let x=0,y=0,achou=false;
@@ -222,6 +241,7 @@ document.addEventListener('click',async e=>{
   if(b){const a=b.dataset.a;
     if(a=='nota'||a=='documento')return novo(a);
     if(a=='foto')return $('#arq').click();
+    if(a=='pistas')return pistasInventario();
     if(a=='tempo')return abrirPainel('tempo');
     if(a=='descobertas'){try{await carregaDesc()}catch(err){}return abrirPainel('descobertas')}
     if(a=='ligar'){ligar=!ligar;de=null;b.classList.toggle('on',ligar);$('#dica').textContent=ligar?'Toque num papel e depois em outro para ligar com um fio. Toque num fio para mudar o estilo, pôr um texto ou tirar.':'Arraste os papéis para organizar. Toque num papel para abrir.';desenha();return}}
@@ -248,7 +268,7 @@ $('#arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     const p=await db.from('profiles').select('id,nome');(p.data||[]).forEach(x=>NOMES[x.id]=x.nome);
     $('#vc').href='index.html#/c/'+CID;$('#vc').textContent=c.data.nome;document.title='Quadro · '+c.data.nome;
     if(!await carregar())return;
-    $('#bar').hidden=false;
+    $('#bar').hidden=false;if(!D41)document.querySelector('[data-a=pistas]').hidden=true;
     if(V2){$('#busca').hidden=false;try{await carregaDesc()}catch(e){}}else document.querySelectorAll('[data-a=tempo],[data-a=descobertas]').forEach(b=>b.hidden=true);
     desenha();
     const de_=()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(drag)return de_();try{if(await carregar())desenha()}catch(e){}},500)};

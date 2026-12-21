@@ -85,7 +85,7 @@ h2::after{content:"";flex:1;border-bottom:1px solid #00000026}
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=5"></script>
 <script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script><script src="sfl-motor.js?v=2"></script>
-<script src="formula.js?v=1"></script><script src="sistema-proprio.js?v=2"></script><script src="ficha-op.js?v=22"></script><script src="ficha-sfl.js?v=7"></script><script src="ficha-monstro.js?v=2"></script>
+<script src="formula.js?v=1"></script><script src="sistema-proprio.js?v=2"></script><script src="ficha-op.js?v=22"></script><script src="ficha-sfl.js?v=7"></script><script src="ficha-monstro.js?v=2"></script><script src="ficha-documentos.js?v=1"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px;font-size:16px">Não consegui carregar o login. Confira a internet e se o arquivo <b>comum.js</b> está na mesma pasta deste arquivo.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db;
@@ -228,7 +228,7 @@ ${v.items.map((it,i)=>`<div class=it><div class=itr>${inp(`inv.items.${i}.n`,it.
 ${inp(`inv.items.${i}.desc`,it.desc,'placeholder="Descrição e notas"')}</div>`).join('')||'<p class=m>Inventário vazio.</p>'}
 <button class=add data-act=add data-l=items>＋ Item</button></section>`+vDocsSec(f)}
 function vDocsSec(f){return `<section class=card><h2>Documentos</h2><p class=m style="margin:0 0 10px;font-size:14px">Cartas, recortes, fotos e pistas que seu personagem guarda. <b>Não ocupam espaço</b> na carga.</p>
-${f._camp?`<a class="tl" href="documentos.html?camp=${encodeURIComponent(f._camp)}">Documentos disponibilizados na campanha ↗</a>`:''}
+${f._camp?`<a class="tl" href="documentos.html?camp=${encodeURIComponent(f._camp)}">Biblioteca de pistas da campanha ↗</a>`:''}
 ${(f.docs||[]).map((dc,i)=>`<div class="it doc"><div class=itr>${inp(`docs.${i}.t`,dc.t,'placeholder="Título do documento" class=in')}<button class=x data-act=del data-l=docs data-i=${i}>Remover</button></div>
 ${dc.img?`<div class=docimg><img src="${esc(dc.img)}" alt="${esc(dc.t||'Documento')}" data-act=docver data-i=${i}><button class=x data-act=docx data-i=${i} title="Remover imagem">remover imagem</button></div>`:`<button class=add data-act=docimg data-i=${i} style="margin-top:0">＋ Anexar imagem</button>`}
 <textarea data-p="docs.${i}.txt" placeholder="Texto do documento" style="min-height:90px">${esc(dc.txt)}</textarea></div>`).join('')||'<p class=m>Nenhum documento guardado.</p>'}
@@ -261,7 +261,14 @@ function render(){const f=curF();renderSel();
   if(sf){const antes=ss(dadosDe(f));SFL.calc(f);if(ss(dadosDe(f))!=antes&&podeEditar(f))touch(f)}
   $('#tabs').innerHTML=T.map(([k,l])=>`<button data-tab=${k} class="${tab==k?'on':''}">${l}</button>`).join('');window.abaVisivel&&abaVisivel($('#tabs'));
   const v=f?(mon&&MON.views[tab]?MON.views[tab]:op?OP.views[tab]:sf?SFL.views[tab]:pr?(PRO.views[tab]||{i:vInv,n:vNotasSec}[tab]):{g:vGeral,p:vPericias,i:vInv,n:vNotas}[tab])(f):'';
-  $('#app').innerHTML=f&&!podeEditar(f)?`<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">${v}</fieldset>`:v;const del=document.querySelector('[data-act=delf]');if(del)del.disabled=!!f&&f._dono!=ME.id;derive()}
+  $('#app').innerHTML=f&&!podeEditar(f)?`<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">${v}</fieldset>`:v;
+  // Pistas coletadas são registros de posse, nunca parte de f.docs ou da carga da ficha.
+  if(f&&f._camp&&tab==='i'&&(f._dono===ME.id||meuPapel(f._camp)==='mestre')){
+    const box=document.createElement('section');box.className='card';
+    box.innerHTML='<h2>Pistas guardadas</h2><p class="m">Documentos privados da conta nesta campanha · não ocupam espaço.</p><div data-pistas-list></div><a class="tl" href="documentos.html?camp='+encodeURIComponent(f._camp)+'&view=inventario">Gerenciar documentos e compartilhar no quadro ↗</a>';
+    $('#app').append(box);window.FichaDocumentos&&FichaDocumentos.render(box.querySelector('[data-pistas-list]'),db,f._camp,f._dono);
+  }
+const del=document.querySelector('[data-act=delf]');if(del)del.disabled=!!f&&f._dono!=ME.id;derive()}
 
 /* ============ AÇÕES ============ */
 const NEW={info:()=>({n:'Campo',v:''}),attrs:()=>({id:uid(),n:'ATR',v:1}),stats:()=>({id:uid(),n:'Nova',cur:0,max:0,c:'#6dd36d'}),skills:()=>({id:uid(),n:'Perícia',a:'',t:0,o:0}),items:()=>ehSFL(curF())?{id:uid(),n:'',tipo:'geral',esp:1,qtd:1,eq:false,desc:''}:ehOP(curF())?{id:uid(),n:'',tipo:'geral',catg:0,esp:1,qtd:1,eq:false,desc:''}:{id:uid(),n:'',cat:'Geral',esp:1,qtd:1,desc:''},poderes:()=>({id:uid(),n:'',desc:''}),docs:()=>({id:uid(),t:'',txt:'',img:''}),secoes:()=>({id:uid(),t:'',l:[{n:'',v:''}]})};
