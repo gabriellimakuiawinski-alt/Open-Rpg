@@ -21,7 +21,8 @@
   rpc:async(fn,args)=>{window.__calls.push('rpc '+fn);const r=await call({kind:'rpc',fn,args});return r.error?{data:null,error:r.error}:{data:r.data,error:null}},
   storage:{from(bk){return{
    getPublicUrl(path){return{data:{publicUrl:'https://riltokltdqpccckpqmal.supabase.co/storage/v1/object/public/'+bk+'/'+path}}},
-   async upload(path,blob){window.__calls.push('upload');const r=await call({kind:'up',path,bucket:bk});if(r.error)return{data:null,error:r.error};blobs.set(path,URL.createObjectURL(blob));return{data:{path},error:null}},
+   async download(path){window.__calls.push('download '+path);const r=await call({kind:'dl',path,bucket:bk});if(r.error)return{data:null,error:r.error};const s=atob(r.data),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return{data:new Blob([u]),error:null}},
+   async upload(path,blob){window.__calls.push('upload');const b64=bk=='mesa-videos'?await new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]||'');f.readAsDataURL(blob)}):undefined;const r=await call({kind:'up',path,bucket:bk,b64});if(r.error)return{data:null,error:r.error};blobs.set(path,URL.createObjectURL(blob));return{data:{path},error:null}},
    async remove(paths){const r=await call({kind:'rm',paths,bucket:bk});if(r.error)return{data:null,error:r.error};paths.forEach(p=>blobs.delete(p));return{data:r.data,error:null}},
    async createSignedUrl(path){const r=await call({kind:'sign',paths:[path]});if(r.error)return{data:null,error:r.error};return{data:{signedUrl:blobs.get(path)||PIX},error:null}},
    async createSignedUrls(paths){const r=await call({kind:'sign',paths});if(r.error)return{data:null,error:r.error};return{data:r.data.map(n=>({path:n,signedUrl:blobs.get(n)||PIX,error:null})),error:null}}}}},
