@@ -238,7 +238,7 @@ NUCLEO.recebe('ambiente',async()=>{ // só um aviso: o que vale é o banco
 NUCLEO.aoConectar(()=>{doBanco()});
 // o painel de música é refeito pelo tabletop: recoloca o bloco quando ele some
 setInterval(()=>{if(DONO&&document.getElementById('mp')&&!document.getElementById('mx-amb'))painel()},1500);
-window.AMBIENTE={fontesTocando:()=>[...FT.keys()],volFonte:id=>{const o=FT.get(id);return o?o.a.volume:null},ouvinte,estado:()=>JSON.parse(JSON.stringify(A)),particulas:()=>P.length,qualidade:()=>qual,tocando:()=>[...TOC.keys()],aplica,
+window.AMBIENTE={silencia:s=>{for(const o of TOC.values())o.a.muted=!!s;for(const o of FT.values())o.a.muted=!!s},fontesTocando:()=>[...FT.keys()],volFonte:id=>{const o=FT.get(id);return o?o.a.volume:null},ouvinte,estado:()=>JSON.parse(JSON.stringify(A)),particulas:()=>P.length,qualidade:()=>qual,tocando:()=>[...TOC.keys()],aplica,
   volume:id=>{const o=TOC.get(id);return o?o.a.volume:null},PRESETS,HORAS,CLIMAS};
 if(typeof MESA!='undefined'&&MESA)doBanco();
 })();

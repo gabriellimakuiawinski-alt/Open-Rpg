@@ -118,6 +118,9 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 - Coluna opcional `lojas.sfl_faccao`; `sfl_preco_loja` calcula preço pelo grupo e `comprar` mantém autorização, saldo, estoque e registro da compra. `sfl_efeito` rejeita repetição da marca de ação/movimento/reação na mesma rodada e de suprimento no mesmo dia; a transação inteira é revertida.
 - Reverter com `schema_etapa39_sfl_cobertura_desfazer.sql` (ou `_desfazer_celular.sql`); preserva a coluna e os vínculos como dados inativos. Não é preciso recriar fichas.
 
+### Etapa 42 — cutscenes
+`schema_etapa42_cutscene.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Tabela `mesa_videos` (só o mestre da mesa), coluna `mesas.cutscene`, bucket privado `mesa-videos` (o jogador só baixa o vídeo que está sendo exibido) e função `agora_ms()`. Requer etapas 2 e 22. Teste `m/perm22.sql`.
+
 ### Etapa 40 — documentos da campanha (Arquivo)
 Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do Supabase (versão compacta: `schema_etapa40_documentos_celular.sql`). A migração é reexecutável.
 - `campanha_documentos_rascunhos`: PK campanha/tipo/id; JSON de fonte e modelos privados. RLS usa **c_mestre**, não c_gerir. Limites de 12 MB por JSON e 300 gravações/minuto.

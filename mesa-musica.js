@@ -97,6 +97,6 @@ PA.addEventListener('pause',ui);PA.addEventListener('playing',()=>{bloq=false;ui
 function fxPub(){
   if(typeof fx!=='function')return;const orig=fx;
   fx=function(id){orig.apply(this,arguments);if(tx&&uuidOk(id))send({fx:id})}}
-window.MusicaSync={rx,
+window.MusicaSync={rx,silencia:s=>{PA.muted=!!s},
   conectou(){pronto=true;if(DONO&&!fxPub.ok){fxPub.ok=1;fxPub()}if(DONO&&!mestre.ok){mestre.ok=1;mestre()}if(DONO)publicar();else send({pedir:1})}};
 })();

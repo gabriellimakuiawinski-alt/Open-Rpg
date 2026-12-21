@@ -21,6 +21,12 @@ with sync_playwright() as p:
     chk("recarregar volta à mesma página",'quadro.html' in pm.evaluate("document.querySelector('#pag').contentWindow.location.href"))
     pm.click('#nav [data-p^="mesa.html"]');pm.wait_for_timeout(2500)
     chk("mesa abre por dentro",'mesa.html' in pm.evaluate("document.querySelector('#pag').contentWindow.location.href"))
+    # cutscene (21/12/2026): o vídeo cobre a casca toda
+    q_=lambda on: pm.evaluate("document.querySelector('#pag').contentWindow.eval(\"parent.postMessage({tipo:'openrpg-cutscene',on:%s},location.origin)\")"%on)
+    q_('true');pm.wait_for_timeout(300)
+    chk("cutscene esconde a lateral e a mesa ocupa a tela",not pm.is_visible('#lado') and pm.locator('#pag').bounding_box()['width']>=1270)
+    q_('false');pm.wait_for_timeout(300)
+    chk("depois da cutscene a lateral volta",pm.is_visible('#lado'))
     # novo canal fechado só com J
     pm.click('#novo');pm.fill('#cn','  Sala   dos <b>jogadores</b> ');pm.check('#cf')
     pm.check(f'#cp input[value="{U["J"]}"]');pm.click('#md .pri');pm.wait_for_timeout(600)
