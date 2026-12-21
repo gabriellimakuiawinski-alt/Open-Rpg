@@ -35,7 +35,7 @@ using(public.c_membro(campanha_id) and (
   or (estado='inventario' and portador_id=(select auth.uid()))
 ))
 with check(public.c_membro(campanha_id) and (
-  (estado='inventario' and public.c_usuario(campanha_id,portador_id))
+  (estado='inventario' and portador_id=(select auth.uid()))
   or (estado='mesa' and public.eh_membro(mesa_id) and exists (
     select 1 from public.mesas m where m.id=mesa_id and m.campanha_id=campanha_documentos_publicados.campanha_id))
 ));
@@ -106,13 +106,27 @@ begin
     where campanha_id=p_campanha and arquivo_id=p_arquivo and mesa_id=p_mesa and estado='mesa';
   if not found then raise exception 'Outro jogador já recolheu esta pista ou ela não está na mesa.'; end if;
 end $$;
-create or replace function public.documentos_passar(p_campanha uuid,p_arquivo text,p_destino uuid) returns void
-language plpgsql security invoker set search_path='' as $$
+-- A transferência altera a visibilidade da linha: a política SELECT deixa de
+-- permitir que o antigo portador a leia. Uma função interna restrita permite
+-- apenas esta transição, verificando identidade, campanha e posse na própria
+-- instrução UPDATE. A API pública permanece SECURITY INVOKER.
+create schema if not exists openrpg_documentos_privado;
+revoke all on schema openrpg_documentos_privado from public,anon,authenticated;
+grant usage on schema openrpg_documentos_privado to authenticated;
+create or replace function openrpg_documentos_privado.passar(p_campanha uuid,p_arquivo text,p_destino uuid) returns void
+language plpgsql security definer set search_path='' as $$
 begin
-  if auth.uid() is null or p_destino=auth.uid() or not public.c_membro(p_campanha) or not public.c_usuario(p_campanha,p_destino) then raise exception 'Escolha outro jogador desta campanha.'; end if;
+  if auth.uid() is null or p_destino is null or p_destino=auth.uid() or not public.c_membro(p_campanha) or not public.c_usuario(p_campanha,p_destino) then raise exception 'Escolha outro jogador desta campanha.'; end if;
   update public.campanha_documentos_publicados set portador_id=p_destino
     where campanha_id=p_campanha and arquivo_id=p_arquivo and estado='inventario' and portador_id=auth.uid();
   if not found then raise exception 'O documento não está no seu inventário.'; end if;
+end $$;
+revoke all on function openrpg_documentos_privado.passar(uuid,text,uuid) from public,anon,authenticated;
+grant execute on function openrpg_documentos_privado.passar(uuid,text,uuid) to authenticated;
+create or replace function public.documentos_passar(p_campanha uuid,p_arquivo text,p_destino uuid) returns void
+language plpgsql security invoker set search_path='' as $$
+begin
+  perform openrpg_documentos_privado.passar(p_campanha,p_arquivo,p_destino);
 end $$;
 create or replace function public.documentos_devolver(p_campanha uuid,p_arquivo text) returns void
 language plpgsql security invoker set search_path='' as $$

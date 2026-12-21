@@ -50,8 +50,10 @@ select set_config('request.jwt.claim.sub',:'N',false) \gset
 select public.chk('quadro público até para membro fora da mesa',(select count(*) from public.quadro_itens where documento_arquivo_id='d1' and imagem='data:image/png;base64,AA==')=1);
 select public.chk('cópia no quadro não concede posse',(select count(*) from public.campanha_documentos_publicados)=0);
 select set_config('request.jwt.claim.sub',:'X',false) \gset
+select public.chk('estranho não transfere pistas',public.erro(format('select public.documentos_passar(%L,%L,%L)',:'C','d1',:'K'))<>'');
 select public.chk('estranho não lê quadro nem documentos',(select count(*) from public.quadro_itens)=0 and (select count(*) from public.campanha_documentos_publicados)=0);
 select set_config('request.jwt.claim.sub',:'J',false) \gset
+select public.chk('alteração direta do portador é bloqueada',public.erro(format($$update public.campanha_documentos_publicados set portador_id=%L where arquivo_id='d1'$$,:'K'))<>'');
 select public.documentos_passar(:'C','d1',:'K');
 select public.chk('antigo dono perde acesso ao passar',(select count(*) from public.campanha_documentos_publicados)=0);
 select set_config('request.jwt.claim.sub',:'K',false) \gset
@@ -64,5 +66,6 @@ delete from public.campanha_documentos_publicados where arquivo_id='d1';
 select public.chk('retirar original não apaga cópia pública',(select count(*) from public.quadro_itens)=1);
 reset role;
 set role anon;
+select public.chk('anônimo não pode acessar função interna',not has_schema_privilege('anon','openrpg_documentos_privado','USAGE') and not exists(select 1 from pg_proc p join pg_namespace n on p.pronamespace=n.oid where n.nspname='openrpg_documentos_privado' and has_function_privilege('anon',p.oid,'EXECUTE')));
 select public.chk('anônimo não pode recolher',public.erro(format('select public.documentos_pegar(%L,%L,%L)',:'C',:'T','d1'))<>'');
 reset role;
