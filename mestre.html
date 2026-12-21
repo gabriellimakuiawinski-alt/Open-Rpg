@@ -86,7 +86,7 @@ function desenha(){
   let corpo='';
   if(ABA=='atalhos'){
     const c=encodeURIComponent(CID);
-    corpo=`<div class="atalhos"><a href="index.html#/c/${c}">Campanha<small>Mesas, fichas, grupo, pedidos e combate</small></a><a href="quadro.html?camp=${c}">Quadro de investigação<small>Pistas, documentos e fios</small></a><a href="loja.html?camp=${c}">Lojas e dinheiro<small>O que está à venda e quanto cada um tem</small></a><a href="inimigos.html">Inimigos<small>Bestiário e criaturas próprias</small></a><a href="regras.html">Regras do livro<small>Condições, perigos e cálculos</small></a></div>
+    corpo=`<div class="atalhos"><a href="index.html#/c/${c}">Campanha<small>Mesas, fichas, grupo, pedidos e combate</small></a><a href="quadro.html?camp=${c}">Quadro de investigação<small>Pistas, documentos e fios</small></a><a href="documentos.html?camp=${c}">Arquivo de documentos<small>Crie rascunhos e revele pistas aos jogadores</small></a><a href="loja.html?camp=${c}">Lojas e dinheiro<small>O que está à venda e quanto cada um tem</small></a><a href="inimigos.html">Inimigos<small>Bestiário e criaturas próprias</small></a><a href="regras.html">Regras do livro<small>Condições, perigos e cálculos</small></a></div>
 <h3 style="font:400 18px var(--maq);margin:22px 0 8px">Cópia de segurança</h3><p class="m" style="margin:0 0 8px">Baixa tudo da Central (diário, missões, NPCs, anotações e calendário) num arquivo.</p><button data-a="exportar">Exportar a Central</button> <button data-a="importar">Importar de um backup</button><p class="m" style="margin:8px 0 0">Importar só acrescenta: o que já existe igual fica como está, nada é apagado.</p>`}
   else{
     const L=ordenados();

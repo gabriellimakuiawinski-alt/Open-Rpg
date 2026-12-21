@@ -228,6 +228,7 @@ ${v.items.map((it,i)=>`<div class=it><div class=itr>${inp(`inv.items.${i}.n`,it.
 ${inp(`inv.items.${i}.desc`,it.desc,'placeholder="Descrição e notas"')}</div>`).join('')||'<p class=m>Inventário vazio.</p>'}
 <button class=add data-act=add data-l=items>＋ Item</button></section>`+vDocsSec(f)}
 function vDocsSec(f){return `<section class=card><h2>Documentos</h2><p class=m style="margin:0 0 10px;font-size:14px">Cartas, recortes, fotos e pistas que seu personagem guarda. <b>Não ocupam espaço</b> na carga.</p>
+${f._camp?`<a class="tl" href="documentos.html?camp=${encodeURIComponent(f._camp)}">Documentos disponibilizados na campanha ↗</a>`:''}
 ${(f.docs||[]).map((dc,i)=>`<div class="it doc"><div class=itr>${inp(`docs.${i}.t`,dc.t,'placeholder="Título do documento" class=in')}<button class=x data-act=del data-l=docs data-i=${i}>Remover</button></div>
 ${dc.img?`<div class=docimg><img src="${esc(dc.img)}" alt="${esc(dc.t||'Documento')}" data-act=docver data-i=${i}><button class=x data-act=docx data-i=${i} title="Remover imagem">remover imagem</button></div>`:`<button class=add data-act=docimg data-i=${i} style="margin-top:0">＋ Anexar imagem</button>`}
 <textarea data-p="docs.${i}.txt" placeholder="Texto do documento" style="min-height:90px">${esc(dc.txt)}</textarea></div>`).join('')||'<p class=m>Nenhum documento guardado.</p>'}

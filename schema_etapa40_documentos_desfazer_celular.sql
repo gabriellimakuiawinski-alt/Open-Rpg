@@ -1,0 +1,1 @@
+begin; drop table if exists public.campanha_documentos_publicados; drop table if exists public.campanha_documentos_rascunhos; drop function if exists public.documentos_publicacao_trava(); drop function if exists public.documentos_rascunho_trava(); commit;
