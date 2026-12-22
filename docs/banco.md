@@ -121,6 +121,9 @@ Sincronia ficha↔token: `token_para_ficha, ficha_para_tokens, stats_aplica, bar
 ### Etapa 42 — cutscenes
 `schema_etapa42_cutscene.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Tabela `mesa_videos` (só o mestre da mesa), coluna `mesas.cutscene`, bucket privado `mesa-videos` (o jogador só baixa o vídeo que está sendo exibido) e função `agora_ms()`. Requer etapas 2 e 22. Teste `m/perm22.sql`.
 
+### Etapa 43 — cutscenes baixadas antes
+`schema_etapa43_cutscene_antes.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Coluna `mesas.cutscene_antes` e a regra de leitura do bucket `mesa-videos` passa a incluir os vídeos marcados. Requer etapa 42. Teste `m/perm23.sql`.
+
 ### Etapa 40 — documentos da campanha (Arquivo)
 Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do Supabase (versão compacta: `schema_etapa40_documentos_celular.sql`). A migração é reexecutável.
 - `campanha_documentos_rascunhos`: PK campanha/tipo/id; JSON de fonte e modelos privados. RLS usa **c_mestre**, não c_gerir. Limites de 12 MB por JSON e 300 gravações/minuto.
