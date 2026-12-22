@@ -72,3 +72,10 @@ Sem rede, `cloudSave` desfaz o `LAST` e tenta de novo em 5 s (e na hora, no even
 
 ## Subpastas (etapa 34)
 Pasta do tabletop tem `p` (pai). Os chips mostram "Todos > pasta atual" (trilha) e as subpastas da pasta aberta; "＋ Pasta" cria dentro da pasta aberta. `nuvem.js` grava `pai_id` (pais primeiro no upsert).
+
+## Imagens rápidas (22/12/2026, etapa 44)
+- **Token novo**: a linha de `arquivos` entra com a miniatura e o token já é gravado (`_lin`) antes de a imagem subir; quem recebe vê a miniatura na hora. Mapa espera o envio (o tamanho dele define a grade). Fim do envio: aviso `arq` no canal, que só faz `r._acorda()` (tentar baixar já).
+- **`r.img`** (`lazyImg`): devolve a imagem inteira se chegou, senão a miniatura (nunca em mapa). Baixar falhou = tenta de novo sozinho (`ESPERA`). Antes, quem recebia o arquivo antes do fim do envio ficava sem link até recarregar.
+- **Guardadas no aparelho**: Cache Storage `orpg-imagens`, pela chave do caminho (`leImg`, `guardaImg`, `esqueceImg`, `podaImg`). Jogador nunca usa o original guardado de mapa cortado (`soLad`).
+- `puxaArqs(ids)` busca só o arquivo que falta (antes relia a biblioteca). Envio: 3 ao mesmo tempo, com nova tentativa (`sobe`); pedaços do mapa: 4 ao mesmo tempo. `cloudQ`: 50 ms na primeira mudança, 300 ms em sequência.
+- `mesa-leve.js` (`window.LEVES`): no aparelho do mestre, token com mais de 250 KB ganha cópia webp de até 768 px; o original fica. Também grava miniatura que falta. Teste t79.
