@@ -4,11 +4,13 @@
    fica só com o vídeo, começando no mesmo instante do relógio do servidor. Depois cada aparelho confere a
    posição 4 vezes por segundo e corrige (velocidade ±5% ou salto).
    Estado em mesas.cutscene (só o mestre grava). O canal só avisa para reler o banco.
-   O vídeo vai em pedaços de 8 MB (bucket mesa-videos): o plano grátis aceita no máximo 50 MB por arquivo. */
+   O vídeo vai em pedaços de 5 MB (bucket mesa-videos): o plano grátis aceita no máximo 50 MB por arquivo.
+   Os pedaços descem 4 de cada vez. Vídeos marcados "Baixar antes" (mesas.cutscene_antes, etapa 43) são baixados
+   em segundo plano por quem abre a mesa e ficam guardados no aparelho. */
 (function(){
 'use strict';
 if(typeof NUCLEO!='object'||typeof sb=='undefined')return;
-const BK='mesa-videos',PEDACO=8*1024*1024,MAX=200*1024*1024;
+const BK='mesa-videos',PEDACO=5*1024*1024,MAX=200*1024*1024;
 const uuidOk=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v||'');
 const num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const uid=()=>crypto.randomUUID();
@@ -34,27 +36,68 @@ function acertaRelogio(){
   })().finally(()=>{sincronizando=null}))}
 
 /* ---------- baixar (memória > cache do aparelho > servidor) ---------- */
-const BLOBS=new Map; // id do vídeo -> object URL
+const BLOBS=new Map; // id do vídeo -> object URL do que está aberto
+const MEM=new Map,VOANDO=new Map; // pedaços quando o navegador não deixa usar o cache; downloads em andamento
 const chaveCache=p=>'https://cutscene.local/'+p;
-async function pedaco(path){
-  let cache=null;try{cache=await caches.open('orpg-videos');const r=await cache.match(chaveCache(path));if(r)return await r.blob()}catch(e){}
+const abreCache=async()=>{try{return await caches.open('orpg-videos')}catch(e){return null}};
+async function busca(path){
+  if(MEM.has(path))return MEM.get(path);
+  const cache=await abreCache();
+  if(cache){try{const r=await cache.match(chaveCache(path));if(r)return await r.blob()}catch(e){}}
   let erro;
   for(let t=0;t<4;t++){
     const r=await sb.storage.from(BK).download(path);
-    if(r.data){try{cache&&await cache.put(chaveCache(path),new Response(r.data))}catch(e){}return r.data}
+    if(r.data){try{if(!cache)throw 0;await cache.put(chaveCache(path),new Response(r.data))}catch(e){MEM.set(path,r.data)}return r.data}
     erro=r.error;await new Promise(ok=>setTimeout(ok,700*(t+1)))}
   throw erro||new Error('falha ao baixar')}
+function pedaco(path){ // quem pedir o mesmo pedaço ao mesmo tempo espera o mesmo download
+  let p=VOANDO.get(path);if(!p){p=busca(path).finally(()=>VOANDO.delete(path));VOANDO.set(path,p)}return p}
+async function pedacos(c,progresso,juntos,esperar){
+  const L=new Array(c.partes);let prox=0,feitos=0,parou=false;progresso(0);
+  await Promise.all(Array.from({length:Math.min(juntos,c.partes)},async()=>{
+    while(!parou&&prox<c.partes){while(esperar&&esperar())await new Promise(ok=>setTimeout(ok,500));const i=prox++;if(i>=c.partes)break;try{L[i]=await pedaco(MESA.id+'/'+c.v+'/'+i)}catch(e){parou=true;throw e}progresso(++feitos/c.partes)}}));
+  return L}
 async function baixa(c,progresso){
   if(BLOBS.has(c.v))return BLOBS.get(c.v);
-  const L=[];
-  for(let i=0;i<c.partes;i++){progresso(i/c.partes);L.push(await pedaco(MESA.id+'/'+c.v+'/'+i))}
-  progresso(1);
+  const L=await pedacos(c,progresso,4);
   const url=URL.createObjectURL(new Blob(L,{type:'video/mp4'}));
   for(const [k,u] of BLOBS){URL.revokeObjectURL(u);BLOBS.delete(k)} // um vídeo por vez na memória
   BLOBS.set(c.v,url);return url}
 
+/* ---------- baixar antes (vídeos marcados pelo mestre) ---------- */
+let ANTES=[],faxinado=false,baixandoAntes=false,pctAntes=0,pilula=null;
+const TENHO=new Set; // vídeos marcados que este aparelho já tem
+const BAIXARAM=new Map; // mestre: conta -> {n,ids,pct}
+const limpaAntes=L=>(Array.isArray(L)?L:[]).filter(a=>a&&uuidOk(a.v)).slice(0,5).map(a=>({v:a.v,partes:Math.round(num(a.partes,1,40,1)),tam:num(a.tam,0,MAX,0)}));
+async function faxina(){ // apaga do aparelho o que não está mais marcado nem sendo exibido
+  const fica=new Set(ANTES.map(a=>a.v));if(C)fica.add(C.v);
+  const de=p=>p.split('/').slice(-2)[0];
+  for(const k of [...MEM.keys()])if(k.startsWith(MESA.id+'/')&&!fica.has(de(k)))MEM.delete(k);
+  const cache=await abreCache();if(!cache)return;
+  try{for(const r of await cache.keys())if(r.url.includes('/'+MESA.id+'/')&&!fica.has(de(r.url)))await cache.delete(r)}catch(e){}}
+function mostraPilula(t){
+  if(!pilula){pilula=el('div','hid');pilula.id='mx-cutb';pilula.setAttribute('role','status');document.body.append(pilula)}
+  pilula.textContent=t||'';pilula.classList.toggle('hid',!t)}
+async function baixaAntes(){
+  if(baixandoAntes||espectador())return;baixandoAntes=true;let falhou=false;
+  try{
+    for(let k=0;k<ANTES.length;k++){const a=ANTES[k];if(TENHO.has(a.v))continue;
+      try{await pedacos(a,p=>{pctAntes=p;mostraPilula('Baixando vídeos da sessão: '+Math.round((k+p)/ANTES.length*100)+'%')},3,()=>C&&C.v!==a.v); // espera a cutscene de outro vídeo acabar
+        if(ANTES.some(x=>x.v===a.v)){TENHO.add(a.v);conta()}else faxina()}
+      catch(e){if(ANTES.some(x=>x.v===a.v)){falhou=true;console.warn('cutscene: baixar antes',e)}else k--}}}
+  finally{baixandoAntes=false;pctAntes=0;mostraPilula('')}
+  if(!falhou&&ANTES.some(a=>!TENHO.has(a.v)))baixaAntes()} // marcou outro enquanto baixava
+function antes(lista){
+  const L=limpaAntes(lista),igual=JSON.stringify(L)===JSON.stringify(ANTES);ANTES=L;
+  for(const v of [...TENHO])if(!L.some(a=>a.v===v))TENHO.delete(v);
+  if(!igual||!faxinado){faxinado=true;faxina()}
+  baixaAntes()}
+let meuNome='';
+async function nome(){if(meuNome)return meuNome;try{const r=await sb.from('profiles').select('nome').eq('id',ME.id).maybeSingle();meuNome=r&&r.data&&r.data.nome||''}catch(e){}return meuNome||'Jogador'}
+async function conta(){if(DONO||espectador())return;NUCLEO.envia('cuttem',{u:ME.id,n:await nome(),ids:[...TENHO],pct:pctAntes})}
+
 /* ---------- tela ---------- */
-let C=null,palco=null,video=null,cartao=null,carregado=false,pct=0,falha='',pronto=false,fim=null,relogio=0,giro=0,some=0,trava=null,cheia=false,ultimoSeq=0;
+let C=null,palco=null,video=null,cartao=null,carregado=false,pct=0,falha='',pronto=false,preparandoSom=false,fim=null,relogio=0,giro=0,some=0,trava=null,cheia=false,ultimoSeq=0;
 const PRONTOS=new Map; // conta -> {n,pct,pronto}
 function monta(){
   if(palco)return;
@@ -83,25 +126,40 @@ function mostraPalco(s){
   if(s){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(noPalco)trava=w;else w.release()}).catch(()=>{})}catch(e){}}
   else{try{trava&&trava.release()}catch(e){}trava=null}}
 
-/* toque de "Estou pronto" / "Dar play": libera tocar com som depois, sem toque */
+/* toque de "Estou pronto" / "Dar play": libera tocar com som depois, sem toque. O vídeo toca de verdade por um
+   instante (é quando o celular abre o arquivo), volta ao ponto e só então conta como pronto. */
 function libera(){
-  if(!carregado||C&&C.estado=='tocando')return;
-  video.muted=false;const p=video.play();if(p&&p.then)p.then(()=>{if(!C||C.estado!='tocando'){video.pause();try{video.currentTime=C?C.pos:0}catch(e){}}}).catch(()=>{});
-  pedeCheia()}
+  if(!carregado||C&&C.estado=='tocando')return Promise.resolve(false);
+  const id=C&&C.id,mesmo=()=>C&&C.id===id&&C.estado!='tocando';
+  video.muted=false;pedeCheia();
+  let p;try{p=video.play()}catch(e){return Promise.resolve(false)}
+  return Promise.resolve(p).then(async()=>{
+    if(!mesmo())return true;
+    await evento('timeupdate',1500);if(!mesmo())return true;
+    video.pause();video.currentTime=C.pos;await evento('seeked',3000);return true}).catch(()=>false)}
+const evento=(nome,limite)=>new Promise(ok=>{const fim=()=>{clearTimeout(t);video.removeEventListener(nome,fim);ok()},t=setTimeout(fim,limite);video.addEventListener(nome,fim)});
+async function estouPronto(){
+  if(preparandoSom||pronto)return;preparandoSom=true;const id=C&&C.id,p=libera();desenhaCartao();
+  const deu=await p;preparandoSom=false;if(!C||C.id!==id)return;
+  pronto=deu;avisa();desenhaCartao()}
 
 function desenhaCartao(){
   if(!C||C.estado!='preparando'){cartao.classList.add('hid');return}
   cartao.classList.remove('hid');cartao.textContent='';
   cartao.append(el('b',null,DONO?'Cutscene: '+C.n:'O mestre vai mostrar um vídeo'));
-  cartao.append(el('p',null,falha||(carregado?(pronto?'Pronto. Aguardando o play.':DONO?'Vídeo carregado neste aparelho.':'Vídeo carregado. Toque no botão para liberar o som.'):'Baixando o vídeo: '+Math.round(pct*100)+'%')));
+  cartao.append(el('p',null,falha||(carregado?(pronto?'Pronto. Aguardando o play.':preparandoSom?'Abrindo o vídeo…':DONO?'Vídeo carregado neste aparelho.':'Vídeo carregado. Toque no botão para liberar o som.'):pct<1?'Baixando o vídeo: '+Math.round(pct*100)+'%':'Abrindo o vídeo…')));
   if(falha)cartao.append(bt('Tentar de novo',()=>carrega()));
-  if(!DONO){const b=bt('Estou pronto',()=>{libera();pronto=true;avisa();desenhaCartao()},'on');b.disabled=!carregado||pronto;cartao.append(b);return}
+  if(!DONO){const b=bt('Estou pronto',()=>estouPronto(),'on');b.disabled=!carregado||pronto||preparandoSom;cartao.append(b);return}
   const ul=el('ul');
-  for(const [,p] of PRONTOS)ul.append(el('li',null,p.n+': '+(p.pronto?'pronto':p.pct>=1?'falta tocar em "Estou pronto"':'baixando '+Math.round(p.pct*100)+'%')));
+  for(const [,p] of PRONTOS)ul.append(el('li',null,p.n+': '+(p.pronto?'pronto':p.aberto?'falta tocar em "Estou pronto"':p.pct>=1?'abrindo o vídeo':'baixando '+Math.round(p.pct*100)+'%')));
   if(!PRONTOS.size)ul.append(el('li',null,'Esperando os jogadores abrirem a mesa.'));
   cartao.append(ul);
-  const linha=el('div','ct-linha'),play=bt('Dar play',()=>{libera();darPlay(0,3000)},'on');play.disabled=!carregado;
+  const linha=el('div','ct-linha'),play=bt('Dar play',()=>playInicial(),'on');play.disabled=!carregado;
   linha.append(play,bt('Cancelar',()=>encerra()));cartao.append(linha)}
+async function playInicial(){
+  libera();const id=C&&C.id,faltam=[...PRONTOS.values()].filter(p=>!p.pronto).map(p=>p.n);
+  if(faltam.length&&!await pergunta({titulo:'Cutscene',texto:'Ainda não estão prontos: '+faltam.join(', ')+'. Dar play mesmo assim?',sim:'Dar play'}))return;
+  if(C&&C.id===id)darPlay(0,3000)}
 function desenhaControles(){
   const c=palco.querySelector('.ct-ctl');c.textContent='';
   if(!DONO||!C||C.estado=='preparando'){c.classList.add('hid');return}
@@ -112,14 +170,16 @@ function desenhaControles(){
 
 async function avisa(){
   if(DONO||!C||espectador())return;
-  let nome='Jogador';try{const r=await sb.from('profiles').select('nome').eq('id',ME.id).maybeSingle();if(r&&r.data&&r.data.nome)nome=r.data.nome}catch(e){}
-  NUCLEO.envia('cutpronto',{s:C&&C.id,u:ME.id,n:nome,pct,pronto})}
+  const n=await nome();
+  if(C)NUCLEO.envia('cutpronto',{s:C.id,u:ME.id,n,pct,pronto,aberto:carregado})}
 
 async function carrega(){
   const c=C;if(!c)return;falha='';carregado=false;pct=0;desenhaCartao();
   try{const url=await baixa(c,p=>{if(C&&C.id===c.id){pct=p;desenhaCartao();texto()}});
     if(!C||C.id!==c.id)return;
     await new Promise((ok,no)=>{video.onloadeddata=()=>ok();video.onerror=()=>no(new Error('este aparelho não conseguiu abrir o vídeo'));video.src=url;video.load()});
+    if(!C||C.id!==c.id)return;
+    if(c.pos>0){video.currentTime=c.pos;await evento('seeked',3000)}
     if(!C||C.id!==c.id)return;
     carregado=true;desenhaCartao();avisa();ajusta()}
   catch(e){if(!C||C.id!==c.id)return;falha='Não consegui carregar o vídeo. '+(e&&e.message||'');console.warn('cutscene',e);desenhaCartao();texto()}}
@@ -139,17 +199,23 @@ function ajusta(){
   if(espera>0){if(!video.paused)video.pause();if(Math.abs(video.currentTime-C.pos)>0.05)video.currentTime=C.pos;giro=setTimeout(ajusta,Math.max(0,espera*1000));return}
   if(dur&&t>=dur){acabou();return}
   if(video.paused){video.currentTime=t;toca();return}
-  if(video.seeking)return;
+  if(video.seeking||Date.now()<descansa)return;
   const d=video.currentTime-t;
-  if(Math.abs(d)>0.3){video.currentTime=t+0.05;video.playbackRate=1}
+  if(Math.abs(d)>0.3)salta(t)
   else if(Math.abs(d)>0.04)video.playbackRate=1-Math.max(-0.05,Math.min(0.05,d*0.5));
   else video.playbackRate=1}
+/* aparelho lento demora para saltar: mira adiante esse tempo e espera antes de conferir de novo */
+let atrasoSalto=0.05,descansa=0;
+function salta(t){
+  const t0=Date.now();descansa=t0+4000;video.playbackRate=1;
+  video.addEventListener('seeked',()=>{atrasoSalto=Math.max(0.05,Math.min(2,(Date.now()-t0)/1000));descansa=Date.now()+600},{once:true});
+  video.currentTime=t+atrasoSalto}
 function toca(){
   const p=video.play();
   if(p&&p.catch)p.catch(e=>{if(!e||e.name!='NotAllowedError')return;video.muted=true;palco.querySelector('.ct-som').classList.remove('hid');video.play().catch(()=>{})})}
 
 function fecha(){
-  C=null;clearTimeout(giro);clearInterval(relogio);relogio=0;PRONTOS.clear();pronto=false;carregado=false;falha='';
+  C=null;clearTimeout(giro);clearInterval(relogio);relogio=0;PRONTOS.clear();pronto=false;preparandoSom=false;carregado=false;falha='';descansa=0;
   if(!palco)return;
   try{video.pause();video.removeAttribute('src');video.load()}catch(e){}
   video.muted=false;video.playbackRate=1;palco.querySelector('.ct-som').classList.add('hid');palco.querySelector('.ct-aviso').textContent='';
@@ -175,6 +241,9 @@ function aplica(bruto){
 async function rele(){
   if(!MESA)return;const r=await sb.from('mesas').select('cutscene').eq('id',MESA.id).maybeSingle();
   if(r&&r.data){MESA.cutscene=r.data.cutscene;aplica(r.data.cutscene)}}
+async function releAntes(){
+  if(!MESA)return;const r=await sb.from('mesas').select('cutscene_antes').eq('id',MESA.id).maybeSingle();
+  if(r&&r.data){MESA.cutscene_antes=r.data.cutscene_antes;antes(r.data.cutscene_antes)}}
 
 /* ---------- mestre ---------- */
 async function grava(obj){
@@ -223,9 +292,18 @@ async function envia(f){
 async function apaga(v){
   if(!await pergunta({titulo:'Cutscenes',texto:'Apagar o vídeo "'+v.nome+'"?',sim:'Apagar'}))return;
   if(C&&C.v===v.id)await encerra();
+  if(ANTES.some(a=>a.v===v.id)&&!await marca(v,false))return;
   const r=await sb.storage.from(BK).remove(Array.from({length:v.partes},(_,i)=>MESA.id+'/'+v.id+'/'+i));
   if(r.error)return toast('Não consegui apagar o vídeo.');
   await sb.from('mesa_videos').delete().eq('id',v.id);lista()}
+async function marca(v,sim){
+  const L=ANTES.filter(a=>a.v!==v.id);if(sim)L.push({v:v.id,partes:v.partes,tam:v.tamanho});
+  if(L.length>5){toast('No máximo 5 vídeos para baixar antes.');return false}
+  const{error}=await sb.from('mesas').update({cutscene_antes:L}).eq('id',MESA.id).select('id');
+  if(error){toast(/cutscene_antes/.test(error.message||'')?'Baixar antes precisa do SQL da etapa 43.':'Não consegui: '+String(error.message).slice(0,120));return false}
+  MESA.cutscene_antes=L;antes(L);NUCLEO.envia('cutantes',{});return true}
+const quemTem=v=>[...BAIXARAM.values()].filter(j=>j.ids.includes(v)).map(j=>j.n);
+function desenhaQuem(){if(painel)for(const s of painel.querySelectorAll('[data-quem]')){const q=quemTem(s.dataset.quem);s.textContent=q.length?'Já baixaram: '+q.join(', '):'Nenhum jogador com a mesa aberta baixou ainda.'}}
 async function lista(){
   if(!painel||!painel.isConnected)return;
   const r=await sb.from('mesa_videos').select('*').eq('mesa_id',MESA.id).order('criado_em');
@@ -235,17 +313,22 @@ async function lista(){
   for(const v of r.data||[]){const li=el('div','ct-item'),i=el('div');
     i.append(el('b',null,v.nome),el('small',null,tempo(v.duracao)+' · '+mb(v.tamanho)+(v.pronto?'':' · envio incompleto')));
     const ex=bt('Exibir',async()=>{painel.remove();await preparar(v)},'on');ex.disabled=!v.pronto;
-    li.append(i,el('span','sp'),ex,bt('Apagar',()=>apaga(v)));caixa.append(li)}
+    const marcado=ANTES.some(a=>a.v===v.id),an=bt(marcado?'Não baixar antes':'Baixar antes',async()=>{an.disabled=true;await marca(v,!marcado);lista()});an.disabled=!v.pronto;
+    if(marcado){const q=el('small');q.dataset.quem=v.id;i.append(q)}
+    li.append(i,el('span','sp'),ex,an,bt('Apagar',()=>apaga(v)));caixa.append(li)}
   const lab=el('label',null,'Enviar vídeo (MP4, até '+mb(MAX)+')'),inp=el('input');inp.type='file';inp.accept='video/mp4';inp.disabled=enviando;inp.onchange=()=>envia(inp.files[0]);lab.append(inp);
-  caixa.append(lab,el('p','ct-st',aviso),el('p','m','O plano grátis do Supabase dá 1 GB de espaço e cerca de 5 GB de downloads por mês. Cada jogador baixa o vídeo uma vez.'));
-  painel.textContent='';painel.append(caixa)}
-function abre(){if(!painel){painel=el('div');painel.id='mx-cutp'}document.body.append(painel);aviso=enviando?aviso:'';lista()}
+  caixa.append(lab,el('p','ct-st',aviso),el('p','m','O plano grátis do Supabase dá 1 GB de espaço e cerca de 5 GB de downloads por mês. Cada aparelho baixa o vídeo uma vez. "Baixar antes" faz o download assim que o jogador abre a mesa (o arquivo fica no aparelho dele antes da exibição).'));
+  painel.textContent='';painel.append(caixa);desenhaQuem()}
+function abre(){if(!painel){painel=el('div');painel.id='mx-cutp'}document.body.append(painel);aviso=enviando?aviso:'';NUCLEO.envia('cutpede',{});lista()}
 
 /* ---------- ligações ---------- */
-NUCLEO.aoMudarMesa(m=>{if(m&&'cutscene' in m&&!espectador())aplica(m.cutscene)});
+NUCLEO.aoMudarMesa(m=>{if(!m||espectador())return;if('cutscene' in m)aplica(m.cutscene);if('cutscene_antes' in m)antes(m.cutscene_antes)});
 NUCLEO.recebe('cutscene',()=>{if(!espectador())rele()});
-NUCLEO.recebe('cutpronto',d=>{if(!DONO||!C||!d||d.s!==C.id||!uuidOk(d.u))return;PRONTOS.set(d.u,{n:String(d.n||'Jogador').slice(0,40),pct:num(d.pct,0,1,0),pronto:d.pronto===true});if(PRONTOS.size>20)PRONTOS.clear();if(C.estado=='preparando')desenhaCartao()});
-NUCLEO.aoConectar(()=>{if(!espectador())rele()});
+NUCLEO.recebe('cutantes',()=>{if(!espectador())releAntes()});
+NUCLEO.recebe('cutpede',()=>{if(!DONO&&ANTES.length)conta()});
+NUCLEO.recebe('cuttem',d=>{if(!DONO||!d||!uuidOk(d.u)||!Array.isArray(d.ids))return;if(BAIXARAM.size>20)BAIXARAM.clear();BAIXARAM.set(d.u,{n:String(d.n||'Jogador').slice(0,40),ids:d.ids.filter(uuidOk).slice(0,5)});desenhaQuem()});
+NUCLEO.recebe('cutpronto',d=>{if(!DONO||!C||!d||d.s!==C.id||!uuidOk(d.u))return;PRONTOS.set(d.u,{n:String(d.n||'Jogador').slice(0,40),pct:num(d.pct,0,1,0),pronto:d.pronto===true,aberto:d.aberto===true});if(PRONTOS.size>20)PRONTOS.clear();if(C.estado=='preparando')desenhaCartao()});
+NUCLEO.aoConectar(()=>{if(!espectador()){rele();releAntes()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C){rele();acertaRelogio().then(ajusta)}});
 const t0=setInterval(()=>{
   if(typeof MESA==='undefined'||!MESA||typeof DONO==='undefined')return;
@@ -254,6 +337,7 @@ const t0=setInterval(()=>{
   const b=el('button',null,'Cutscenes');b.setAttribute('data-mx-cut','1');b.onclick=()=>{mm.classList.add('hid');abre()};
   const ref=mm.querySelector('[data-mx-cine]')||mm.querySelector('[data-a=m_vw]');ref?ref.before(b):mm.append(b)},350);
 const st=document.createElement('style');st.textContent=`
+#mx-cutb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:55;background:#000c;color:#fff;border-radius:12px;padding:5px 12px;font-size:12px;pointer-events:none;white-space:nowrap}#mx-cutb.hid{display:none}
 #mx-cut{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;touch-action:none}#mx-cut.hid,#mx-cut .hid,#mx-cutc.hid{display:none!important}
 #mx-cut video{width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
 html.mx-cutando,html.mx-cutando body{overflow:hidden}html.mx-cutando body>*:not(#mx-cut){visibility:hidden!important}
@@ -266,9 +350,9 @@ html.mx-cutando,html.mx-cutando body{overflow:hidden}html.mx-cutando body>*:not(
 #mx-cutp{position:fixed;inset:0;z-index:60;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px}
 #mx-cutp .ct-box{background:#2a2e44;color:#fff;border-radius:18px;padding:16px;width:min(520px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 #mx-cutp .ct-linha,#mx-cutp .ct-item{display:flex;gap:8px;align-items:center}#mx-cutp .sp{flex:1}
-#mx-cutp .ct-item{background:#343954;border-radius:12px;padding:10px}#mx-cutp .ct-item div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+#mx-cutp .ct-item{flex-wrap:wrap;background:#343954;border-radius:12px;padding:10px}#mx-cutp .ct-item div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 #mx-cutp label{display:flex;flex-direction:column;gap:6px;font-size:13px}#mx-cutp p{margin:0;font-size:13px}#mx-cutp .m{color:#9aa0bd}
 #mx-cutc button.on,#mx-cutp button.on{background:#ffd23f;color:#23263a}#mx-cutc button:disabled,#mx-cutp button:disabled{opacity:.45}`;
 document.head.append(st);
-window.CUTSCENE={abre,preparar,darPlay,pausa,encerra,envia,limpa,estado:()=>C&&{...C},video:()=>video,alvo:()=>C?alvo():null,carregado:()=>carregado,desvio:()=>desvio};
+window.CUTSCENE={tenho:()=>[...TENHO],abre,preparar,darPlay,pausa,encerra,envia,limpa,estado:()=>C&&{...C},video:()=>video,alvo:()=>C?alvo():null,carregado:()=>carregado,desvio:()=>desvio};
 })();
