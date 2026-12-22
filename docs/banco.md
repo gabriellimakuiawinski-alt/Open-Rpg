@@ -131,6 +131,3 @@ Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do S
 - Alterar/excluir rascunho não modifica a imagem publicada. Retirar a publicação impede novas consultas, mas não recolhe imagens previamente baixadas. Não há realtime dedicado; a tela consulta metadados periodicamente (12 s) e a imagem só ao abrir.
 - Testes: `tools/tests/m/perm20.sql` (RLS, isolamento, destinos, retirada); `tools/tests/e/t77.py` (interface e adaptador; pode usar checkout real via ARQUIVO_DIR).
 - Desfazer com `schema_etapa40_documentos_desfazer.sql` (ATENÇÃO: remove ambas as tabelas e seu conteúdo; exporte backups antes). Não altera os documentos individuais das fichas ou quadro.
-
-### Etapa 44 — mesa mais rápida
-`schema_etapa44_mesa_rapida.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Requer etapa 43. Coluna `arquivos.leve` (cópia leve do token em `<mesa>/<arquivo>-leve`, políticas `mesa_leve_*`) e leitura de `arquivos`, `tokens` e `mapas_cena` por listas montadas uma vez por consulta (`mesas_que_gerencio()`, `cenas_que_gerencio()`, `cenas_que_vejo()`, `arquivos_em_uso()`), com as mesmas permissões de `pode_gerir`/`cena_visivel`/`arquivo_em_uso`. **Mudou uma dessas funções antigas? Mude a lista também**; o `m/perm24.sql` compara as duas.
