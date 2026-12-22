@@ -1,5 +1,5 @@
-# Mesa rápida: token aparece com a miniatura antes de a imagem terminar de subir, nova tentativa sozinha,
-# imagem guardada no aparelho, arquivos fixos guardados pelo sw.js.
+# Mesa rápida (etapa 44): token aparece com a miniatura antes de a imagem terminar de subir, nova tentativa sozinha,
+# imagem guardada no aparelho, cópia leve do token pesado, arquivos fixos guardados pelo sw.js.
 from lib import *
 import threading, http.server, functools
 d=seed();png(S+'/tok.png',200,100)
@@ -50,6 +50,18 @@ with sync_playwright() as p:
     i=pg.evaluate("[...LIB.values()].find(r=>r._pend).id");pg.evaluate(f"addTok('{i}')");pg.wait_for_timeout(2000)
     chk("envio recusado: arquivo some e o token fica sem imagem",M(f"select to_jsonb(count(*)) from public.arquivos where id='{i}'")==0 and pg.evaluate(f"!LIB.has('{i}')&&!S.tok.some(t=>t.i=='{i}')&&/salvo/.test(document.getElementById('cs').textContent)"))
     pg.evaluate("window.__upEspera=0;window.__upFalha=0")
+    # cópia leve
+    pgx.admin(f"update public.arquivos set tamanho=1500000,miniatura=null where id='{d['gob']}'")
+    pg.reload();espera(pg,"/salvo/.test(document.getElementById('cs').textContent)")
+    pg.evaluate("(()=>{const o=HTMLCanvasElement.prototype.toBlob;window.__lados=[];HTMLCanvasElement.prototype.toBlob=function(f,t,q){__lados.push(Math.max(this.width,this.height));return o.call(this,b=>f(new Blob([b.slice(0,900)],{type:'image/webp'})),t,q)}})()")
+    pg.evaluate("LEVES.roda()");pg.wait_for_timeout(2500)
+    chk("token pesado ganha cópia leve e miniatura",M(f"select to_jsonb(leve and miniatura like 'data:image/%') from public.arquivos where id='{d['gob']}'") is True and 768 in pg.evaluate("__lados"),pg.evaluate("[__lados,LEVES.off]"))
+    chk("original continua guardado",M(f"select to_jsonb(count(*)) from storage.objects where name in ('{d['m']}/{d['gob']}.png','{d['m']}/{d['gob']}-leve')")==2)
+    chk("mapa não ganha cópia leve",M(f"select to_jsonb(leve) from public.arquivos where id='{d['mapa']}'") is False)
+    pj.reload();espera(pj,"/salvo/.test(document.getElementById('cs').textContent)")
+    try: espera(pj,f"/-leve$/.test(LIB.get('{d['gob']}')._up||'')",3000);k=True
+    except TimeoutError: k=False
+    chk("jogador baixa a cópia leve",k)
     chk("sem erro no console",not [e for e in pg.errs+pj.errs if 'net::ERR' not in e],pg.errs+pj.errs)
     # ---------- aparelho: imagens guardadas e sw.js (precisa de http) ----------
     base=f"http://127.0.0.1:{srv.server_port}/"
@@ -65,7 +77,7 @@ with sync_playwright() as p:
         espera(ph,IMG+f"('{d['gob']}')==1200")
     carrega();ph.wait_for_timeout(1500)
     n=ph.evaluate("caches.open('orpg-imagens').then(c=>c.keys()).then(k=>k.map(r=>r.url))")
-    chk("imagens guardadas no aparelho pelo caminho",any(u.endswith(d['gob']+'.png') for u in n) and not any('token=' in u for u in n),n)
+    chk("imagens guardadas no aparelho pelo caminho",any(u.endswith(d['gob']+'-leve') for u in n) and not any('token=' in u for u in n),n)
     chk("mapa em pedaços guardado em pedaços, nunca inteiro",any('/'+d['mapa']+'/' in u for u in n) and not any(u.endswith(d['mapa']+'.png') for u in n),n)
     ph.evaluate("navigator.serviceWorker.ready.then(()=>1)");carrega();ph.wait_for_timeout(1500)
     Q.vistos.clear()
