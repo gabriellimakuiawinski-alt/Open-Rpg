@@ -67,3 +67,4 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 
 - t79 (22/12/2026, etapa 44): token aparece antes de a imagem subir (mestre e jogador), nova tentativa sozinha, envio recusado, cópia leve, imagens e js guardados no aparelho (sobe um http local). `m/perm24.sql` compara as permissões novas com as antigas.
 - **Cai pra Treta! (27/12/2026)**: `u/treta.test.js` (regras e catálogo), `m/perm25.sql` (travas), t80 (ficha, armas, morrendo, mestre, loja e mesa). `mkdb.sh` roda a etapa 45.
+- **YouTube na mesa (27/12/2026)**: t82 com um player de mentira (`yt_falso.html`, mesma conversa por `postMessage`): links, play, sincronia com atrasos diferentes, entrar no meio, pausa, posição, repetir, trocar, fim, erro, som bloqueado, permissões e CSP. O YouTube de verdade só dá para conferir ao vivo.
