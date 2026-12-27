@@ -22,7 +22,7 @@
     if (rest > 0) L.push(`Falta distribuir <b>${rest}</b> ponto${rest > 1 ? 's' : ''} de atributo.`);
     if (rest < 0) L.push(`Atributos: passou <b>${-rest}</b> ponto${rest < -1 ? 's' : ''} do limite.`);
     if (D.acima.length) L.push(`No estágio ${D.n} o máximo é ${D.limAtr} por atributo: ${D.acima.map(esc).join(', ')}.`);
-    if (D.C) { D.C.ou.forEach((p, i) => { if (!p.includes(t.ou[t.arq + i])) L.push(`Escolha entre <b>${esc(p[0])}</b> e <b>${esc(p[1])}</b> (aba Perícias).`) });
+    if (D.C) { D.C.ou.forEach((p, i) => { if (!p.includes(t.ou[t.arq + i])) L.push(`Escolha uma: <b>${p.map(esc).join('</b>, <b>')}</b> (aba Perícias).`) });
       const fp = D.livresMax - D.livres.length; if (fp > 0) L.push(`Falta escolher <b>${fp}</b> perícia${fp > 1 ? 's' : ''} para treinar.`); if (fp < 0) L.push(`Tem <b>${-fp}</b> perícia${fp < -1 ? 's' : ''} treinada${fp < -1 ? 's' : ''} a mais.`);
       [1, 3].forEach(e => { if (D.n >= e && !(t.hab['e' + e] || {}).n) L.push(`Escolha a habilidade do <b>estágio ${e}</b> (aba Habilidades).`) }) }
     if (!t.trampo.k) L.push('Escolha <b>Trampo ou Facul</b> e combine o poder com o mestre.');
@@ -78,7 +78,7 @@ ${t.arq == 'marrento' && D.n >= 4 ? `<p class="m">EU TO DE PÉ KRL!: <b>${t.dePe
   /* ---------- perícias ---------- */
   function vPer(f) {
     const D = ULT, t = f.treta, cheio = D.livres.length >= D.livresMax;
-    return `<section class="card"><h2>Perícias</h2>${D.C ? `${D.C.ou.map((p, k) => `<label class=fld>${esc(p[0])} ou ${esc(p[1])}${sel('treta.ou.' + t.arq + k, [['', 'Escolher'], [p[0], p[0]], [p[1], p[1]]], t.ou[t.arq + k], 'data-rr')}</label>`).join('')}<p class="m">Perícias à escolha: <b>${D.livres.length} de ${D.livresMax}</b>. Treinada soma +5.</p>` : '<p class="m">Escolha o arquétipo na aba RG para saber quantas perícias treinar.</p>'}
+    return `<section class="card"><h2>Perícias</h2>${D.C ? `${D.C.ou.map((p, k) => `<label class=fld>${esc(p.slice(0, -1).join(', '))} ou ${esc(p[p.length - 1])}${sel('treta.ou.' + t.arq + k, [['', 'Escolher']].concat(p.map(x => [x, x])), t.ou[t.arq + k], 'data-rr')}</label>`).join('')}<p class="m">Perícias à escolha: <b>${D.livres.length} de ${D.livresMax}</b>. Treinada soma +5.</p>` : '<p class="m">Escolha o arquétipo na aba RG para saber quantas perícias treinar.</p>'}
 ${usp(f)}${T.ATR.filter(([id]) => T.PERICIAS.some(p => p[1] == id)).map(([id, n]) => `<h3 class="tr-g">${n} <small>${dados(f, id)}</small></h3>${T.PERICIAS.map(([p, a], i) => a != id ? '' : `<div class="tr-p ${D.treinadas.has(p) ? 'on' : ''}"><label><input type="checkbox" data-trper="${i}" ${D.treinadas.has(p) ? 'checked' : ''} ${D.garantidas.has(p) || (!D.treinadas.has(p) && cheio) ? 'disabled' : ''}><span>${esc(p)}${D.garantidas.has(p) ? '<small>do arquétipo</small>' : ''}</span></label><input type="number" data-trout="${i}" value="${n0(t.outros[p])}" aria-label="Outro bônus em ${esc(p)}" title="Outro bônus"><button type="button" class="tr-bt2" data-act="tr-per" data-i="${i}">Rolar ${D.bonus(p) ? sinal(D.bonus(p)) : ''}</button></div>`).join('')}`).join('')}
 <p class="m tr-mini">Rola 1d20 por ponto do atributo e fica com o maior. Com 0 no atributo rola 2 e fica com o pior.</p></section>`;
   }
