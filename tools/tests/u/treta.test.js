@@ -1,0 +1,28 @@
+// Regras do Cai pra Treta! (treta.js): node tools/tests/u/treta.test.js
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../../..');
+global.window = global; for (const a of ['sistemas.js', 'treta.js']) (0, eval)(fs.readFileSync(path.join(R, a), 'utf8'));
+const T = SIS.treta; let ok = 0, bad = 0; const chk = (n, a, b) => { JSON.stringify(a) === JSON.stringify(b) ? ok++ : (bad++, console.log('  XX', n, '->', JSON.stringify(a), 'esperado', JSON.stringify(b))) };
+const fic = (at, t) => { const f = { attrs: Object.entries(Object.assign({ for: 1, agi: 1, pre: 1, int: 1, vig: 1 }, at)).map(([id, v]) => ({ id, n: id, v })), treta: t || {} }; T.aplicar(f); return f };
+const D = f => T.derivar(f), pv = f => f.stats.find(s => s.id == 'pv'), pe = f => f.stats.find(s => s.id == 'pe');
+let f = fic({}); chk('PV 8+Vig', [pv(f).cur, pv(f).max], [9, 9]); chk('PE 3+Pre', pe(f).max, 4); chk('CA sem treino', D(f).ca, 11); chk('inventário 5 + 5×For', D(f).cap, 10); chk('23 perícias', T.PERICIAS.length, 23);
+f = fic({ for: 0 }); chk('Força 0: 5 espaços', D(f).cap, 5); chk('zerar um atributo devolve o ponto', D(f).pontos, -1);
+f = fic({ vig: 3 }, { estagio: 3 }); chk('PV no estágio 3 (11+5+5)', pv(f).max, 21);
+f = fic({ vig: 2 }, { arq: 'marrento', estagio: 2 }); chk('Durão +4', pv(f).max, 10 + 4 + 4); f.treta.estagio = 3; T.aplicar(f); chk('estágio 3: +2 do Durão e o atual sobe junto', [pv(f).cur, pv(f).max], [24, 24]);
+f = fic({ agi: 2 }, { arq: 'marrento', ou: { marrento0: 'Fortitude', marrento1: 'Parkour' } }); chk('CA usa Fortitude treinada', D(f).ca, 17); chk('Marrento 2+Int livres', D(f).livresMax, 3); chk('escolhas treinadas', [...D(f).treinadas], ['Fortitude', 'Parkour']);
+f = fic({ int: 3 }, { arq: 'cdf', livres: ['Medicina', 'Atualidades', 'Nada'] }); chk('CDF 5+Int', D(f).livresMax, 8); chk('livre repetida ou inexistente não conta', D(f).livres, ['Medicina']); f.treta.estagio = 2; chk('Estudado +3', D(f).livresMax, 11);
+f = fic({ int: 3 }, { arq: 'gostosao' }); chk('Gostosão 3 sem Int', D(f).livresMax, 3); chk('Desenrolar fixo', D(f).bonus('Desenrolar'), 5);
+f = fic({ for: 4 }); chk('limite 3 no estágio 1', D(f).acima, ['Força']); f.treta.estagio = 2; chk('limite 5 no estágio 2', D(f).acima, []);
+f = fic({}); T.mexe(f, 'pv', -50); chk('0 PV: morrendo 3 rodadas', [pv(f).cur, f.treta.morr], [0, { r: 3 }]); T.rodada(f); T.rodada(f); chk('3ª rodada: morre', T.rodada(f), 'Passaram as 3 rodadas: morreu'); chk('não passa de 0', T.rodada(f), ''); T.mexe(f, 'pv', 1); chk('levantado sai de morrendo', f.treta.morr, undefined);
+f = fic({}, { arq: 'marrento', estagio: 4 }); T.mexe(f, 'pv', -99); chk('EU TO DE PÉ', [pv(f).cur, !!f.treta.morr], [1, false]); T.mexe(f, 'pv', -9); chk('só uma vez por combate', [pv(f).cur, f.treta.morr.r], [0, 3]);
+T.aplicar(f); const a = JSON.stringify(f); T.aplicar(f); chk('aplicar de novo não muda nada', JSON.stringify(f), a);
+f.inv.items = [Object.assign({}, T.CAT.find(x => x.n == 'Escudo de polícia'), { eq: true })]; chk('escudo equipado +5', D(f).ca, 16);
+const C = T.crit; chk('crit 19', C('19'), { m: 19, x: 2, mais: '' }); chk('crit x3', C('x3'), { m: 20, x: 3, mais: '' }); chk('crit 19/x3', C('19/x3'), { m: 19, x: 3, mais: '' }); chk('crit +9', C('+9'), { m: 20, x: 1, mais: '+9' }); chk('crit x1+1d8', C('x1+1d8'), { m: 20, x: 1, mais: '+1d8' }); chk('sem crit', C(''), null);
+chk('dano 2d6+3 x3', T.danoCrit('2d6+3', C('x3')), '6d6+3'); chk('dano fixo 2 x4', T.danoCrit('2', C('x4')), '8'); chk('dano x2+5', T.danoCrit('1d6', C('x2+5')), '2d6+5'); chk('dano +1d10', T.danoCrit('1d12', C('+1d10')), '1d12+1d10');
+chk('margem acima de 20 usa o total', [T.ehCrit(C('21/x5'), 20, 20), T.ehCrit(C('21/x5'), 16, 21)], [false, true]); chk('margem normal usa o dado', [T.ehCrit(C('19'), 18, 28), T.ehCrit(C('19'), 19, 19)], [false, true]);
+const armas = T.CAT.filter(x => x.tipo == 'arma'), nomes = T.CAT.map(x => x.n.toLowerCase());
+chk('nada repetido', nomes.filter((x, i) => nomes.indexOf(x) != i), []); chk('quantidades', [T.EXTRAS.length, T.OP.length, T.MUN.length], [79, 41, 16]);
+armas.forEach(x => [0, 1].forEach(m => { const b = T.modo(x, m); if (b.dano && !T.dano(x, m, false)) chk('dano rola: ' + x.n, 0, 1); if (b.crit && !C(b.crit)) chk('crítico lido: ' + x.n, b.crit, 'ok') }));
+chk('munição de toda arma existe', armas.filter(x => x.arma.mun && !T.MUN.some(m => m.n == x.arma.mun)).map(x => x.n), []);
+const r0 = Math.random; Math.random = () => 0.999; f = fic({ agi: 3 }, { livres: ['Trocar tiro'] }); let r = T.atacar(f, D(f), T.CAT.find(x => x.n == 'Glock 9mm')); chk('ataque: 3 dados, maior, +5, crítico', [r.r.length, r.d, r.total, r.crit], [3, 20, 25, true]); r = T.testar(f, D(f), 'Medicina', true); chk('USP: Intelecto e +5', [r.r.length, r.total], [2 - 1, 25]); Math.random = r0;
+chk('Shuriken arremessada usa Trocar tiro', T.modo(T.CAT.find(x => x.n == 'Shuriken'), 1).per, 'Trocar tiro'); chk('arma de Ordem criada na loja (Luta)', T.modo({ arma: { per: 'Luta' } }).per, 'Pancadaria');
+console.log((bad ? 'FALHOU ' + bad : 'PASSOU') + ': ' + ok + ' ok'); process.exit(bad ? 1 : 0);

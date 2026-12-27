@@ -134,3 +134,6 @@ Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do S
 
 ### Etapa 44 — mesa mais rápida
 `schema_etapa44_mesa_rapida.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Requer etapa 43. Coluna `arquivos.leve` (cópia leve do token em `<mesa>/<arquivo>-leve`, políticas `mesa_leve_*`) e leitura de `arquivos`, `tokens` e `mapas_cena` por listas montadas uma vez por consulta (`mesas_que_gerencio()`, `cenas_que_gerencio()`, `cenas_que_vejo()`, `arquivos_em_uso()`), com as mesmas permissões de `pode_gerir`/`cena_visivel`/`arquivo_em_uso`. **Mudou uma dessas funções antigas? Mude a lista também**; o `m/perm24.sql` compara as duas.
+
+### Etapa 45 — Cai pra Treta!
+`schema_etapa45_treta.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Libera `campanhas.sistema='treta'` e o gatilho `treta_travas` (estágio, PE e pontos dados pelo mestre). Requer etapa 28. Teste `m/perm25.sql`.

@@ -66,3 +66,4 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - t78 (21/12/2026, etapa 42): cutscenes (envio em pedaços, preparar, "Estou pronto", play sincronizado, correção de atraso, entrar no meio, pausar, encerrar, apagar). Precisa de `ffmpeg`. `m/perm22.sql` cobre o banco.
 
 - t79 (22/12/2026, etapa 44): token aparece antes de a imagem subir (mestre e jogador), nova tentativa sozinha, envio recusado, cópia leve, imagens e js guardados no aparelho (sobe um http local). `m/perm24.sql` compara as permissões novas com as antigas.
+- **Cai pra Treta! (27/12/2026)**: `u/treta.test.js` (regras e catálogo), `m/perm25.sql` (travas), t80 (ficha, armas, morrendo, mestre, loja e mesa). `mkdb.sh` roda a etapa 45.

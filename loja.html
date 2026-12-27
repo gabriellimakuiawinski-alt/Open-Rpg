@@ -42,7 +42,7 @@ input:focus,select:focus{outline:0;border-bottom:2px solid var(--carimbo)}select
 <main id="app"><p>Carregando…</p></main><div id="toast"></div>
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=5"></script>
-<script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script><script src="sfl-motor.js?v=2"></script>
+<script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script><script src="sfl-motor.js?v=2"></script><script src="treta.js?v=1"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px">Não consegui carregar o login. Confira a internet.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),n0=SIS.n0;
@@ -51,7 +51,7 @@ let ME=null,C=null,PAPEL=null,FICHAS=[],LOJAS=[],ITENS=[],CAT=[],COMPRAS=[],SEMS
 const mestre=()=>PAPEL=='mestre',moeda=()=>SIS.moedaDe(C),din=v=>moeda()+' '+n0(v).toLocaleString('pt-BR',{maximumFractionDigits:2});
 function preco(i){const l=LOJAS.find(x=>x.id==i.loja_id);return C&&C.sistema==='sfl'&&l&&l.sfl_faccao ? SIS.sflm.precoReputacao(i.preco,((C.config||{}).sfl||{}).rep?.[l.sfl_faccao]||0) : n0(i.preco)}
 function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}
-const desc=it=>[SIS.TIPOS_ITEM.find(t=>t[0]==it.tipo)?.[1],it.catg?'Cat. '+SIS.ROMANO[it.catg]:'',it.esp!==undefined?it.esp+' esp.':'',it.def?'Defesa +'+it.def:'',it.luz?(it.luz.t=='c'?'Lanterna ':'Lampião ')+it.luz.m+' m':'',it.arma&&it.arma.dano,it.pilha?'pilha de '+it.pilha:'',it.rar||'',it.preco?'preço do livro '+it.preco.toLocaleString('pt-BR')+(it.lote?' a pilha':''):''].filter(Boolean).join(' · ');
+const desc=it=>[SIS.TIPOS_ITEM.find(t=>t[0]==it.tipo)?.[1],it.catg?'Cat. '+SIS.ROMANO[it.catg]:'',it.esp!==undefined?it.esp+' esp.':'',it.def?(C&&C.sistema=='treta'?'CA +':'Defesa +')+it.def:'',it.luz?(it.luz.t=='c'?'Lanterna ':'Lampião ')+it.luz.m+' m':'',it.arma&&it.arma.dano,it.pilha?'pilha de '+it.pilha:'',it.rar||'',it.preco?'preço do livro '+it.preco.toLocaleString('pt-BR')+(it.lote?' a pilha':''):''].filter(Boolean).join(' · ');
 
 async function carregar(){
   const[c,cm]=await Promise.all([db.from('campanhas').select('*').eq('id',CID).maybeSingle(),db.from('campanha_membros').select('user_id,papel').eq('campanha_id',CID)]);
@@ -127,12 +127,12 @@ function formItem(it,ok){ // editor de item (nome, tipo, categoria, espaços, re
 <label>Espaços<input name="esp" type="number" step=".5" min="0" value="${it.esp??1}" style="width:70px"></label></div>
 <div class="row"><label>Proteção<select name="sub"><option value="">—</option>${[['leve','Leve'],['pesada','Pesada'],['escudo','Escudo']].map(([k,l])=>`<option value="${k}" ${it.sub==k?'selected':''}>${l}</option>`).join('')}</select></label><label>Defesa<input name="def" type="number" value="${it.def||0}" style="width:64px"></label></div>
 <div class="row"><label>Luz<select name="luzt"><option value="">nenhuma</option><option value="c" ${it.luz&&it.luz.t=='c'?'selected':''}>Lanterna (cone)</option><option value="l" ${it.luz&&it.luz.t=='l'?'selected':''}>Lampião (raio)</option></select></label><label>Alcance (m)<input name="luzm" type="number" step="1.5" min="0" value="${it.luz?it.luz.m:0}" style="width:70px"></label></div>
-<div class="row"><label>Dano (arma)<input name="dano" value="${esc(it.arma?it.arma.dano:'')}" placeholder="1d8" style="width:80px"></label><label>Crítico<input name="crit" value="${esc(it.arma?it.arma.crit:'')}" placeholder="x2" style="width:64px"></label><label>Teste<select name="per"><option>Luta</option><option ${it.arma&&it.arma.per=='Pontaria'?'selected':''}>Pontaria</option></select></label></div>
+<div class="row"><label>Dano (arma)<input name="dano" value="${esc(it.arma?it.arma.dano:'')}" placeholder="1d8" style="width:80px"></label><label>Crítico<input name="crit" value="${esc(it.arma?it.arma.crit:'')}" placeholder="x2" style="width:64px"></label><label>Teste<select name="per">${(C.sistema=='treta'?['Pancadaria','Trocar tiro']:['Luta','Pontaria']).map((p,k)=>`<option ${k&&it.arma&&it.arma.per==p?'selected':''}>${p}</option>`).join('')}</select></label></div>
 <label>Descrição<input name="desc" value="${esc(it.desc||'')}"></label>
 <div class="row"><span class="sp"></span><button data-x class="fino">Cancelar</button><button class="prim" data-ok>Salvar</button></div>`);
   o.querySelector('[data-ok]').onclick=async()=>{const g=k=>o.querySelector(`[name=${k}]`).value.trim();
     const r={...it,n:g('n')||'Item',tipo:g('tipo'),catg:+g('catg'),esp:+g('esp')||0,desc:g('desc')};
-    if(r.tipo=='protecao'){r.sub=g('sub')||'leve';r.def=+g('def')||0}else{delete r.sub;delete r.def}
+    if(r.tipo=='protecao'){r.sub=g('sub')||'leve';r.def=+g('def')||0}else if(r.tipo!='arma'){delete r.sub;delete r.def}
     if(g('luzt')&&+g('luzm')>0)r.luz={t:g('luzt'),m:+g('luzm')};else delete r.luz;
     if(r.tipo=='arma')r.arma={...(it.arma||{}),dano:g('dano'),crit:g('crit'),per:g('per')};else delete r.arma;
     try{await ok(r);o.remove()}catch(e){toast('Erro: '+esc(e.message||e))}}}

@@ -35,10 +35,11 @@ checagens)
   if grep -Eq '<script[^>]+src="https?:' autorizar.html; then echo "XX   autorizar.html carrega script de fora"; falhou=1; fi
   # a função do conector não pode ter chave secret/service_role
   if grep -rEiq 'service_role|SUPABASE_SERVICE|sb_secret' supabase/functions; then echo "XX   chave secret em supabase/functions"; falhou=1; else echo "ok   supabase/functions sem chave secret"; fi
-  out=$(node tools/tests/u/sfl-motor.test.js 2>&1); echo "regras SFL (node): $(echo "$out" | tail -1)"; echo "$out" | grep -q '^PASSOU' || { echo "$out" | grep XX; falhou=1; };;
+  out=$(node tools/tests/u/sfl-motor.test.js 2>&1); echo "regras SFL (node): $(echo "$out" | tail -1)"; echo "$out" | grep -q '^PASSOU' || { echo "$out" | grep XX; falhou=1; }
+  out=$(node tools/tests/u/treta.test.js 2>&1); echo "regras Cai pra Treta (node): $(echo "$out" | tail -1)"; echo "$out" | grep -q '^PASSOU' || { echo "$out" | grep XX; falhou=1; };;
 permissoes)
   out=$(bash "$T/m/run3.sh" 2>&1); echo "$out" | tail -1; echo "$out" | grep -q "falhas: 0" || { echo "$out" | grep "XX"; falhou=1; }
-  for f in perm4 perm5 perm6 perm7 perm8 perm9 perm10 perm11 perm12 perm13 perm14 perm15 perm16 perm17 perm18 perm19 perm20 perm21 perm22 perm23 perm24; do
+  for f in perm4 perm5 perm6 perm7 perm8 perm9 perm10 perm11 perm12 perm13 perm14 perm15 perm16 perm17 perm18 perm19 perm20 perm21 perm22 perm23 perm24 perm25; do
     bash "$T/t/mkdb.sh" >/dev/null || { echo "XX mkdb"; exit 1; }
     out=$($P -d e2e -f "$T/m/$f.sql" 2>&1)
     ok=$(echo "$out" | grep -c '^  ok'); xx=$(echo "$out" | grep -c '^  XX'); er=$(echo "$out" | grep -c 'ERROR')
