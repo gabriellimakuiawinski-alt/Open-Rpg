@@ -27,7 +27,7 @@ function passos(){const ger=typeof GER!='undefined'&&GER,dono=typeof DONO!='unde
     {sel:'#tb',titulo:'Ferramentas',texto:ger?'Mover, névoa, régua e áreas, paredes e luz, interiores, luzes fixas, grupos e som no mapa. Passe o dedo ou o mouse para ver o nome de cada uma.':'Mover tokens e medir com a régua. Toque num token seu para arrastar.'},
     {sel:'[data-t="rul"]',titulo:'Régua e áreas',texto:'Arraste no mapa para medir. No painel dá para escolher linha, esfera, cone ou cubo e ver quem é atingido.'},
     {sel:'#dcb',titulo:'Dados',texto:'Role qualquer dado ou uma conta como 2d6+3. Todo mundo vê o resultado (o mestre pode rolar escondido).'},
-    dono?{sel:'#mpb',titulo:'Música e ambientação',texto:'Toque músicas para todos, efeitos sonoros e, em Ambientação, clima, hora do dia e sons de fundo.'}:null,
+    dono?{sel:'#mpb',titulo:'Música e ambientação',texto:'Toque músicas para todos (arquivo ou link do YouTube), efeitos sonoros e, em Ambientação, clima, hora do dia e sons de fundo.'}:null,
     {sel:'#dk [data-a="dm"]',titulo:'Menu',texto:'Mapas e cenas, tokens, histórico da mesa, atalhos, aparência e este tutorial de novo.'},
     {sel:'#dk',titulo:'Biblioteca',texto:ger?'Suas imagens e mapas: arraste para a mesa.':'Imagens que você pode usar (se o mestre permitir).'}].filter(Boolean)}
 function tutorial(forcar){if(!window.TUTORIAL)return;TUTORIAL.inicia('mesa',passos(),{forcar})}

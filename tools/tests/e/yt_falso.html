@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#234;color:#fff;font:14px sans-serif"><div id="t"></div>
+<script>
+/* Player de mentira para os testes: fala o mesmo postMessage do player do YouTube (listening, command, infoDelivery). */
+const CFG=__CFG__;const P=new URLSearchParams(location.search);let id=location.pathname.split('/').pop(),st=-1,pos=+(P.get('start')||0),em=performance.now(),liga=false,vol=100,mudo=false,cmds=[],toque=!CFG.bloqueia,dur=CFG.dur||60;
+const agora=()=>st==1?Math.min(dur,pos+(performance.now()-em)/1000):pos;
+const diz=o=>liga&&parent.postMessage(JSON.stringify(Object.assign({channel:'widget'},o)),'*');
+const info=x=>diz({event:'infoDelivery',info:Object.assign({currentTime:agora(),duration:dur,playerState:st,volume:vol,muted:mudo},x)});
+function est(s){pos=agora();em=performance.now();st=s;info()}
+function vd(){return{videoData:{video_id:id,title:'Titulo '+id+' <b>x</b>'}}}
+let tm=0;function toca(){if(!toque)return;if(id.startsWith('ERRO')){diz({event:'onError',info:150});return}est(3);clearTimeout(tm);tm=setTimeout(()=>est(1),CFG.atraso||200)}
+onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
+ if(m.event=='listening'){if(liga)return;liga=true;diz({event:'initialDelivery',info:{...vd(),duration:dur,currentTime:pos,playerState:st}});diz({event:'onReady'});if(P.get('autoplay')=='1')toca();return}
+ if(m.event!='command')return;cmds.push(m.func);const a=m.args||[];
+ if(m.func=='playVideo'&&st!=1&&st!=3)toca();if(m.func=='pauseVideo'){clearTimeout(tm);est(2)}if(m.func=='stopVideo'){clearTimeout(tm);est(5)}
+ if(m.func=='seekTo'){const q=st;pos=a[0];em=performance.now();if(q==1||q==3){st=3;info();clearTimeout(tm);tm=setTimeout(()=>est(1),CFG.atraso||200)}else info()}
+ if(m.func=='loadVideoById'||m.func=='cueVideoById'){id=a[0];pos=a[1]||0;st=-1;info(vd());if(m.func=='loadVideoById')toca()}
+ if(m.func=='mute')mudo=true;if(m.func=='unMute')mudo=false;if(m.func=='setVolume')vol=a[0]};
+onpointerdown=()=>{toque=true;toca()};
+setInterval(()=>{if(st==1&&agora()>=dur){pos=dur;st=0;info()}else if(st==1)info();document.getElementById('t').textContent=id+' '+st+' '+agora().toFixed(1)},200);
+window.eu=()=>({id,st,pos:agora(),vol,mudo,cmds});
+</script>

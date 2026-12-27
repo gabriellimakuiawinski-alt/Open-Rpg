@@ -113,7 +113,7 @@ function monta(){
 /* nada do tabletop recebe teclas enquanto o vídeo está na tela */
 addEventListener('keydown',e=>{if(palco&&!palco.classList.contains('hid')){e.stopImmediatePropagation();if(!e.target.closest||!e.target.closest('#mx-cut'))e.preventDefault()}},true);
 
-function silencia(s){try{if(typeof AU!=='undefined')AU.muted=s}catch(e){}try{window.MusicaSync&&MusicaSync.silencia&&MusicaSync.silencia(s)}catch(e){}try{window.AMBIENTE&&AMBIENTE.silencia&&AMBIENTE.silencia(s)}catch(e){}}
+function silencia(s){try{if(typeof AU!=='undefined')AU.muted=s}catch(e){}try{window.MusicaSync&&MusicaSync.silencia&&MusicaSync.silencia(s)}catch(e){}try{window.AMBIENTE&&AMBIENTE.silencia&&AMBIENTE.silencia(s)}catch(e){}try{window.YOUTUBE&&YOUTUBE.silencia(s)}catch(e){}}
 function telaCheia(s){
   try{window.parent!==window&&window.parent.postMessage({tipo:'openrpg-cutscene',on:s},location.origin)}catch(e){}
   try{if(!s&&cheia&&document.fullscreenElement){cheia=false;document.exitFullscreen().catch(()=>{})}}catch(e){}}

@@ -4,7 +4,7 @@ Gerado em partes pelo tools/build/build.py (ordem fixa, ver ORDEM lá). Não mud
 
 def aplicar(b):
     # ---- cabeçalho: política de segurança (CSP, 03/12/2026; mesma das outras páginas, ver docs/arquitetura.md) ----
-    b.rep('<head><meta charset="utf-8">', '<head><meta charset="utf-8">'+'<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' data: https://fonts.gstatic.com; img-src \'self\' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src \'self\' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src \'self\' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; worker-src \'self\' blob:; manifest-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\'">')
+    b.rep('<head><meta charset="utf-8">', '<head><meta charset="utf-8">'+'<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src \'self\' data: https://fonts.gstatic.com; img-src \'self\' data: blob: https://riltokltdqpccckpqmal.supabase.co; media-src \'self\' data: blob: https://riltokltdqpccckpqmal.supabase.co; connect-src \'self\' data: blob: https://riltokltdqpccckpqmal.supabase.co wss://riltokltdqpccckpqmal.supabase.co; frame-src \'self\' https://www.youtube-nocookie.com; worker-src \'self\' blob:; manifest-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\'">')
 
     # ---- cabeçalho: scripts do Supabase ----
     b.rep('<input type="file" id="fob" multiple webkitdirectory hidden>\n<script>',

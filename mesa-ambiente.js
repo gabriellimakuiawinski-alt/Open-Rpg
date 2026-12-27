@@ -38,16 +38,16 @@ function limpa(a){a=a&&typeof a=='object'&&!Array.isArray(a)?a:{};
   const nn=(v,d)=>typeof v=='number'&&isFinite(v)?v:d;
   const fontes=(Array.isArray(a.fontes)?a.fontes:[]).filter(x=>x&&uuidOk(x.id)&&uuidOk(x.som)&&uuidOk(x.cena)).slice(0,12)
     .map(x=>({id:x.id,som:x.som,cena:x.cena,x:Math.max(-1e6,Math.min(1e6,nn(x.x,0))),y:Math.max(-1e6,Math.min(1e6,nn(x.y,0))),r:Math.max(1,Math.min(60,nn(x.r,8))),vol:num(x.vol,.8)}));
-  return{clima:ok(a.clima,CLIMAS),int:num(a.int,.5),hora:ok(a.hora,HORAS),sons,presets:pres,fade:a.fade===false?false:true,fontes}}
+  return{clima:ok(a.clima,CLIMAS),int:num(a.int,.5),hora:ok(a.hora,HORAS),sons,presets:pres,fade:a.fade===false?false:true,fontes,...(window.YOUTUBE&&YOUTUBE.limpa(a.yt)?{yt:YOUTUBE.limpa(a.yt)}:{})}} // yt: música do YouTube (mesa-youtube.js)
 let A=limpa(null);
-function aplica(novo){const ant=A;A=limpa(novo);if(A.clima!==ant.clima||A.int!==ant.int)reinicia();tinta();sons();fontes();painel();pilula()}
+function aplica(novo){const ant=A;A=limpa(novo);if(window.YOUTUBE)YOUTUBE.aplica(A.yt||null);if(A.clima!==ant.clima||A.int!==ant.int)reinicia();tinta();sons();fontes();painel();pilula()}
 
 /* ---------- gravar (só o mestre da mesa) ---------- */
 let gt=0;
 function grava(){if(!DONO)return;clearTimeout(gt);gt=setTimeout(async()=>{
   const{error}=await sb.from('mesas').update({ambiente:A}).eq('id',MESA.id).select('id');
   if(error){if(/ambiente/.test(error.message||''))toast('A ambientação precisa do SQL da etapa 26 no Supabase.');else toast('Não salvei a ambientação: '+error.message)}
-  else NUCLEO.envia('ambiente',{v:Date.now()})},250)}
+  else{MESA.ambiente=JSON.parse(JSON.stringify(A));NUCLEO.envia('ambiente',{v:Date.now()})}},250)}
 function muda(f){f(A);A=limpa(A);reinicia();tinta();sons();fontes();painel();pilula();grava()}
 
 /* ---------- tela: filtro de hora e partículas ---------- */
@@ -235,10 +235,13 @@ function doBanco(){aplica(MESA&&MESA.ambiente)}
 NUCLEO.aoMudarMesa(n=>{if(DONO)return;if(n&&'ambiente' in n)aplica(n.ambiente)});
 NUCLEO.recebe('ambiente',async()=>{ // só um aviso: o que vale é o banco
   if(DONO||!MESA)return;const r=await sb.from('mesas').select('ambiente').eq('id',MESA.id).maybeSingle();if(r&&r.data)aplica(r.data.ambiente)});
-NUCLEO.aoConectar(()=>{doBanco()});
+let jaConectou=false;
+NUCLEO.aoConectar(async()=>{if(!jaConectou){jaConectou=true;doBanco();return}
+  // voltou de uma queda: o que está na memória pode estar velho
+  if(DONO||!MESA)return;const r=await sb.from('mesas').select('ambiente').eq('id',MESA.id).maybeSingle();if(r&&r.data)aplica(r.data.ambiente)});
 // o painel de música é refeito pelo tabletop: recoloca o bloco quando ele some
 setInterval(()=>{if(DONO&&document.getElementById('mp')&&!document.getElementById('mx-amb'))painel()},1500);
-window.AMBIENTE={silencia:s=>{for(const o of TOC.values())o.a.muted=!!s;for(const o of FT.values())o.a.muted=!!s},fontesTocando:()=>[...FT.keys()],volFonte:id=>{const o=FT.get(id);return o?o.a.volume:null},ouvinte,estado:()=>JSON.parse(JSON.stringify(A)),particulas:()=>P.length,qualidade:()=>qual,tocando:()=>[...TOC.keys()],aplica,
+window.AMBIENTE={poeYt:y=>{if(y)A.yt=y;else delete A.yt;A=limpa(A);grava()},silencia:s=>{for(const o of TOC.values())o.a.muted=!!s;for(const o of FT.values())o.a.muted=!!s},fontesTocando:()=>[...FT.keys()],volFonte:id=>{const o=FT.get(id);return o?o.a.volume:null},ouvinte,estado:()=>JSON.parse(JSON.stringify(A)),particulas:()=>P.length,qualidade:()=>qual,tocando:()=>[...TOC.keys()],aplica,
   volume:id=>{const o=TOC.get(id);return o?o.a.volume:null},PRESETS,HORAS,CLIMAS};
 if(typeof MESA!='undefined'&&MESA)doBanco();
 })();
