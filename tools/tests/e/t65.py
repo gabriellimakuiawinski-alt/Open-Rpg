@@ -9,6 +9,7 @@ ok=[];bad=[]
 def chk(n,c,x=""):(ok if c else bad).append(n+(" -> "+str(x)[:300] if (not c and x!="") else ""))
 STUB=r"""(function(){const ROLE=window.__ROLE;const store=window.__STORE=JSON.parse(localStorage.getItem('__store')||'{}');
 function q(t){const st={op:'select'};const res=()=>{if(st.op==='upsert'){store[t]=st.val;localStorage.setItem('__store',JSON.stringify(store));return {data:null,error:null}}
+ if(t==='campanhas')return {data:{sistema:window.__SIS||'sfl'},error:null};
  if(t==='campanha_membros')return {data:[{user_id:'u1',papel:ROLE}],error:null};
  if(t==='cidade_mapa')return {data:store.cidade_mapa?{dados:store.cidade_mapa.dados}:null,error:null};
  if(t==='cidade_jogador')return {data:store.cidade_jogador?{dados:store.cidade_jogador.dados,nevoa:store.cidade_jogador.nevoa}:null,error:null};

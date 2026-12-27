@@ -79,7 +79,7 @@
     const D = ULT, s = f.sfl, meu = f._dono == ME.id, pp = meuPapel(f._camp), M = podeMec(f);
     const C = D.C, O = D.O;
     return `${meu ? '' : `<p class=m style="margin:0 0 10px">Ficha de <b>${esc(f._donoNome || 'outro jogador')}</b>. ${podeEditar(f) ? 'Você a edita como ' + (pp == 'mestre' ? 'mestre' : 'admin') + ' da campanha.' : 'Somente leitura.'}</p>`}${avisos(f, D)}
-<section class="card dossie"><div class="carimbo-op">Search For Light</div><p><a href="livro-sfl.html" target="_blank" rel="noopener">Livro de regras SFL ↗</a></p>
+<section class="card dossie"><div class="carimbo-op">Search For Light</div>${f._camp ? `<p><a href="livro-sfl.html?camp=${f._camp}" target="_blank" rel="noopener">Livro de regras SFL ↗</a></p>` : ''}
 <label class=fld>Nome do personagem${inp('nome', f.nome)}</label>
 <div class="g2b"><label class=fld>Classe${sel('sfl.classe', [['', '— escolha —']].concat(R.dados.classes.map(c => [c.id, c.n])), s.classe, 'data-rr data-cls')}</label>
 <label class=fld>Origem${sel('sfl.origem', [['', '— escolha —']].concat(R.dados.origens.map(o => [o.id, o.n])), s.origem, 'data-rr')}</label></div>
@@ -90,7 +90,7 @@ ${O ? `<p class="m" style="margin:4px 0"><b>${esc(O.n)}</b>: ${esc(O.traco)} <i>
 <details class="mais"><summary>Mais dados do personagem</summary>
 ${f._camp ? `<p class="m mini-l">Campanha: <b>${esc((campDe(f) || {}).nome || '')}</b> · Sistema <b>Search For Light</b></p>` : ''}
 ${meu ? `<label class=fld>Campanha<select data-camp><option value="">— nenhuma (só você vê) —</option>${CAMPS.filter(c => c.id == f._camp || meuPapel(c.id)).map(c => `<option value="${c.id}" ${c.id == f._camp ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></label>` : ''}
-${!f._camp && meu ? `<label class=fld>Sistema da ficha<select data-sis>${Object.entries(S.SISTEMAS).map(([k, x]) => `<option value="${k}" ${k == 'sfl' ? 'selected' : ''}>${x.n}</option>`).join('')}</select></label>` : ''}
+${!f._camp && meu ? `<label class=fld>Sistema da ficha<select data-sis>${Object.entries(S.SISTEMAS).filter(([, x]) => !x.soCampanha).map(([k, x]) => `<option value="${k}" ${k == 'sfl' ? 'selected' : ''}>${x.n}</option>`).join('')}</select></label>` : ''}
 ${meu || pp == 'mestre' ? `<label class=sm style="font-size:14px;margin:0 0 6px"><input type=checkbox data-flag=_priv ${f._priv ? 'checked' : ''}> Ficha privada (só o dono e o mestre veem)</label>` : ''}
 ${pp == 'mestre' ? `<label class=sm style="font-size:14px;margin:0 0 6px"><input type=checkbox data-flag=_npc ${f._npc ? 'checked' : ''}> NPC (só o mestre vê)</label>` : ''}
 </details></section>

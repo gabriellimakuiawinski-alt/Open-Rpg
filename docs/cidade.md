@@ -66,3 +66,6 @@ Tudo no `cidade.html`, bloco `V11` (antes de "Centro Comercial"; sem SQL novo). 
 - Marcas e entulho viram 2 malhas extras por bairro (sem sombra). `V12.lv` e `V12.lista` mostram a contagem e a lista (só para teste).
 - **Entorno do estádio** (`v13Entorno()`, chamada depois de `genCasas()`): libera o gramado das duas faixas laterais do antigo quarteirão da pista e põe estacionamentos, posto, supermercado, oficinas, depósito, borracharias, feira, **barracas** e **lojinhas** abandonadas (tipos novos de `LIFE`: `barracas`, `lojinha`), carros largados, árvores e até ~34 prédios baixos e médios do catálogo (nível 1 a 3), todos de frente para a rua mais próxima.
 - Teste: `t76` (agora com níveis, marcas e entorno).
+
+## Exclusivo do Search For Light (27/12/2026, etapa 46)
+O mapa só abre em campanha SFL: `ORinit` confere `campanhas.sistema` e o banco recusa leitura e gravação nas outras. O endereço direto não funciona mais fora do SFL.
