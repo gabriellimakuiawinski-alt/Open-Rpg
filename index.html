@@ -317,7 +317,7 @@ section{margin-top:38px}
 <script src="libs/@supabase/supabase-js@2.118.0/supabase.js"></script>
 <script src="comum.js?v=5"></script>
 <script src="som.js?v=9"></script>
-<script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script>
+<script src="tutorial.js?v=1"></script><script src="sfl-dados.js?v=4"></script><script src="sistemas.js?v=10"></script><script src="sfl-regras.js?v=4"></script><script src="treta.js?v=1"></script>
 <script>
 if(!window.Mesa||!Mesa.db){document.body.innerHTML='<p style="padding:24px;font-size:16px">Não consegui carregar o login. Confira a internet e se o arquivo <b>comum.js</b> está na mesma pasta deste arquivo.</p>';throw new Error('Mesa indisponível')}
 const db=Mesa.db;
@@ -327,7 +327,7 @@ const $=s=>document.querySelector(s),
 esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
 uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)}),
 PAPEL={mestre:'Mestre',admin:'Admin',jogador:'Jogador'},
-SISN={op:'Ordem Paranormal',sfl:'Search For Light',modular:'Modular',proprio:'Sistema próprio'},nomeSis=c=>SISN[c&&c.sistema]||(c&&'sistema' in c?'Ordem Paranormal':'Ordem Paranormal'),
+SISN={op:'Ordem Paranormal',sfl:'Search For Light',treta:'Cai pra Treta!',modular:'Modular',proprio:'Sistema próprio'},nomeSis=c=>SISN[c&&c.sistema]||(c&&'sistema' in c?'Ordem Paranormal':'Ordem Paranormal'),
 ini=s=>String(s||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?',
 plural=(n,a,b)=>n+' '+(n==1?a:b),
 atras=d=>{const s=(Date.now()-new Date(d))/1000;if(s<90)return'agora há pouco';const m=s/60;if(m<60)return'há '+Math.round(m)+' min';const h=m/60;if(h<24)return'há '+Math.round(h)+' h';const dd=Math.round(h/24);return dd==1?'ontem':dd<30?'há '+dd+' dias':'em '+new Date(d).toLocaleDateString('pt-BR')};
@@ -605,7 +605,7 @@ async function sflTemPin(){try{const r=await db.rpc('sfl_tem_pin');return !r.err
 const campoPin=()=>({id:'pin',rot:'PIN do Search For Light',tipo:'senha',ph:'só quem tem o PIN usa o SFL',se:['sistema','sfl']});
 async function novaCamp(){
   let novo=null;const temPin=await sflTemPin();
-  await pedir({titulo:'Nova campanha',texto:'A campanha reúne o grupo e as fichas de todos. Você será o mestre.',campos:[{id:'nome',rot:'Nome da campanha',ph:'Ex.: Sombras de Ravenna'},{id:'sistema',rot:'Sistema',val:'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre, tudo editável)'],['proprio','Sistema próprio (você monta)']],ajuda:v=>v=='op'?'NEX, PV/PE/SAN, Defesa, carga e luz se calculam sozinhos.':v=='sfl'?'Classes, trilhas, origens, poderes, Medo e Infecção. Moeda: euro.':v=='proprio'?'Depois de criar, monte atributos, barras e rolagens em Sistema próprio, na página da campanha.':'Você e os jogadores montam a ficha do jeito que quiserem.'},{id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:[],se:['sistema','op']}].concat(temPin?[campoPin()]:[]),ok:'Criar campanha',carimbo:'Arquivada',validar:v=>!v.nome?'Dê um nome à campanha.':temPin&&v.sistema=='sfl'&&!v.pin?'Digite o PIN do Search For Light.':''},
+  await pedir({titulo:'Nova campanha',texto:'A campanha reúne o grupo e as fichas de todos. Você será o mestre.',campos:[{id:'nome',rot:'Nome da campanha',ph:'Ex.: Sombras de Ravenna'},{id:'sistema',rot:'Sistema',val:'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['treta','Cai pra Treta! (ficha automática)'],['modular','Modular (ficha livre, tudo editável)'],['proprio','Sistema próprio (você monta)']],ajuda:v=>v=='op'?'NEX, PV/PE/SAN, Defesa, carga e luz se calculam sozinhos.':v=='sfl'?'Classes, trilhas, origens, poderes, Medo e Infecção. Moeda: euro.':v=='treta'?'RG, arquétipos, estágios e armas. Estilo GTA, sem poderes.':v=='proprio'?'Depois de criar, monte atributos, barras e rolagens em Sistema próprio, na página da campanha.':'Você e os jogadores montam a ficha do jeito que quiserem.'},{id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:[],se:['sistema','op']}].concat(temPin?[campoPin()]:[]),ok:'Criar campanha',carimbo:'Arquivada',validar:v=>!v.nome?'Dê um nome à campanha.':temPin&&v.sistema=='sfl'&&!v.pin?'Digite o PIN do Search For Light.':''},
     async v=>{const id=uuid();
       if(v.sistema=='sfl'&&temPin){const r=await db.rpc('criar_campanha_sfl',{p_id:id,p_nome:v.nome,p_pin:v.pin});if(r.error)throw r.error;const o=rpcDado(r.data);if(o&&o.erro)throw new Error(o.erro);novo=id;return}
       let{error}=await db.from('campanhas').insert({id,nome:v.nome,mestre_id:ME.id,sistema:v.sistema});
@@ -706,7 +706,7 @@ async function acao(a,d){
   if(a=='sistema'){if(!('sistema' in c)){aviso('Rode o <b>schema_etapa5.sql</b> no Supabase para escolher o sistema.');return}
     const k=c.config||{},sn=[['1','Sim'],['0','Não']],temPin=c.sistema!='sfl'&&await sflTemPin();
     await pedir({titulo:'Sistema e regras',texto:'Trocar o sistema muda a ficha de todos nesta campanha. Nada é apagado: dá para voltar.',campos:[
-      {id:'sistema',rot:'Sistema',val:c.sistema||'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['modular','Modular (ficha livre)'],['proprio','Sistema próprio (você monta)']]},
+      {id:'sistema',rot:'Sistema',val:c.sistema||'op',opcoes:[['op','Ordem Paranormal (ficha automática)'],['sfl','Search For Light (ficha automática)'],['treta','Cai pra Treta! (ficha automática)'],['modular','Modular (ficha livre)'],['proprio','Sistema próprio (você monta)']]},
       {id:'moeda',rot:'Símbolo do dinheiro',val:k.moeda||(c.sistema=='sfl'?'€':'R$'),ph:'R$'},
       {id:'determinacao',rot:'Regra de Determinação (PD no lugar de PE e SAN)',val:k.determinacao?'1':'0',opcoes:sn},
       {id:'comps',rot:'Complementos que vai usar (livros extras)',comps:SIS.COMPLEMENTOS.filter(x=>x.sistema=='op'),val:k.complementos||[],se:['sistema','op']},
