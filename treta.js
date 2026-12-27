@@ -16,7 +16,7 @@
   const RG = [['social', 'Nome social'], ['cpf', 'Registro geral / CPF'], ['nasc', 'Data de nascimento'], ['natural', 'Naturalidade'], ['sexo', 'Sexo'], ['nacion', 'Nacionalidade'], ['valid', 'Data de validade']];
   const TREINO = 5, PONTOS = 4, RODADAS = 3;
 
-  /* fixas: sempre treinadas; ou: escolhe uma de cada par; livres: quantas à escolha (+ Intelecto quando int) */
+  /* fixas: sempre treinadas; ou: escolhe uma de cada grupo; livres: quantas à escolha (+ Intelecto quando int) */
   const ARQ = {
     marrento: { n: 'Marrento', d: 'Tu é aquele mlk que nunca passa despercebido. Atitude de dono do morro, pronto para desafiar qualquer um. A boca nunca para de falar; se tiver que parar, a Dolores ou o canela seca falam por ti.',
       fixas: [], ou: [['Fortitude', 'Reflexos'], ['Parkour', 'Atletismo']], livres: 2, int: true,
@@ -27,7 +27,7 @@
       e2: ['Estudado', 'Treinamento em mais 3 perícias.'],
       e4: ['Eu passei na USP e você?', 'Gasta 5 PE para rolar qualquer teste de perícia com Intelecto e recebe +5 nesse teste.'] },
     gostosao: { n: 'Gostosão', d: 'Tu era do grupinho dos populares, dos padrões do shopping Interlagos. Beleza não é tudo nessa vida, mas ela e a tua personalidade são as principais ferramentas.',
-      fixas: ['Desenrolar'], ou: [['Intimidação', 'Desconfiança']], livres: 3, int: false,
+      fixas: [], ou: [['Desenrolar', 'Intimidação', 'Desconfiança']], livres: 3, int: false,
       e2: ['"Senta pro Aurélio, mas é sem fazer careta"', 'Desenrolar contra a Desconfiança do alvo. Se o alvo passa, fica imune a esta habilidade; se não passa, é obrigado a te fazer um favor. Com cunho sexual, se a pessoa não sente atração pelo teu gênero, o teste falha sozinho, mas dá para tentar de novo. Não funciona em personagem de jogador.'],
       e4: ['Cadê o baiano?', 'Você interroga o inimigo e ele é obrigado a passar pelo menos uma informação que você queira. Ele precisa estar vulnerável.'] }
   };
@@ -136,13 +136,13 @@
 
   /* ---------- rolagens ---------- */
   /* "19", "x3", "19/x3", "+9", "+1d10", "x2+5", "x1+1d8", "" (sem crítico). Margem sem multiplicador = x2.
-     Margem acima de 20 não sai no dado puro: compara com o total do teste (dado + treino). */
+     Como em Ordem: vale o número do dado, sem bônus. Margem acima de 20 na tabela conta como 20 (o 20 natural sempre é crítico). */
   function crit(c) {
     c = String(c || '').replace(/\s+/g, '').toLowerCase().replace(/×/g, 'x'); if (!c || c == '-') return null;
     const m = c.match(/^(\d+)?\/?(?:x(\d+))?(\+[\dd+]+)?$/); if (!m) return null;
-    return { m: m[1] ? +m[1] : 20, x: m[2] ? +m[2] : m[3] ? 1 : 2, mais: m[3] || '' };
+    return { m: m[1] ? Math.min(20, +m[1]) : 20, x: m[2] ? +m[2] : m[3] ? 1 : 2, mais: m[3] || '' };
   }
-  const ehCrit = (c, dado, total) => !!c && (c.m > 20 ? total >= c.m : dado >= c.m);
+  const ehCrit = (c, dado) => !!c && dado >= c.m;
   /* o multiplicador vale para os dados; dano fixo (sem dado) multiplica o número */
   function danoCrit(dano, c) {
     dano = String(dano || '').replace(/\s+/g, ''); if (!c || !dano) return dano;
@@ -153,7 +153,7 @@
   function modo(it, alt) { const a = it.arma || {}; const r = alt && a.alt ? Object.assign({}, a, a.alt) : Object.assign({}, a); r.per = perArma(r.per); return r }
   const atrPer = p => (PERICIAS.find(x => x[0] == p) || [0, 'for'])[1];
   function testar(f, D, per, usp) { return S.teste(av(f, usp ? 'int' : atrPer(per)), D.bonus(per) + (usp ? 5 : 0)) }
-  function atacar(f, D, it, alt, usp) { const a = modo(it, alt), r = testar(f, D, a.per, usp), c = crit(a.crit); return Object.assign(r, { a, crit: ehCrit(c, r.d, r.total) }) }
+  function atacar(f, D, it, alt, usp) { const a = modo(it, alt), r = testar(f, D, a.per, usp), c = crit(a.crit); return Object.assign(r, { a, crit: ehCrit(c, r.d) }) }
   function dano(it, alt, critico) { const a = modo(it, alt), e = critico ? danoCrit(a.dano, crit(a.crit)) : a.dano, r = S.rolar(e); return r ? { e, total: Math.max(0, r.total), txt: r.txt } : null }
   const sinal = v => (v > 0 ? '+' : '') + v;
   const txtTeste = (r, b) => `[${r.r}] → ${r.d}${b ? ' ' + sinal(b) : ''}`;

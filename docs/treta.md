@@ -7,10 +7,10 @@ Homebrew do Gabriel, estilo GTA, sem poderes. Regras no `treta.js` (`SIS.treta`,
 - PV 8+Vig, +2+Vig por estágio. PE 3+Pre, o resto o mestre dá. CA 10+Agi+treino de Fortitude ou Reflexos. Espaço 5+5×Força.
 - 0 PV: morrendo, 3 rodadas para ser levantado. Arquétipos, estágios e armas: ver `treta.js`.
 
-## Interpretações (confirmar com o mestre)
+## Decisões (confirmadas pelo mestre em 27/12/2026)
 - Atributo 0: 2d20 e fica o pior (como em Ordem). CA usa o maior entre Fortitude e Reflexos.
-- Gostosão: Desenrolar fixo e escolhe Intimidação ou Desconfiança.
-- Crítico: número sozinho = margem com x2; margem acima de 20 (21, 22, 25, 30) compara com o total do teste; "+9" soma 9 no dano; "x1" não multiplica; multiplicador vale para os dados e, em dano fixo, para o número.
+- Gostosão: escolhe uma das três (Desenrolar, Intimidação ou Desconfiança), mais 3 à escolha.
+- Crítico como em Ordem: vale o número do dado, sem bônus; número sozinho = margem com x2; margem acima de 20 na tabela (21, 22, 25, 30) conta como 20; "+9" soma 9 no dano; "x1" não multiplica; multiplicador vale para os dados e, em dano fixo, para o número.
 - Levantado volta com 1 PV. Dano não soma Força. Arma com "a/b" na tabela virou dois modos.
 - Armas de Ordem fora: repetidas da tabela (Picareta, Shuriken, Estilingue, Pregador pneumático, Espingarda de cano duplo) e amaldiçoadas.
 
