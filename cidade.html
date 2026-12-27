@@ -6961,6 +6961,9 @@ async function ORinit(){
   const cm=await db.from('campanha_membros').select('user_id,papel').eq('campanha_id',CID);
   OR.papel=((cm.data||[]).find(x=>x.user_id==u.id)||{}).papel||null;
   if(!OR.papel){orMsg('Você não faz parte desta campanha.');throw new Error('sem acesso')}
+  /* mapa exclusivo do Search For Light (etapa 46: o banco também recusa) */
+  const cs=await db.from('campanhas').select('sistema').eq('id',CID).maybeSingle();
+  if(!cs.data||cs.data.sistema!=='sfl'){orMsg('O mapa da cidade só existe em campanhas de Search For Light.<br><br><a style="color:inherit" href="index.html#/c/'+encodeURIComponent(CID)+'">Voltar à campanha</a>');throw new Error('campanha sem SFL')}
   OR.ger=OR.papel==='mestre'||OR.papel==='admin';
   document.body.classList.add(OR.ger?'or-mestre':'or-jogador');
   const ba=document.getElementById('orBack');if(ba)ba.href='index.html#/c/'+CID;

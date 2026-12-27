@@ -1,4 +1,4 @@
-/* Leitor público independente do sistema. Para atualizar o conteúdo, só substituir livros/sfl.pdf.
+/* Leitor exclusivo do Search For Light: só abre para quem participa de uma campanha SFL (livro-sfl.html?camp=<id>). Para atualizar o conteúdo, só substituir livros/sfl.pdf.
    PDF.js local, carregado apenas nesta página; numPages, sumário e destinos vêm do próprio PDF. */
 import { getDocument, GlobalWorkerOptions } from './libs/pdfjs-dist@5.6.205/legacy/build/pdf.min.mjs';
 
@@ -129,7 +129,22 @@ document.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => go(page, false), 180); });
 window.addEventListener('hashchange', () => go(new URLSearchParams(location.hash.slice(1)).get('p') || 1));
 
+/* a campanha precisa ser SFL e a pessoa precisa participar dela (o RLS só devolve campanhas de quem participa) */
+async function liberado() {
+  const nega = t => { el('aviso').textContent = t; return false; };
+  const db = window.Mesa && window.Mesa.db, camp = new URLSearchParams(location.search).get('camp');
+  if (!db) return nega('Não consegui carregar o login. Confira a internet.');
+  if (!camp) return nega('Abra o livro pela sua campanha de Search For Light.');
+  const u = await window.Mesa.exigirLogin();
+  const [c, m] = await Promise.all([db.from('campanhas').select('sistema').eq('id', camp).maybeSingle(), db.from('campanha_membros').select('user_id').eq('campanha_id', camp).eq('user_id', u.id)]);
+  if (!c.data || c.data.sistema !== 'sfl' || !(m.data || []).length) return nega('Este livro só abre em campanhas de Search For Light.');
+  el('aviso').hidden = true; el('leitor').hidden = el('open').hidden = el('baixar').hidden = false;
+  el('open').href = el('baixar').href = PDF.href;
+  return true;
+}
+
 async function start() {
+  try { if (!await liberado()) return; } catch (error) { el('aviso').textContent = 'Não consegui conferir a campanha. Recarregue a página.'; console.warn('Leitor SFL:', error); return; }
   try {
     const loader = getDocument({
       url: PDF.href, disableAutoFetch: true, disableStream: true, rangeChunkSize: 65536,

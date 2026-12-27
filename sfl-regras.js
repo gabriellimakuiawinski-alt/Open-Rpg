@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const S = window.SIS, D = window.SFLD || { classes: [], origens: [], poderes: [], armas: [], mods: [], limites: {}, receitas: [], itens: [] }, n0 = S.n0;
-  S.SISTEMAS.sfl = { n: 'Search For Light', d: 'Ficha automática: atributo dá os dados, perícia soma o treino, Vida, Fôlego, Medo e Infecção.' };
+  S.SISTEMAS.sfl = { n: 'Search For Light', d: 'Ficha automática: atributo dá os dados, perícia soma o treino, Vida, Fôlego, Medo e Infecção.', soCampanha: true };
 
   const ATR = [['cor', 'Corpo', 'COR'], ['ref', 'Reflexo', 'REF'], ['men', 'Mente', 'MEN'], ['pre', 'Presença', 'PRE']];
   const PERICIAS = [['Atletismo', 'cor'], ['Furtividade', 'ref'], ['Parkour', 'ref'], ['Percepção', 'men'], ['Investigação', 'men'], ['Técnica', 'men'], ['Medicina', 'men'], ['Sobrevivência', 'men'],

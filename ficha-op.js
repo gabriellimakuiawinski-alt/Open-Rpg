@@ -83,7 +83,7 @@ ${C.estagio ? `<label class=fld>Estágio${sel('op.estagio', [1, 2, 3, 4, 5].map(
 <label class=fld>Pontos de prestígio${num('op.pp', op.pp || 0, 'min=0 data-rr')}</label></div>
 ${f._camp ? `<p class="m mini-l">Campanha: <b>${esc((campDe(f) || {}).nome || '')}</b> · Sistema <b>Ordem Paranormal</b>${cfgDe(f).determinacao ? ' · regra de Determinação' : ''}</p>` : ''}
 ${meu ? `<label class=fld>Campanha<select data-camp><option value="">— nenhuma (só você vê) —</option>${CAMPS.filter(c => c.id == f._camp || meuPapel(c.id)).map(c => `<option value="${c.id}" ${c.id == f._camp ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></label>` : ''}
-${!f._camp && meu ? `<label class=fld>Sistema da ficha<select data-sis>${Object.entries(S.SISTEMAS).map(([k, s]) => `<option value="${k}" ${k == 'op' ? 'selected' : ''}>${s.n}</option>`).join('')}</select></label>` : ''}
+${!f._camp && meu ? `<label class=fld>Sistema da ficha<select data-sis>${Object.entries(S.SISTEMAS).filter(([, x]) => !x.soCampanha).map(([k, s]) => `<option value="${k}" ${k == 'op' ? 'selected' : ''}>${s.n}</option>`).join('')}</select></label>` : ''}
 ${meu || pp == 'mestre' ? `<label class=sm style="font-size:14px;margin:0 0 6px"><input type=checkbox data-flag=_priv ${f._priv ? 'checked' : ''}> Ficha privada (só o dono e o mestre veem)</label>` : ''}
 ${pp == 'mestre' ? `<label class=sm style="font-size:14px;margin:0 0 6px"><input type=checkbox data-flag=_npc ${f._npc ? 'checked' : ''}> NPC (só o mestre vê)</label>` : ''}
 </details>

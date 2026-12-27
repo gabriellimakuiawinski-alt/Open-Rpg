@@ -137,3 +137,6 @@ Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do S
 
 ### Etapa 45 — Cai pra Treta!
 `schema_etapa45_treta.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Libera `campanhas.sistema='treta'` e o gatilho `treta_travas` (estágio, PE e pontos dados pelo mestre). Requer etapa 28. Teste `m/perm25.sql`.
+
+### Etapa 46 — SFL exclusivo
+`schema_etapa46_sfl_exclusivo.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Políticas restritivas `so_sfl` em `cidade_mapa`, `cidade_jogador`, `cidade_grupo`, `cidade_cenarios` e `sfl_acoes`: só valem em campanha com `sistema='sfl'` (`c_sfl`). Nada é apagado ao trocar de sistema. **Recurso novo do SFL: tabela com `so_sfl` e página que confere o sistema.** Teste `m/perm26.sql` e t81.
