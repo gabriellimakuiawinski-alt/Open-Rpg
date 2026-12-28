@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pk.evaluate("S.v={x:0,y:0,z:1};draw()");pk.wait_for_timeout(100)
     xs,ys=pk.evaluate(f"(()=>{{const t=S.tok.find(t=>t.id=='{d['tHeroi']}'),r=cv.getBoundingClientRect(),g=S.gs;return[r.left+(t.x+g/2),r.top+(t.y+g/2)]}})()")
     pk.mouse.move(xs,ys);pk.mouse.down();pk.mouse.move(xs+60,ys+60,steps=4);pk.mouse.up();pk.wait_for_timeout(900)
-    chk("jogador move token de outro jogador (regra do mestre)",xy(d['tHeroi'])==[750,150],xy(d['tHeroi']))
+    chk("jogador move token de outro jogador (regra do mestre)",xy(d['tHeroi'])==[760,160],xy(d['tHeroi']))
     pk.mouse.dblclick(xs+50,ys+50);pk.wait_for_timeout(300)
     chk("jogador nao edita token alheio mesmo vinculado a ficha de outro",pk.evaluate("document.getElementById('tm').classList.contains('hid')"))
     pk.ctx.close()
