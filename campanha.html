@@ -32,6 +32,7 @@ html,body{height:100%;margin:0;background:var(--tabua);color:var(--giz2);font:15
 #pag{flex:1;width:100%;height:100%;border:0;background:var(--tabua)}
 #veu{display:none}
 #casca.cutscene{display:block;position:fixed;inset:0;z-index:100}#casca.cutscene>#lado,#casca.cutscene #topo,#casca.cutscene>#veu{display:none!important}#casca.cutscene #principal{width:100%;height:100%}
+#casca.semhud{display:block}#casca.semhud>#lado,#casca.semhud #topo,#casca.semhud>#veu,#casca.semhud #vz-vid{display:none!important}#casca.semhud #principal{width:100%;height:100%}
 body.cutscene>*:not(#casca):not(audio):not(script){visibility:hidden!important}
 @media (max-width:760px){
   #casca{grid-template-columns:1fr}
@@ -96,9 +97,13 @@ function caminhoInicial(){
 function abrirPagina(p){if(!PERMITIDAS.test(p))return;$('#pag').src=p;fechaMenu()}
 /* cutscene na mesa (mesa-cutscene.js): o vídeo cobre a casca toda; a chamada continua */
 function cutscene(on){$('#casca').classList.toggle('cutscene',on);document.body.classList.toggle('cutscene',on)}
-addEventListener('message',e=>{if((e.origin!==location.origin&&location.protocol!=='file:')||e.source!==$('#pag').contentWindow||!e.data||e.data.tipo!=='openrpg-cutscene')return;cutscene(e.data.on===true)});
+addEventListener('message',e=>{if((e.origin!==location.origin&&location.protocol!=='file:')||e.source!==$('#pag').contentWindow||!e.data)return;
+  if(e.data.tipo==='openrpg-cutscene')cutscene(e.data.on===true);
+  else if(e.data.tipo==='openrpg-hud')semHud(e.data.esconde===true)});
+/* "Esconder menu" da mesa (mesa-hud.js): somem a lateral, o topo e os vídeos; a chamada continua */
+function semHud(on){fechaMenu();$('#casca').classList.toggle('semhud',on)}
 function aoCarregar(){
-  cutscene(false);
+  cutscene(false);semHud(false);
   let p='';try{const l=$('#pag').contentWindow.location;p=l.pathname.split('/').pop()+l.search+l.hash;
     // links que tentariam sair da casca (target=_top) ficam aqui dentro; página de fora não é seguida
     $('#pag').contentWindow.__naCasca=true}catch(e){}

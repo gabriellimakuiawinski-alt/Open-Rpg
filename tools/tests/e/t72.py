@@ -27,6 +27,15 @@ with sync_playwright() as p:
     chk("cutscene esconde a lateral e a mesa ocupa a tela",not pm.is_visible('#lado') and pm.locator('#pag').bounding_box()['width']>=1270)
     q_('false');pm.wait_for_timeout(300)
     chk("depois da cutscene a lateral volta",pm.is_visible('#lado'))
+    # esconder menu da mesa (28/12/2026): some a lateral também
+    qm=lambda js: pm.evaluate("j=>document.querySelector('#pag').contentWindow.eval(j)",js)
+    for _ in range(40):
+        if qm("!!window.HUD"): break
+        pm.wait_for_timeout(250)
+    qm("HUD.esconde()");pm.wait_for_timeout(400)
+    chk("Esconder menu esconde a lateral e a mesa ocupa a tela",not pm.is_visible('#lado') and pm.locator('#pag').bounding_box()['width']>=1270)
+    fr(pm).locator('#mx-hud').click();pm.wait_for_timeout(400)
+    chk("Mostrar menu devolve a lateral",pm.is_visible('#lado') and fr(pm).locator('#tb').is_visible())
     # novo canal fechado só com J
     pm.click('#novo');pm.fill('#cn','  Sala   dos <b>jogadores</b> ');pm.check('#cf')
     pm.check(f'#cp input[value="{U["J"]}"]');pm.click('#md .pri');pm.wait_for_timeout(600)
