@@ -13,11 +13,11 @@ def aplicar(b):
     b.rep("if(S.grid&&g*v.z>=5){", "if(S.grid&&NUCLEO.visivel('grade')&&g*v.z>=5){")
     b.rep("ordT().forEach(t=>{if(VIEW&&t.hid)return;", "ordT().forEach(t=>{if(VIEW&&t.hid)return;if(!NUCLEO.visivel('tokens'))return;")
     b.rep("if(S.fg.length){const L=CAM.f;", "if(S.fg.length&&(VIEW||!GER||NUCLEO.visivel('nevoa'))){const L=CAM.f;")
-    # travar: não seleciona
+    # travar: não seleciona. Quem foi tocado: mesa-toque.js (contorno da imagem, não o quadrado)
     b.rep("const t=ordT().reverse().find(t=>hit(RCT(t),p));",
-          "const t=NUCLEO.travada('tokens')||!NUCLEO.visivel('tokens')?null:ordT().reverse().find(t=>hit(RCT(t),p));")
+          "const t=NUCLEO.travada('tokens')||!NUCLEO.visivel('tokens')?null:TOQUE.token(p,e.pointerType);")
     b.rep("const m=GER?[...S.maps].reverse().find(m=>hit(mrect(m),p)):null;",
-          "const m=GER&&!NUCLEO.travada('mapas')&&NUCLEO.visivel('mapas')?[...S.maps].reverse().find(m=>hit(mrect(m),p)):null;")
+          "const m=GER&&!NUCLEO.travada('mapas')&&NUCLEO.visivel('mapas')?TOQUE.mapa(p,e.pointerType):null;")
     # grupos: quem arrasta um token avisa quanto ele andou
     b.rep("else if(drag.k=='tok'){sel.x=p.x-drag.dx;sel.y=p.y-drag.dy;sync()}",
           "else if(drag.k=='tok'){const ox=sel.x,oy=sel.y;sel.x=p.x-drag.dx;sel.y=p.y-drag.dy;NUCLEO.moveu(sel,sel.x-ox,sel.y-oy);sync()}")

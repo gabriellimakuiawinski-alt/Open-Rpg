@@ -24,7 +24,7 @@ ${ger?'':'<p class="m">Só o mestre e o admin usam as camadas.</p>'}`}
 let G=null; // grupo sendo montado
 const novoId=()=>'g'+Math.random().toString(36).slice(2,9);
 const membros=g=>S.tok.filter(t=>t.g===g);
-function tokEm(p){try{return ordT().reverse().find(t=>hit(RCT(t),p))}catch(e){return null}}
+function tokEm(p){try{return TOQUE.token(p)}catch(e){return null}}
 function opts(){const n=G?membros(G).length:0,grupos=new Set(S.tok.map(t=>t.g).filter(Boolean));
   return`<h5>Grupos de tokens</h5><p class="m">Toque nos tokens para pôr ou tirar do grupo. Arrastar um token do grupo leva os outros junto.</p>
 <p>Grupo atual: <b>${n}</b> token${n==1?'':'s'}</p>
