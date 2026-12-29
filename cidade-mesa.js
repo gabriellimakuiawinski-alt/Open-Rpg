@@ -10,7 +10,7 @@ const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.i
 const pausa=()=>new Promise(r=>setTimeout(r,0));
 
 /* =============== texturas pintadas (feitas uma vez) =============== */
-let TX=null;const VER='-v1';
+let TX=null;const VER='-v3';
 function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
 function tex(c,rep){const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;return t}
 const G=(v,a=1)=>`rgba(${v|0},${v|0},${v|0},${a})`;
@@ -114,9 +114,9 @@ async function texturas(prog){
 }
 
 /* =============== materiais com detalhe de perto =============== */
-const U={uOrg:{value:null},uAlt:{value:null},uAltR:{value:null},uAltH:{value:null},uMasc:{value:null},tGrama:{value:null},tTerra:{value:null},tBrita:{value:null}};
+const U={uOrg:{value:null},uAlt:{value:null},uAltR:{value:null},uAltH:{value:null},uMasc:{value:null},uSd:{value:null},uDir:{value:null},uTam:{value:null},tGrama:{value:null},tTerra:{value:null},tBrita:{value:null}};
 const COMUM=`
-uniform vec2 uOrg;uniform sampler2D uAlt;uniform vec4 uAltR;uniform vec2 uAltH;uniform sampler2D uMasc,tGrama,tTerra,tBrita;
+uniform vec2 uOrg;uniform sampler2D uAlt;uniform vec4 uAltR;uniform vec2 uAltH;uniform sampler2D uMasc,uSd,uDir,tGrama,tTerra,tBrita;uniform vec2 uTam;
 float h21(vec2 p){p=fract(p*vec2(.1234,.3711));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*57.31);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3+1.9)*.08;}
@@ -127,6 +127,27 @@ vec3 rep(sampler2D t,vec2 p){vec3 a=texture2D(t,p).rgb,b=texture2D(t,mat2(.8,.6,
 vec3 terraC(vec2 p){vec3 t=rep(tTerra,p/6.5);t=mix(vec3(dot(t,vec3(.4,.4,.2))),t,.72);return t*(.8+.5*fb(p*.22));}
 vec3 gramaC(vec2 p){vec3 g=rep(tGrama,p/5.6);float v=fb(p*.13+9.);g=mix(vec3(dot(g,vec3(.33))),g,.74);return g*mix(vec3(1.25,1.1,.8),vec3(.92,1.08,.84),v)*(.75+.55*fb(p*.4));}
 vec3 britaC(vec2 p){return rep(tBrita,p/4.2);}
+vec3 lajeC(vec2 w){float n=fb(w*.5+20.),f=vn(w*46.);vec2 s=w/vec2(4.3,3.7);vec2 id=floor(s),r=fract(s);float ht=h21(id);
+  vec3 c=vec3(.165,.16,.148)*(.72+.45*n)*(.86+.24*f)*(.86+.28*ht);vec2 e=min(r,1.-r)*vec2(4.3,3.7);float j=min(e.x,e.y)+.05*(vn(w*3.)-.5);
+  float ck=vor(w*.55+n*1.4);c=mix(c,vec3(.025),(1.-smoothstep(.003,.03,ck))*smoothstep(.35,.55,ht+n*.4)*.85);c*=.45+.55*smoothstep(.015,.06,j);
+  float mt=(1.-smoothstep(.0,.16,min(j,ck*1.4)))*smoothstep(.46,.62,fb(w*.35+15.));c=mix(c,gramaC(w)*1.15,mt*.95);
+  c*=1.-.35*smoothstep(.58,.75,fb(w*.3+70.));return c;}
+vec3 asfaltoC(vec2 w,float bd){float n=fb(w*.5+20.),n2=fb(w*2.1+5.),f=vn(w*46.);
+   vec3 col=vec3(.098,.097,.098)*(.72+.5*n)*(.82+.36*f);col+=vec3(.05)*step(.93,vn(w*63.));
+   vec2 ri=floor(w/6.4),rf=(fract(w/6.4)-.5)*6.4;float rh=h21(ri+2.7);vec2 rt=vec2(.7+2.1*h21(ri+8.1),.5+1.3*h21(ri+4.3)),ro=(vec2(h21(ri+1.3),h21(ri+6.6))-.5)*(6.4-2.*rt);rf-=ro;rf+=(vec2(vn(w*1.7),vn(w*1.7+50.))-.5)*.16;float rd=max(abs(rf.x)-rt.x,abs(rf.y)-rt.y);
+   if(rh>.62){col=mix(col,vec3(.056,.055,.057)*(.75+.5*f)*(.8+.4*n),(1.-smoothstep(-.02,.02,rd))*.72);col*=1.-.4*(1.-smoothstep(.02,.07,abs(rd)));}
+   vec2 q=w+vec2(fb(w*1.7),fb(w*1.7+31.))*1.1;float ck=vor(q*.42),cm=smoothstep(.4,.62,fb(w*.19+3.));
+   float fi=(1.-smoothstep(.004,.026,ck))*smoothstep(.3,.6,cm+.25);float ck2=(1.-smoothstep(.0,.05,vor(q*1.9)))*smoothstep(.62,.75,cm+n*.25);
+   col=mix(col,vec3(.012,.011,.01),max(fi,ck2*.8)*.9);
+   col=mix(col,gramaC(w)*1.1,(1.-smoothstep(.0,.075,ck))*smoothstep(.6,.72,fb(w*.45+60.))*.85);
+   float bu=smoothstep(.765,.79,fb(w*.62+90.)+n2*.06);float ab=smoothstep(.725,.765,fb(w*.62+90.)+n2*.06)-bu;col=mix(col,col*.45,ab);col=mix(col,terraC(w)*.72,bu);
+   float po=smoothstep(.95,.0,bd/(.35+1.1*n))*(.4+.6*n2);col=mix(col,terraC(w)*.95,po*.75);return col;}
+vec3 pedraC(vec2 w){ // calçamento em leques
+   vec2 g=w/vec2(1.5,.75);g.x+=.5*mod(floor(g.y),2.);vec2 c=fract(g)-vec2(.5,0.);vec2 p=c*vec2(1.5,.75);float r=length(p);if(r>.8){r=.8;}
+   float an=atan(p.x,p.y+.001),k=floor(r/.125),ar=max(.09,(k+.5)*.125);float sa=an*ar/.13;vec2 id=vec2(floor(sa)+floor(g.x)*17.,k+floor(g.y)*23.);vec2 q=vec2(fract(sa)-.5,fract(r/.125)-.5);
+   float ht=h21(id),n=fb(w*.5),e=length(max(abs(q)-.26,0.))/.22;vec3 col=mix(vec3(.23,.21,.185),vec3(.27,.25,.235),h21(id+3.))*(.55+.7*ht)*(.75+.45*n);
+   col*=1.14-1.3*dot(q,q);col*=1.-smoothstep(.5,1.05,e)*.8;float mt=smoothstep(.55,1.,e)*smoothstep(.5,.66,fb(w*.8+12.));col=mix(col,gramaC(w)*.95,mt*.8);
+   float bu=smoothstep(.7,.74,fb(w*.5+77.));col=mix(col,terraC(w)*.8,bu);col*=1.-.3*smoothstep(.55,.75,fb(w*.25+7.));return col;}
 `;
 function mat(chave,corpo,o={},frente=''){
   const m=new T.MeshStandardMaterial({roughness:.95,metalness:0,vertexColors:o.vc!==false,...(o.mat||{})});
@@ -134,87 +155,112 @@ function mat(chave,corpo,o={},frente=''){
     sh.vertexShader=(o.vh||'')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.v||''));
     sh.fragmentShader=(o.vf||'')+sh.fragmentShader.replace('void main() {',COMUM+frente+'\nvoid main() {').replace('#include <color_fragment>',`#include <color_fragment>
 {vec2 w=vFXW.xz-uOrg;vec3 col=diffuseColor.rgb;float ao=1.;${corpo}
-diffuseColor.rgb=max(col,vec3(0.))*ao;}`)};
+diffuseColor.rgb=max(col,vec3(0.))*ao;}`);
+    if(o.uv)sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n'+o.uv);
+    if(o.plano)sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')};
   m.customProgramCacheKey=()=>'area-'+chave+VER;return m;
 }
 const CHAO=`
- vec4 mk=texture2D(uMasc,(vFXW.xz-uAltR.xy)/uAltR.zw);
+ vec2 um=(vFXW.xz-uAltR.xy)/uAltR.zw;vec4 mk=texture2D(uMasc,um),sd=texture2D(uSd,um);
  float n=fb(w*.55),f=vn(w*7.);
  vec3 gr=gramaC(w),te=terraC(w),br=britaC(w);
  float lg=dot(gr,vec3(.33));
  float d=clamp(mk.g+(n-.5)*1.1,0.,1.);d=smoothstep(.36,.62,d+(f-.5)*.22-lg*.35);
  float b=smoothstep(.45,.7,mk.b+(fb(w*.9+40.)-.5)*1.2+(f-.5)*.2);
  col=mix(gr,te*.92,d);col=mix(col,br*mix(vec3(1.),vec3(.95,.86,.72),n),b*.85);
+ if(mk.r>.02){vec2 pl=w/vec2(4.3,3.7),ip=floor(pl),fp=fract(pl);float ha=fb(ip*.17+3.)*1.02+h21(ip+4.4)*.13-.02;float tem=step(ha,mk.r);vec2 bd=(.5-abs(fp-.5))*vec2(4.3,3.7);float me=min(bd.x,bd.y);
+   vec2 vz=bd.x<bd.y?vec2(sign(fp.x-.5),0.):vec2(0.,sign(fp.y-.5));vec2 iv=ip+vz;float tv=step(fb(iv*.17+3.)*1.02+h21(iv+4.4)*.13-.02,mk.r);
+   float qu=tem>.5?(tv>.5?1.:me-1.1*fb(w*.7+8.)-.16*vn(w*5.)+.3):-1.;float lj=smoothstep(0.,.05,qu);col*=1.-.5*(1.-lj)*smoothstep(-.9,.0,qu)*tem;if(lj>0.)col=mix(col,lajeC(w)*(tv>.5?1.:.8+.2*smoothstep(.0,.25,qu)),lj);
+   d*=1.-lj;}
  col=mix(col,vec3(.52,.43,.29)*(.75+.35*n+.12*f),mk.a);
- float um=smoothstep(.62,.8,fb(w*.21+70.));col*=1.-.32*um*d;
+ float es=sd.a+1.5*(fb(w*.42+61.)-.42)+.5*(f-.5);float et=1.-smoothstep(-.55,.25,es);if(et>0.){vec3 t2=mix(te,vec3(dot(te,vec3(.33))),.25)*1.5;t2=mix(t2,br,.35*smoothstep(.5,.7,fb(w*1.3+8.)));col=mix(col,t2,et);}
+ float um2=smoothstep(.62,.8,fb(w*.21+70.));col*=1.-.32*um2*max(d,et);
+ float bor=min(sd.g,sd.b);col*=.62+.38*smoothstep(-.05,.5,bor);
  col*=1.28;ao=oclusao(vFXW);`;
-const RUA=`
- float x=vUvR.x,L=vUvR.y,W=vRua.x,cz=vRua.y,k=vRua.z;float ac=(x-.5)*W,bd=W*.5-abs(ac);
- float n=fb(w*.5+20.),n2=fb(w*2.1+5.),f=vn(w*46.);
- if(k<.5){ // asfalto
-   col=vec3(.098,.097,.098)*(.72+.5*n)*(.82+.36*f);col+=vec3(.05)*step(.93,vn(w*63.));
-   vec2 ri=floor(w/6.4),rf=(fract(w/6.4)-.5)*6.4;float rh=h21(ri+2.7);vec2 rt=vec2(.7+2.1*h21(ri+8.1),.5+1.3*h21(ri+4.3)),ro=(vec2(h21(ri+1.3),h21(ri+6.6))-.5)*(6.4-2.*rt);rf-=ro;rf+=(vec2(vn(w*1.7),vn(w*1.7+50.))-.5)*.16;float rd=max(abs(rf.x)-rt.x,abs(rf.y)-rt.y);
-   if(rh>.62){col=mix(col,vec3(.056,.055,.057)*(.75+.5*f)*(.8+.4*n),(1.-smoothstep(-.02,.02,rd))*.72);col*=1.-.4*(1.-smoothstep(.02,.07,abs(rd)));}
-   float tr=smoothstep(.42,0.,abs(abs(ac)-W*.25)-.35);col*=1.-.17*tr;
-   vec2 q=w+vec2(fb(w*1.7),fb(w*1.7+31.))*1.1;float ck=vor(q*.42),cm=smoothstep(.4,.62,fb(w*.19+3.));
-   float fi=(1.-smoothstep(.004,.026,ck))*smoothstep(.3,.6,cm+.25);float ck2=(1.-smoothstep(.0,.05,vor(q*1.9)))*smoothstep(.62,.75,cm+n*.25);
-   float gasto=smoothstep(.3,.72,fb(w*1.35+11.)*.75+f*.25);
-   float ln=0.;if(W>5.){ln=max(ln,(1.-smoothstep(.055,.075,abs(bd-.42)))*.8);if(W<18.){float ds=step(fract(L/6.),.52);ln=max(ln,(1.-smoothstep(.06,.08,abs(ac)))*ds*1.);}}
-   vec3 tinta=abs(ac)<.6?vec3(.62,.44,.1):vec3(.56,.55,.5);col=mix(col,tinta*(.8+.3*f),ln*gasto*.8*(1.-cz));
-   col=mix(col,vec3(.012,.011,.01),max(fi,ck2*.8)*.9);
-   vec3 mv=gramaC(w)*1.1;col=mix(col,mv,fi*smoothstep(.55,.7,fb(w*.8+60.))*.0+(1.-smoothstep(.0,.075,ck))*smoothstep(.6,.72,fb(w*.45+60.))*.85);
-   float bu=smoothstep(.765,.79,fb(w*.62+90.)+n2*.06);float ab=smoothstep(.725,.765,fb(w*.62+90.)+n2*.06)-bu;col=mix(col,col*.45,ab);col=mix(col,terraC(w)*.72,bu);
-   float po=smoothstep(.95,.0,bd/(.35+1.1*n))*(.4+.6*n2);col=mix(col,terraC(w)*.95,po*.75*(1.-cz));
- }else if(k<1.5){ // calçada
-   float lo=(W*.5-abs(ac)),V=W*.5-3.;float g=abs(ac)-V; // g: metros para fora do meio-fio
-   vec2 s=vec2(L/1.15,g/.98);vec2 id=floor(s),r=fract(s);float ht=h21(id+vec2(step(0.,ac)*40.,3.));
+/* quadras, praças de esporte e hortas pintadas do mapa: ganham gasto, rachadura e mato */
+const PISO=`
+ float n=fb(w*.5+20.),f=vn(w*46.),v=step(col.r,col.g);col*=(.7+.45*n)*(.8+.3*f);
+ float ck=vor(w*.5+n);col*=1.-.7*(1.-smoothstep(.003,.03,ck))*(1.-v);float g=smoothstep(.6,.66,fb(w*.5+44.)+.12*vn(w*4.)-.06);col=mix(col,mix(terraC(w),gramaC(w)*1.2,step(.5,vn(w*.7))),g*.85);
+ col=mix(col,gramaC(w)*1.2*(.7+col.g*1.5),v*.55);col*=1.1;ao=oclusao(vFXW);`;
+/* tudo que é pavimentado, numa camada só: o desenho vem das distâncias (uSd: asfalto, calçada, pedra, terra) */
+const PAV=`
+ vec2 um=(vFXW.xz-uAltR.xy)/uAltR.zw;vec4 sd=texture2D(uSd,um);vec2 tc=floor(um*uTam)+.5;vec4 di=texture2D(uDir,tc/uTam);
+ float L=di.r+dot((um*uTam-tc)/uTam*uAltR.zw,di.gb);float n=fb(w*.5+20.),n2=fb(w*2.1+5.),f=vn(w*46.);
+ if(sd.r<0.){col=asfaltoC(w,-sd.r);col*=.72+.28*smoothstep(0.,.22,-sd.r);}
+ else if(sd.g<0.){
+   float g=sd.r,lo=-sd.g;vec2 s=vec2(L/1.15,(g-.3)/.9);vec2 id=floor(s),r=fract(s);float ht=h21(id+vec2(di.g*7.,3.));
    col=vec3(.27,.26,.24)*(.78+.34*ht)*(.8+.3*n)*(.9+.2*f);
-   vec2 e=min(r,1.-r)*vec2(1.15,.98);float j=min(e.x,e.y);col*=.42+.58*smoothstep(.008,.035,j);col*=1.+.16*(1.-smoothstep(.03,.07,min(r.x*1.15,r.y*.98)));
+   vec2 e=min(r,1.-r)*vec2(1.15,.9);float j=min(e.x,e.y);col*=.42+.58*smoothstep(.008,.035,j);col*=1.+.16*(1.-smoothstep(.03,.07,min(r.x*1.15,r.y*.9)));
    float ck=vor(w*1.1+n2);col=mix(col,vec3(.03),(1.-smoothstep(.0,.03,ck))*step(.68,ht)*.8);
-   float falta=step(.93,h21(id+vec2(7.,step(0.,ac)*11.)));col=mix(col,terraC(w)*.85,falta*smoothstep(.02,.07,j));
+   float falta=step(.955,h21(id+vec2(7.,di.b*11.)))*step(.45,fb(w*.12+5.));col=mix(col,terraC(w)*.85,falta*smoothstep(.02,.07,j));
    float mt=(1.-smoothstep(.0,.1,j))*smoothstep(.5,.66,fb(w*.6+15.));col=mix(col,gramaC(w)*1.1,mt*.9);
-   if(g<.34){float t=L/1.;float jj=min(fract(t),1.-fract(t));col=vec3(.36,.35,.32)*(.8+.3*h21(vec2(floor(t),step(0.,ac))))*(.85+.25*f);col*=.4+.6*smoothstep(.0,.03,jj);col*=g<.06?1.3:1.;col*=g>.3?.5:1.;}
-   float su=smoothstep(.6,.0,lo)*n2;col=mix(col,mix(terraC(w),gramaC(w),step(.5,n)),su*.9);
-   if(lo<.14*vn(vec2(L*2.3,step(0.,ac)*9.))+.02)discard;
- }else if(k<2.5){ // terra batida
-   float ir=bd-1.1*fb(vec2(L*.35,step(0.,ac)*13.))-.35*vn(w*2.3);if(ir<0.)discard;
-   col=terraC(w)*1.12;float su=exp(-pow((abs(ac)-W*.17)/.34,2.));col*=1.-.34*su*(.6+.5*n2);
-   float mt=smoothstep(.55,.72,fb(w*.7+15.)+exp(-ac*ac*3.)*.16+smoothstep(1.4,.0,ir)*.35);col=mix(col,gramaC(w)*1.2,mt*(1.-su));
- }else if(k<3.5){ // pedra
-   vec2 s=vec2(L/.24,x*W/.2);s.x+=.5*mod(floor(s.y),2.);vec2 id=floor(s),r=fract(s)-.5;float ht=h21(id);float e=length(max(abs(r)-.27,0.))/.2;
-   col=vec3(.25,.225,.195)*(.55+.75*ht)*(.8+.35*n);col*=1.12-.35*dot(r,r)*4.;col*=1.-smoothstep(.55,1.05,e)*.85;float mt=smoothstep(.7,1.,e)*smoothstep(.5,.65,n2);col=mix(col,gramaC(w)*.9,mt*.7);
- }else{ // brita com dormentes
-   col=britaC(w)*.95;float t=abs(fract(L/.62)-.5)*.62;if(abs(ac)<1.35&&t<.13){float gv=vn(vec2(ac*2.5,L*55.));col=vec3(.13,.09,.06)*(.55+.8*gv);col*=smoothstep(.13,.1,t)*.5+.5;}
- }
+   if(g<.3){float t=L;float jj=min(fract(t),1.-fract(t));col=vec3(.38,.37,.34)*(.8+.3*h21(vec2(floor(t),floor(di.g*9.))))*(.85+.25*f);col*=.45+.55*smoothstep(.0,.025,jj);col*=g<.05?1.25:1.;col*=g>.265?.5:1.;}
+   float su=smoothstep(.7,.0,lo)*n2;col=mix(col,mix(terraC(w),gramaC(w),step(.5,n)),su*.9);
+   if(lo<.2*vn(w*2.3)*step(.4,g))discard;
+ }else{float p=sd.b+.5*(vn(w*2.1)-.5)+.6*(fb(w*.7+3.)-.45);if(p>0.)discard;col=pedraC(w);col*=.6+.4*smoothstep(0.,.35,-p);}
  col*=1.12;ao=oclusao(vFXW);`;
+/* pinturas e marcas por cima do piso: k 0 rua, 1 estrada, 2 avenida, 3 sulcos da terra, 4 faixa de pedestre, 5 vaga, 6 linha de parada */
+const LINHA=`
+ float x=vUvR.x,L=vUvR.y,W=vRua.x,k=vRua.z;float ac=(x-.5)*W,aa=abs(ac),bd=W*.5-aa;vec2 um=(vFXW.xz-uAltR.xy)/uAltR.zw;vec4 sd=texture2D(uSd,um);
+ float s2=texture2D(uDir,um).a;float livre=smoothstep(.6,1.4,s2);float f=vn(w*46.),n=fb(w*.5+20.);
+ float gasto=smoothstep(.3,.72,fb(w*1.35+11.)*.75+f*.25);float al=0.;col=vec3(.5,.49,.45)*(.8+.3*f);
+ if(k<1.5){float bo=1.-smoothstep(.05,.075,abs(bd-.45));float ds;if(k<.5)ds=(1.-smoothstep(.06,.085,aa))*step(fract(L/6.),.5);else ds=1.-smoothstep(.045,.07,abs(aa-.14));
+   if(ds>0.)col=vec3(.6,.42,.09)*(.8+.3*f);al=max(bo*.75,ds)*gasto*.85*livre;}
+ else if(k<2.5){float m=aa-2.;float bo=max(1.-smoothstep(.05,.075,abs(bd-.6)),1.-smoothstep(.05,.075,abs(aa-2.55)));float ds=(1.-smoothstep(.06,.085,abs(aa-7.4)))*step(fract(L/7.),.45);al=max(bo*.8,ds)*gasto*.85*livre;
+   float fim=min(-m,s2-2.2);if(fim>0.){al=1.;if(fim<.34){float jj=min(fract(L),1.-fract(L));col=vec3(.38,.37,.34)*(.8+.3*h21(vec2(floor(L),2.)))*(.85+.25*f);col*=.45+.55*smoothstep(.0,.025,jj);col*=fim<.05?1.2:1.;col*=fim>.29?.45:1.;}
+     else{col=mix(gramaC(w)*1.35,terraC(w)*1.2,smoothstep(.5,.62,fb(w*.8+5.)));col*=.7+.3*smoothstep(.34,.8,fim);}}}
+ else if(k<3.5){float su=exp(-pow((aa-.85-.12*(vn(vec2(L*.4,3.))-.5))/.27,2.));col=vec3(.03,.022,.014);al=su*(.3+.3*n);float ma=exp(-ac*ac*3.5)*smoothstep(.45,.62,fb(w*.8+15.));if(ma>al){col=gramaC(w)*1.4;al=ma;}al*=smoothstep(.0,.8,min(sd.r,sd.g));}
+ else if(k<4.5){float b=step(fract(ac/.95),.52);al=b*gasto*.92*step(0.,-sd.r);col*=1.08;}
+ else if(k<5.5){al=gasto*.8;}
+ else{al=gasto*.8*step(.1,ac)*livre;}
+ if(al<.01)discard;diffuseColor.a=al;col*=1.12;ao=oclusao(vFXW);`;
+/* leito de trilho: brita solta na borda e dormentes */
+const TRILHOS=`
+ float x=vUvR.x,L=vUvR.y,W=vRua.x;float ac=(x-.5)*W,aa=abs(ac),bd=W*.5-aa;if(bd-1.3*fb(w*1.1)-.25*vn(w*6.)<-.25)discard;float n=fb(w*.5+20.);
+ col=britaC(w)*(.8+.5*n);col=mix(col,col*vec3(1.05,.8,.62)*.8,smoothstep(1.4,.6,aa));
+ float id=floor(L/.62),t=abs(fract(L/.62)-.5)*.62,tx=.03*(h21(vec2(id,2.))-.5);float dorm=step(aa,1.32+tx)*step(t,.125);
+ if(dorm>.5&&h21(vec2(id,9.))>.05){float gv=vn(vec2(ac*2.5+id*7.,L*60.));col=vec3(.15,.105,.07)*(.5+.8*gv)*(.7+.5*h21(vec2(id,4.)));col*=.5+.5*smoothstep(.125,.09,t);if(abs(aa-.75)<.17)col*=.6;}
+ else if(aa<1.6)col*=.6+.4*smoothstep(.125,.24,t);
+ float mt=smoothstep(.6,.74,fb(w*.8+15.)+smoothstep(1.2,0.,bd)*.12);col=mix(col,gramaC(w)*1.25,mt);col*=1.15;ao=oclusao(vFXW);`;
+const AGUA=`
+ vec2 um=(vFXW.xz-uAltR.xy)/uAltR.zw;float cs=min(texture2D(uSd,um).g,texture2D(uSd,um).r);float g=clamp(-texture2D(uMasc,um).r,0.,1.);
+ vec2 q=w+vec2(fb(w*.3),fb(w*.3+9.))*3.;float n=fb(w*.09);
+ float o1=abs(fb(q*vec2(.55,1.5))-.5),o2=abs(fb(q*vec2(1.7,4.1)+9.)-.5);
+ col=mix(vec3(.022,.042,.046),vec3(.045,.075,.072),n);col+=vec3(.07,.1,.1)*(1.-smoothstep(.0,.035,o1))*.4*smoothstep(.35,.6,fb(w*.15+3.));col+=vec3(.08,.1,.1)*(1.-smoothstep(.0,.03,o2))*.3;
+ col=mix(col,vec3(.09,.085,.045)*(.7+.6*vn(w*9.)),smoothstep(.7,.76,fb(w*.35+22.))*.6);
+ col*=1.-.55*smoothstep(4.5,.0,cs-0.);`;
 /* caixas: parede, chapa, madeira, contêiner, laje... aK: 0 concreto 1 madeira 2 chapa 3 contêiner 4 laje 5 vidro 6 terra 7 lona */
 const CAIXA=`
  vec2 q=vP.xz,hs=vS.xz*.5;float ex=hs.x-abs(q.x),ez=hs.y-abs(q.y),e=min(ex,ez);float k=vS.w;bool cx=vS.x>vS.z;float L=cx?q.x:q.y,A=cx?q.y:q.x,hA=min(hs.x,hs.y);
  float topo=step(.45,vFXN.y);vec2 pp=mix(vec2(L+vP.y*.3,vP.y*2.),q,topo);vec2 sw=w+vS.xz;
  float n=fb(sw*.9),n2=fb(sw*5.),f=vn(sw*42.);
- if(k<.5){col*=(.74+.34*n)*(.86+.24*f);col=mix(col,col*.5,smoothstep(.58,.8,n2)*.45);if(hA>.5){float ck=vor(sw*.8+n);col*=1.-.65*(1.-smoothstep(0.,.02,ck))*smoothstep(.5,.6,n);}}
+ if(k<.5){col=min(col,vec3(.5,.49,.47));col*=(.74+.34*n)*(.86+.24*f);col=mix(col,col*.5,smoothstep(.58,.8,n2)*.45);if(hA>.5){float ck=vor(sw*.8+n);col*=1.-.65*(1.-smoothstep(0.,.02,ck))*smoothstep(.5,.6,n);}}
  else if(k<1.5){float bw=hA>.5?.2:.13;float id=floor(A/bw),r=fract(A/bw);float h=h21(vec2(id,vS.x*7.));float gv=vn(vec2(L*2.2+id*9.,A*70.))*.6+vn(vec2(L*7.,A*150.))*.4;col*=(.68+.5*h)*(.68+.6*gv);float j=min(r,1.-r)*bw;col*=.3+.7*smoothstep(.0,.014,j);float pt=length(vec2(min(ex,ez)-.07,(r-.5)*bw));if(e<.12)col*=.6+.4*smoothstep(.007,.012,pt);}
  else if(k<3.5){float per=k>2.5?.29:.15;float c=sin(L/per*6.283);if(hA>.35)col*=.82+.24*smoothstep(-.5,.5,c);col*=.8+.3*n;
    float rs=smoothstep(.5,.66,n*.72+n2*.3+(1.-smoothstep(0.,.3,e))*.12);col=mix(col,vec3(.2,.085,.035)*(.5+.9*n2),rs*.8);col*=.88+.2*f;
    if(k>2.5){float mo=smoothstep(.13,.1,e);col=mix(col,col*.72+.01,mo);col*=1.+.35*(smoothstep(.16,.13,e)-mo);if(ex<.2&&ez<.2)col=vec3(.07);float ag=smoothstep(.55,.72,fb(sw*.5+8.));col*=1.-.3*ag;}}
- else if(k<4.5){float pr=step(e,.32);vec3 l=vec3(.2,.195,.185)*(.6+.6*n)*(.85+.25*f);vec2 m=fract(sw/vec2(2.2,9.));float jt=min(m.x,1.-m.x)*2.2;l*=.7+.3*smoothstep(.0,.03,jt);l=mix(l,vec3(.05,.05,.052),smoothstep(.6,.7,fb(sw*.28+4.))*.6);l=mix(l,gramaC(sw)*.8,smoothstep(.62,.74,fb(sw*.6+33.))*.8);l=mix(l,britaC(sw)*.8,smoothstep(.55,.75,n2)*.3);
+ else if(k<4.5){float pr=step(e,.32);vec3 l=vec3(.17,.166,.158)*(.6+.6*n)*(.85+.25*f);vec2 m=fract(sw/vec2(2.2,9.));float jt=min(m.x,1.-m.x)*2.2;l*=.7+.3*smoothstep(.0,.03,jt);l=mix(l,vec3(.05,.05,.052),smoothstep(.6,.7,fb(sw*.28+4.))*.6);l=mix(l,gramaC(sw)*.8,smoothstep(.62,.74,fb(sw*.6+33.))*.8);l=mix(l,britaC(sw)*.8,smoothstep(.55,.75,n2)*.3);
    col=mix(l,col*.75*(.8+.3*f),pr);col*=e>.32&&e<.6?mix(.45,1.,(e-.32)/.28):1.;col=mix(vec3(dot(col,vec3(.33)))*.9,col,.8);}
  else if(k<5.5){vec2 m=fract(q/vec2(.5,.45));float j=min(min(m.x,1.-m.x),min(m.y,1.-m.y));col=mix(vec3(.3,.33,.36),col*(.8+.4*n),smoothstep(.02,.05,j));}
  else if(k<6.5){col=terraC(sw)*.62*(.8+.4*n);if(e<.09)col=vec3(.16,.11,.07)*(.7+.5*vn(vec2(L*3.,A*60.)));}
- else{col*=.8+.35*sin(L*2.6+n*7.)*.35+.2*n;col*=.9+.14*f;}
+ else if(k<7.5){col*=.8+.35*sin(L*2.6+n*7.)*.35+.2*n;col*=.9+.14*f;}
+ else{float cr=e-.3*min(hA,.6)*vn(sw*3.1+vS.x*9.)-.08*vn(sw*11.);if(topo>.5&&cr<0.)discard;col*=(.62+.5*n)*(.8+.35*f);float ck=vor(sw*1.6+vS.z*5.);col*=1.-.6*(1.-smoothstep(0.,.04,ck));col=mix(col,terraC(sw),.35*smoothstep(.5,.7,n2));col*=.75+.35*smoothstep(0.,.1,cr);}
  float qn=smoothstep(.05,.012,e)*step(.08,hA)*topo;float lu=(ex<ez?-sign(q.x):-sign(q.y));col*=1.+qn*(lu>0.?.4:-.25);
  col*=mix(.62,1.,topo);ao=oclusao(vFXW+vec3(0.,.02,0.));`;
 const TELHA=`
  vec2 nn=normalize(vFXN.xz+vec2(1e-4));float s=dot(w,nn),t=dot(w,vec2(-nn.y,nn.x));float n=fb(w*.7),n2=fb(w*4.),f=vn(w*38.);float g=vS.w;
  if(length(vFXN.xz)<.05){col*=.8+.3*n;}
- else if(g<.5){float r=s/.36;float id=floor(r),fr=fract(r);float c=t/.24+.5*mod(id,2.);float ic=floor(c),fc=fract(c)-.5;float h=h21(vec2(ic,id));
+ else if(g>1.5&&abs(vP.z)<.15){float c=fract(vP.x/.42),h=h21(vec2(floor(vP.x/.42),3.));col*=(.7+.5*h)*(1.25-abs(vP.z)*4.);col*=.5+.5*smoothstep(.0,.14,c);}
+ else if(g<.5||g>1.5){float r=s/.36;float id=floor(r),fr=fract(r);float c=t/.24+.5*mod(id,2.);float ic=floor(c),fc=fract(c)-.5;float h=h21(vec2(ic,id));
    col*=(.62+.62*h)*(.75+.35*n);col*=1.18-.7*fc*fc*3.;col*=.45+.55*smoothstep(.0,.2,1.-fr);col*=.9+.2*f;
-   float falta=step(.965,h21(vec2(ic,id)+5.5));col=mix(col,vec3(.05,.035,.025),falta);col=mix(col,gramaC(w)*.7,smoothstep(.6,.75,fb(w*.8+44.))*.6);}
+   col=mix(vec3(dot(col,vec3(.4,.4,.2))),col,.74);float falta=step(.965,h21(vec2(ic,id)+5.5));col=mix(col,vec3(.05,.035,.025),falta);col=mix(col,gramaC(w)*.7,smoothstep(.6,.75,fb(w*.8+44.))*.6);}
  else{float d=sin(t*3.1+n*6.)*.5+sin(s*2.3+n2*4.)*.25;col*=.88+.22*d;col*=.8+.3*n;col=mix(col,col*.5,smoothstep(.6,.78,n2)*.4);float cr=abs(fract(t/1.1)-.5);col*=1.-.25*smoothstep(.47,.5,cr);}
  ao=oclusao(vFXW+vec3(0.,.05,0.));`;
 const CIL=`
  float n=fb(w*1.1),n2=fb(w*5.),f=vn(w*40.);float r=length(vP.xz)/max(.01,vS.x);float topo=step(.45,vFXN.y);col*=(.72+.36*n)*(.86+.22*f);
  float rs=smoothstep(.55,.72,n*.7+n2*.35);col=mix(col,vec3(.18,.08,.035)*(.6+.8*n2),rs*.6);if(topo>.5){float an=smoothstep(.8,.84,r)-smoothstep(.93,.97,r);col*=1.+.35*an;col*=r>.74&&r<.8?.55:1.;}
+
+ if(vS.w>.5){float an=atan(vP.x,vP.z)/6.283*8.;float sg=floor(an),fr=abs(fract(an)-.5);col*=mod(sg,2.)<.5?1.12:.8;col*=1.-.4*smoothstep(.44,.5,fr);col*=1.-.25*smoothstep(.9,1.,length(vP.xz)/vS.x);}
  ao=oclusao(vFXW+vec3(0.,.02,0.));`;
 let MT=null;
 function materiais(){
@@ -222,13 +268,60 @@ function materiais(){
   const iv={vh:'attribute vec4 aS;varying vec4 vS;varying vec3 vP;\n',vf:'varying vec4 vS;varying vec3 vP;\n',v:'vS=aS;vP=position*aS.xyz;'};
   const rv={vh:'attribute vec3 aRua;attribute vec2 aUv;varying vec3 vRua;varying vec2 vUvR;\n',vf:'varying vec3 vRua;varying vec2 vUvR;\n',v:'vRua=aRua;vUvR=aUv;'};
   const px=(t,o)=>new T.MeshStandardMaterial({map:t,roughness:.95,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide,shadowSide:T.DoubleSide,...o});
-  return MT={chao:mat('chao',CHAO,{vc:false}),rua:mat('rua',RUA,{...rv,vc:false,mat:{side:T.DoubleSide}}),caixa:mat('caixa',CAIXA,iv),telha:mat('telha',TELHA,iv),cil:mat('cil',CIL,iv),
-    agua:new T.MeshStandardMaterial({color:0x2c4750,roughness:.25,metalness:.2}),
+  return MT={chao:mat('chao',CHAO,{vc:false}),pav:mat('pav',PAV,{plano:1,vc:false,mat:{side:T.DoubleSide}}),linha:mat('linha',LINHA,{plano:1,...rv,vc:false,mat:{side:T.DoubleSide,transparent:true,depthWrite:false}}),trilho:mat('trilho',TRILHOS,{plano:1,...rv,vc:false,mat:{side:T.DoubleSide}}),caixa:mat('caixa',CAIXA,iv),telha:mat('telha',TELHA,iv),cil:mat('cil',CIL,iv),
+    trilhoFerro:new T.MeshStandardMaterial({color:0x625a52,roughness:.5,metalness:0,side:T.DoubleSide}),piso:mat('piso',PISO,{vc:false,plano:1,vh:'attribute vec2 aOffset;\n',uv:'vMapUv=vMapUv*.2421875+aOffset+.00390625;',mat:{map:C.scene.children.find(o=>o.name==='pisos')?.material.map||null}}),agua:mat('agua',AGUA,{vc:false,mat:{roughness:.35}}),
     copas:TX.copas.map(t=>px(t,{alphaTest:.35})),pinho:px(TX.pinho,{alphaTest:.35}),
     carro:Object.fromEntries(Object.entries(TX.carro).map(([k,t])=>[k,px(t,{alphaTest:.4,roughness:.55})])),
     miudo:(()=>{const m=px(TX.miudo,{});m.onBeforeCompile=sh=>{sh.vertexShader='attribute float aCel;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vMapUv*.25+vec2(mod(aCel,4.)*.25,.75-floor(aCel/4.)*.25);')};m.customProgramCacheKey=()=>'area-miudo';return m})(),
     altura:new T.ShaderMaterial({uniforms:{h:U.uAltH},vertexShader:'varying float y;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelMatrix*p;y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader:'uniform vec2 h;varying float y;void main(){float v=floor(clamp((y-h.x)/h.y,0.,1.)*65535.);float a=floor(v/256.);gl_FragColor=vec4(a/255.,(v-a*256.)/255.,0.,1.);}',side:T.DoubleSide})};
+}
+
+/* =============== detector de pisos: distância até a borda de cada tipo de piso, com esquinas arredondadas =============== */
+const HF=(()=>{const f=new Float32Array(1),u=new Uint32Array(f.buffer);return v=>{f[0]=v;const x=u[0],s=x>>>16&0x8000,e=(x>>>23&255)-112,m=x>>>13&0x3ff;return e<=0?s:e>=31?s|0x7bff:s|e<<10|m}})();
+const ASF={rua:1,estrada:1,av:1};
+function pisos(X0,Z0,X1,Z1){
+  const Q=4,W=Math.ceil((X1-X0)*Q),H=Math.ceil((Z1-Z0)*Q),N=W*H,novo=v=>new Float32Array(N).fill(v),lx=(X1-X0)/W,lz=(Z1-Z0)/H;
+  const asf=novo(99),cal=novo(99),ped=novo(99),ter=novo(99),s2=novo(99),bruto=novo(99),dono=new Int32Array(N).fill(-1),L=novo(0),DX=novo(1),DZ=novo(0),laje=[],tiras=[];
+  const dirs={asf:[novo(0),novo(0)],cal:[novo(0),novo(0)],ped:[novo(0),novo(0)],ter:[novo(0),novo(0)]};
+  const t=new Float32Array(N),tl=new Float32Array(N),tx=new Float32Array(N),tz=new Float32Array(N);
+  C.PISOS.forEach((p,ip)=>{
+    if(p.disco){const [cx,cz,r]=p.disco;if(cx+r<X0||cx-r>X1||cz+r<Z0||cz-r>Z1)return;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const d=Math.hypot(X0+(i+.5)*lx-cx,Z0+(j+.5)*lz-cz)-r,o=j*W+i;if(d<ped[o])ped[o]=d}return}
+    const P=p.pts,w=p.w/2,ext=w+9;let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;const seg=[];let ac=0;
+    for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b.x-a.x,b.z-a.z);if(l<1e-6)continue;if(Math.max(a.x,b.x)>X0-ext&&Math.min(a.x,b.x)<X1+ext&&Math.max(a.z,b.z)>Z0-ext&&Math.min(a.z,b.z)<Z1+ext)seg.push([a.x,a.z,(b.x-a.x)/l,(b.z-a.z)/l,l,ac,i===1,i===P.length-1]);ac+=l}
+    if(!seg.length)return;
+    if(p.k==='terra'&&p.w>60){laje.push([Math.min(P[0].x,P[P.length-1].x)-w,Math.min(P[0].z,P[P.length-1].z),Math.max(P[0].x,P[P.length-1].x)+w,Math.max(P[0].z,P[P.length-1].z)]);return}
+    tiras.push({...p,ip});
+    const g=ASF[p.k]?'asf':p.k==='calcada'?'cal':p.k==='pedra'?'ped':p.k==='terra'?'ter':null;if(!g)return;
+    t.fill(99);
+    for(const [ax,az,ux,uz,l,s0,ini,fim] of seg){const i0=Math.max(0,Math.floor((Math.min(ax,ax+ux*l)-ext-X0)/lx)),i1=Math.min(W-1,Math.ceil((Math.max(ax,ax+ux*l)+ext-X0)/lx)),j0=Math.max(0,Math.floor((Math.min(az,az+uz*l)-ext-Z0)/lz)),j1=Math.min(H-1,Math.ceil((Math.max(az,az+uz*l)+ext-Z0)/lz));
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=X0+(i+.5)*lx-ax,z=Z0+(j+.5)*lz-az,u=x*ux+z*uz,q=u<0?0:u>l?l:u,la=Math.abs(x*uz-z*ux);let d;
+        if(ini&&u<0)d=Math.max(la-w,-u);else if(fim&&u>l)d=Math.max(la-w,u-l);else d=Math.hypot(x-ux*q,z-uz*q)-w;
+        const o=j*W+i;if(d<t[o]){t[o]=d;tl[o]=s0+u;tx[o]=ux;tz[o]=uz}}}
+    const A={asf,cal,ped,ter}[g],[ex,ez]=dirs[g];
+    for(let o=0;o<N;o++){const d=t[o];if(d>=99)continue;const b=A[o];
+      if(g==='asf'){if(d<bruto[o]){s2[o]=Math.min(s2[o],bruto[o]);bruto[o]=d;dono[o]=ip;L[o]=tl[o];DX[o]=tx[o];DZ[o]=tz[o]}else s2[o]=Math.min(s2[o],d)}
+      if(b>=99){A[o]=d;ex[o]=tx[o];ez[o]=tz[o];continue}
+      const cr=Math.abs(ex[o]*tz[o]-ez[o]*tx[o]),k=(g==='ped'||g==='ter'?4:7)*cr*(cr>.3?1:0),h=k>0?Math.max(k-Math.abs(b-d),0)/k:0;A[o]=Math.min(b,d)-h*h*k/4;if(d<b){ex[o]=tx[o];ez[o]=tz[o]}}
+  });
+  const S=new Uint16Array(N*4),D=new Float32Array(N*4);
+  for(let o=0;o<N;o++){S[o*4]=HF(asf[o]);S[o*4+1]=HF(cal[o]);S[o*4+2]=HF(ped[o]);S[o*4+3]=HF(ter[o]);D[o*4]=L[o];D[o*4+1]=DX[o];D[o*4+2]=DZ[o];D[o*4+3]=s2[o]}
+  const ts=new T.DataTexture(S,W,H,T.RGBAFormat,1016);ts.magFilter=ts.minFilter=T.LinearFilter;ts.needsUpdate=true; // 1016 = meia precisão, 1015 = precisão cheia
+  const td=new T.DataTexture(D,W,H,T.RGBAFormat,1015);td.magFilter=td.minFilter=T.NearestFilter;td.needsUpdate=true;
+  const em=(x,z)=>{const i=Math.floor((x-X0)/lx),j=Math.floor((z-Z0)/lz);return i<0||j<0||i>=W||j>=H?-1:j*W+i};
+  return {ts,td,W,H,tiras,laje,le:(x,z)=>{const o=em(x,z);return o<0?null:{asf:asf[o],cal:cal[o],ped:ped[o],ter:ter[o],s2:s2[o]}}};
+}
+/* cruzamentos de ruas asfaltadas: onde duas tiras se cortam, e quais braços continuam */
+function cruzamentos(tiras,X0,Z0,X1,Z1){
+  const A=tiras.filter(t=>ASF[t.k]),R=[];
+  const anda=(P,i,f,s,d)=>{let r=d,k=i,a=P[i-1],b=P[i],l=Math.hypot(b.x-a.x,b.z-a.z),p=f*l;for(;;){const falta=s>0?l-p:p;if(r<=falta){const q=(p+s*r)/l;return {x:a.x+(b.x-a.x)*q,z:a.z+(b.z-a.z)*q,dx:(b.x-a.x)/l,dz:(b.z-a.z)/l}}r-=falta;k+=s;if(k<1||k>=P.length)return null;a=P[k-1];b=P[k];l=Math.hypot(b.x-a.x,b.z-a.z);if(l<1e-6)continue;p=s>0?0:l}};
+  for(let m=0;m<A.length;m++)for(let n=0;n<A.length;n++){if(m===n)continue;const P=A[m].pts,Q=A[n].pts;
+    for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.max(a.x,b.x)<X0-20||Math.min(a.x,b.x)>X1+20||Math.max(a.z,b.z)<Z0-20||Math.min(a.z,b.z)>Z1+20)continue;
+      for(let j=1;j<Q.length;j++){const c=Q[j-1],d=Q[j];if(Math.abs(c.x-a.x)>6||Math.abs(c.z-a.z)>6)continue;const rx=b.x-a.x,rz=b.z-a.z,sx=d.x-c.x,sz=d.z-c.z,det=rx*sz-rz*sx;if(Math.abs(det)<.8*Math.hypot(rx,rz)*Math.hypot(sx,sz)*.8)continue;
+        const u=((c.x-a.x)*sz-(c.z-a.z)*sx)/det,v=((c.x-a.x)*rz-(c.z-a.z)*rx)/det;const e=.35;if(u<-e||u>1+e||v<-e||v>1+e)continue;const uu=Math.max(0,Math.min(1,u)),x=a.x+rx*uu,z=a.z+rz*uu;
+        if(R.some(q=>q.m===m&&Math.hypot(q.x-x,q.z-z)<4))continue;R.push({m,x,z});const D=A[n].w/2+3.4;
+        for(const s of [-1,1]){const far=anda(P,i,uu,s,D+9),q=anda(P,i,uu,s,D);if(far&&q)R[R.length-1][s]={...q,w:A[m].w,k:A[m].k,s}}}}}
+  return R;
 }
 
 /* =============== monta a cena da área =============== */
@@ -237,13 +330,16 @@ const ehGente=(sx,sy,sz)=>(perto(sx,.55)&&perto(sz,.38))||(perto(sx,.5)&&perto(s
 function tipoCaixa(sx,sy,sz,c){
   if(Math.abs(sx-12.2)<.1&&Math.abs(sz-2.44)<.1)return 3;
   const [r,g,b]=c,mx=Math.max(r,g,b),mn=Math.min(r,g,b),ch=mx-mn,m=Math.min(sx,sz);
+  if(perto(sx,13)&&perto(sz,3.2))return 3;
   if(m>4.4&&sy>5.4)return 4;
+  if(sy<1.7&&m>.2&&m<3&&mx<.5&&ch<.12&&(perto(r,.27)&&perto(g,.26)||perto(r,.29)&&perto(g,.25)))return 8;
   if(mx<.24&&b>r*1.5&&b>=mx)return 5;
   if(perto(sx,4.5)&&perto(sz,1.1)||(mx<.3&&r>g&&g>b&&ch<.17&&perto(sy,.32)))return 6;
   if(r>g&&g>b&&ch>.07&&g/r>.6&&g/r<.9&&b/r<.72&&mx<.62)return 1;
   if(ch<.09)return m<.14&&mx<.5?2:0;
   return 2;
 }
+const sst=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
 function monta(a){
   const {x0,z0,w,h}=a,PAD=8,X0=x0-PAD,Z0=z0-PAD,X1=x0+w+PAD,Z1=z0+h+PAD,cx=x0+w/2,cz=z0+h/2,cena=new T.Scene(),desc=[];
   const M=MT,R=rng((Math.round(cx)*73856093^Math.round(cz)*19349663)|0);
@@ -255,26 +351,38 @@ function monta(a){
     const m=new T.Mesh(g,M.chao);m.receiveShadow=true;cena.add(m);desc.push(g);
     if(ymin<1){const q=new T.PlaneGeometry(X1-X0,Z1-Z0).rotateX(-Math.PI/2);q.translate((X0+X1)/2,0,(Z0+Z1)/2);const o=new T.Mesh(q,M.agua);o.receiveShadow=true;cena.add(o);desc.push(q)}}
   // máscara do chão (2 pontos por metro): grama, terra pisada, brita, areia
-  const trilhas=trilhasDe(a);
+  const trilhas=trilhasDe(a),PI=pisos(X0,Z0,X1,Z1);U.uSd.value=PI.ts;U.uDir.value=PI.td;U.uTam.value=new T.Vector2(PI.W,PI.H);desc.push(PI.ts,PI.td);
+  // cor do chão da cidade no ponto: diz se ali é verde ou terra
+  const im=C.chao.map.image,ci=(()=>{const k=im.width/C.GW,x=Math.max(0,Math.floor((X0+C.GW/2)*k)),y=Math.max(0,Math.floor((Z0+C.GW/2)*k)),w=Math.min(im.width-x,Math.ceil((X1-X0)*k)+2),h=Math.min(im.height-y,Math.ceil((Z1-Z0)*k)+2);const d=im.getContext('2d').getImageData(x,y,w,h).data;
+    return (X,Z)=>{const u=Math.max(0,Math.min(w-1.01,(X+C.GW/2)*k-x-.5)),v=Math.max(0,Math.min(h-1.01,(Z+C.GW/2)*k-y-.5)),i=u|0,j=v|0,f=u-i,g=v-j,p=(a,b,c)=>d[(b*w+a)*4+c]/255,m=c=>(p(i,j,c)*(1-f)+p(i+1,j,c)*f)*(1-g)+(p(i,j+1,c)*(1-f)+p(i+1,j+1,c)*f)*g;return m(1)-m(0)}})();
   {const W=Math.ceil((X1-X0)*2),H=Math.ceil((Z1-Z0)*2),D=new Uint8Array(W*H*4);
-    const urb={0:.3,1:.62,2:.72,3:.66,4:.12,5:.28,6:.2};
+    const urb={0:.42,1:.42,2:.5,3:.55,4:.1,5:.22,6:.24},laj={1:.6,2:.72,3:.52,5:.24};
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=X0+(i+.5)/2,z=Z0+(j+.5)/2,k=C.cellAt(x,z),id=k<0?-1:C.ids[k],fl=k<0?0:C.flags[k];
-      let terra=id<0?.18:.42,brita=id<0?.05:(urb[id]??.2),areia=0;
-      if(fl&8){terra=.2;brita=.05}if(fl&64)areia=1;
-      for(const q of Object.values(C.V9_AREAS))if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]){terra=.66;brita=.24}
-      for(const t of trilhas){const dx=t[2]-t[0],dz=t[3]-t[1],u=Math.max(0,Math.min(1,((x-t[0])*dx+(z-t[1])*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(x-t[0]-dx*u,z-t[1]-dz*u);const v=1-Math.max(0,Math.min(1,(d-t[4]*.3)/(t[4]*.5)));terra=Math.max(terra,terra+(1.15-terra)*v);brita+= (.3-brita)*v}
-      const o=(j*W+i)*4;D[o]=0;D[o+1]=Math.min(255,terra*255);D[o+2]=brita*255;D[o+3]=areia*255}
+      const verde=sst(-.035,.05,ci(x,z));let terra=(id===6||id<0||id===3?.64:.8)-(id===6||id<0?.5:.66)*verde,brita=id<0?.05:(urb[id]??.2)*(1-.5*verde),areia=0,laje=id<0?0:(laj[id]||0)*(1-.55*verde);
+      if(fl&8){terra=.2;brita=.05;laje=0}if(fl&64)areia=1;for(const q of PI.laje)if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3])laje=1.6;
+      for(const q of Object.values(C.V9_AREAS))if(x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]){terra=.66;brita=.24;laje*=.3}
+      for(const t of trilhas){const dx=t[2]-t[0],dz=t[3]-t[1],u=Math.max(0,Math.min(1,((x-t[0])*dx+(z-t[1])*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(x-t[0]-dx*u,z-t[1]-dz*u);const v=1-Math.max(0,Math.min(1,(d-t[4]*.3)/(t[4]*.5)));terra=Math.max(terra,terra+(1.15-terra)*v);brita+= (.3-brita)*v;laje*=1-v}
+      const o=(j*W+i)*4;D[o]=Math.min(255,laje*255);D[o+1]=Math.min(255,terra*255);D[o+2]=brita*255;D[o+3]=areia*255}
     const t=new T.DataTexture(D,W,H,T.RGBAFormat,T.UnsignedByteType);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;U.uMasc.value=t;desc.push(t)}
-  // ruas, com faixas que somem nos cruzamentos
-  {const ruas=[];C.RUAS.forEach((r,i)=>{let ok=false;const pts=r._pts||(r._pts=C.curvePts(r[0],1.5));for(const p of pts)if(dentro(p.x,p.z,r[1])){ok=true;break}if(ok)ruas.push([pts,r[1],r[2],i])});
-    const pos=[],uv=[],at=[],idx=[],faixa=(pts,W,k,y,mw)=>{let L=0;const b0=pos.length/3;pts.forEach((p,i)=>{if(i)L+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);const A=pts[Math.max(0,i-1)],B=pts[Math.min(pts.length-1,i+1)],dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,nx=-dz/l*W/2,nz=dx/l*W/2;
-        let cz=0;if(k===0)for(const o of ruas){if(o[0]===pts)continue;for(let q=0;q<o[0].length;q+=2)if(Math.abs(o[0][q].x-p.x)+Math.abs(o[0][q].z-p.z)<o[1]*1.2&&Math.hypot(o[0][q].x-p.x,o[0][q].z-p.z)<o[1]/2+1.6){cz=1;break}if(cz)break}
-        for(const s of [1,-1]){const x=p.x+nx*s,z=p.z+nz*s;pos.push(x,y(x,z),z);uv.push(s>0?0:1,L);at.push(W,cz,k)}
-        if(i&&(dentro(p.x,p.z,W)||dentro(pts[i-1].x,pts[i-1].z,W))){const o=b0+(i-1)*2;idx.push(o,o+2,o+1,o+1,o+2,o+3)}})};
-    for(const [p,W,t,i] of ruas)if(t==='rua'||t==='av')faixa(p,W+6,1,C.roadY(i*.0004));
-    for(const [p,W,t,i] of ruas)faixa(p,W,t==='terra'?2:0,C.roadY((t==='terra'?.05:.08)+i*.0006));
-    if(idx.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('aUv',new T.Float32BufferAttribute(uv,2));g.setAttribute('aRua',new T.Float32BufferAttribute(at,3));g.setIndex(idx);g.computeVertexNormals();
-      const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);const m=new T.Mesh(g,M.rua);m.receiveShadow=true;m.frustumCulled=false;cena.add(m);desc.push(g)}}
+  // camada do pavimento: malha de 1 m na altura das ruas (sobe na ponte); o desenho recorta o que não é piso
+  {const nx=Math.ceil(X1-X0),nz=Math.ceil(Z1-Z0),pos=[],idx=[],y=C.roadY(.04),id=new Int32Array((nx+1)*(nz+1)).fill(-1),P=(i,j)=>{const o=j*(nx+1)+i;if(id[o]<0){id[o]=pos.length/3;const x=X0+(X1-X0)*i/nx,z=Z0+(Z1-Z0)*j/nz;pos.push(x,y(x,z),z)}return id[o]};
+    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const q=PI.le(X0+(X1-X0)*(i+.5)/nx,Z0+(Z1-Z0)*(j+.5)/nz);if(!q||Math.min(q.asf,q.cal,q.ped)>1.4)continue;const a=P(i,j),b=P(i+1,j),c=P(i,j+1),d=P(i+1,j+1);idx.push(a,c,b,b,c,d)}
+    if(idx.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(pos.length).map((_,i)=>i%3===1?1:0),3));const m=new T.Mesh(g,M.pav);m.receiveShadow=true;m.frustumCulled=false;m.name='semAltura';cena.add(m);desc.push(g)}}
+  // tiras por cima: pinturas, canteiro da avenida, sulcos, faixas de pedestre, vagas; e o leito dos trilhos
+  {const lote=(mt,ord)=>({mt,ord,pos:[],uv:[],at:[],idx:[]}),LI=lote(M.linha,5),TR=lote(M.trilho,4);let nl=0;
+    const tira=(o,pts,W,k,y)=>{let L=0,b0=o.pos.length/3;pts.forEach((p,i)=>{if(i)L+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);const A=pts[Math.max(0,i-1)],B=pts[Math.min(pts.length-1,i+1)],dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,nx=-dz/l*W/2,nz=dx/l*W/2;
+      for(const s of [1,-1]){const x=p.x+nx*s,z=p.z+nz*s;o.pos.push(x,y(x,z),z);o.uv.push(s>0?0:1,L);o.at.push(W,0,k)}
+      if(i&&(dentro(p.x,p.z,W)||dentro(pts[i-1].x,pts[i-1].z,W))){const q=b0+(i-1)*2;o.idx.push(q,q+2,q+1,q+1,q+2,q+3)}})};
+    const ti=PI.tiras,KL={rua:0,estrada:1,av:2,terra:3,zebra:4,baia:5};
+    for(const p of ti)if(KL[p.k]!==undefined)tira(LI,p.pts,p.w,KL[p.k],C.roadY(.1+(nl++)*.0007));
+    for(const p of ti)if(p.k==='brita')tira(TR,p.pts,p.w,0,(x,z)=>p.y(x,z)+.05);
+    // faixas de pedestre e linha de parada nos cruzamentos (as que o mapa já tem ficam como estão)
+    const jaTem=ti.filter(p=>p.k==='zebra').map(p=>[(p.pts[0].x+p.pts[p.pts.length-1].x)/2,(p.pts[0].z+p.pts[p.pts.length-1].z)/2]);
+    for(const c of cruzamentos(ti,X0,Z0,X1,Z1))for(const s of [-1,1]){const q=c[s];if(!q||q.k==='estrada'||q.w<10||!dentro(q.x,q.z))continue;if(jaTem.some(j=>Math.hypot(j[0]-q.x,j[1]-q.z)<9))continue;const h=Math.abs(Math.round(q.x*3.1)^Math.round(q.z*1.7))%100;if(h>72)continue;
+      const nx=-q.dz*q.w*.46,nz=q.dx*q.w*.46,v=(k,o)=>new T.Vector3(q.x+nx*k+q.dx*s*o,0,q.z+nz*k+q.dz*s*o);
+      const y=C.roadY(.1+(nl++)*.0007);{let b0=LI.pos.length/3;for(const [k,o] of [[-1,-1.5],[1,-1.5],[-1,1.5],[1,1.5]]){const p=v(k,o);LI.pos.push(p.x,y(p.x,p.z),p.z);LI.uv.push((k+1)/2,o);LI.at.push(q.w*.92,0,4)}LI.idx.push(b0,b0+2,b0+1,b0+1,b0+2,b0+3)}
+      if(h<45){const y2=C.roadY(.1+(nl++)*.0007),b0=LI.pos.length/3;for(const [k,o] of [[-1,2.5],[1,2.5],[-1,2.85],[1,2.85]]){const p=v(k,o);LI.pos.push(p.x,y2(p.x,p.z),p.z);LI.uv.push(s>0?1-(k+1)/2:(k+1)/2,o);LI.at.push(q.w*.92,0,6)}LI.idx.push(b0,b0+2,b0+1,b0+1,b0+2,b0+3)}}
+    for(const o of [TR,LI])if(o.idx.length){const g=new T.BufferGeometry(),n=new Float32Array(o.pos.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('position',new T.Float32BufferAttribute(o.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('aUv',new T.Float32BufferAttribute(o.uv,2));g.setAttribute('aRua',new T.Float32BufferAttribute(o.at,3));g.setIndex(o.idx);const m=new T.Mesh(g,o.mt);m.receiveShadow=true;m.frustumCulled=false;m.renderOrder=o.ord;m.name='semAltura';cena.add(m);desc.push(g)}}
   // veículos da área: os blocos simples saem e entra o desenho
   const carros=C.vehicleSites.filter(v=>v.type&&dentro(v.x,v.z,6));
   const noCarro=(x,y,z)=>{for(const v of carros){const dx=x-v.x,dz=z-v.z;if(dx*dx+dz*dz>64)continue;const c=Math.cos(v.a),s=Math.sin(v.a),u=dx*c-dz*s,t=dx*s+dz*c;if(Math.abs(u)<v.wide*.85&&Math.abs(t)<v.long*.56&&y<v.y+3.6)return true}return false};
@@ -293,19 +401,20 @@ function monta(a){
       if(k==='pines'){planos.push({t:'pinho',x,y:y+sy*.5,z,s:Math.max(3,sx*2.9),a:R()*6.283,c});continue}
       if(k==='leaves'){planos.push({t:sy<sx*.4||sx<1.1?'mato':'moita',x,y:y+.12,z,s:sx*(sx<1.1?2:2.3),a:R()*6.283,c});continue}
       const mk=k==='boxes'||k==='glass'?'caixa':k==='roofs'||k==='hips'?'telha':'cil';
-      const kk=mk==='caixa'?(k==='glass'?4:tipoCaixa(sx,sy,sz,c)):mk==='telha'?(Math.min(sx,sz)<6.5||sy<1.3&&sx>12?1:0):0;
+      const kk=mk==='caixa'?(k==='glass'?4:tipoCaixa(sx,sy,sz,c)):mk==='telha'?(Math.min(sx,sz)<6.5||sy<1.3&&sx>12?1:k==='roofs'?2:0):(k==='cones'&&sy<sx*1.1?1:0);
       let L=porMat.get(k);if(!L){L={mk,geo:im.geometry,m:[],c:[],s:[]};porMat.set(k,L)}
       for(let q=0;q<16;q++)L.m.push(A[o+q]);L.c.push(...c);L.s.push(sx,sy,sz,kk);
       if(k==='boxes'||k==='glass'||k==='cyls'){const ang=Math.atan2(-A[o+2],A[o]),up=A[o+5]/sy;if(up>.93)caixasP.push({x,y,z,sx:k==='cyls'?sx*2:sx,sy,sz:k==='cyls'?sz*2:sz,a:ang})}
       ymax=Math.max(ymax,y+sy)}}
   for(const L of porMat.values()){const n=L.c.length/3,g=L.geo.clone();g.setAttribute('aS',new T.InstancedBufferAttribute(new Float32Array(L.s),4));const m=new T.InstancedMesh(g,M[L.mk],n);m.instanceMatrix.array.set(L.m);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(L.c),3);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;cena.add(m);desc.push(g,m)}
   // prédios do catálogo, marcos e pisos: mesmas malhas do mapa
-  const v=new T.Vector3(),copia=o=>{if(!o.geometry||!o.material||o.isSprite||o.isPoints||o.isLine)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!o.isInstancedMesh){v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);const r=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();if(v.x+r<X0||v.x-r>X1||v.z+r<Z0||v.z-r>Z1)return}
-    let m;if(o.isInstancedMesh){m=new T.InstancedMesh(g,o.material,1);m.count=o.count;m.instanceMatrix=o.instanceMatrix;m.instanceColor=o.instanceColor}else m=new T.Mesh(g,o.material);
+  const v=new T.Vector3(),copia=(o,mt)=>{if(!o.geometry||!o.material||o.isSprite||o.isPoints||o.isLine)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(!o.isInstancedMesh){v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);const r=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();if(v.x+r<X0||v.x-r>X1||v.z+r<Z0||v.z-r>Z1)return}
+    if(o.isInstancedMesh&&g.userData.k==='folha'){const c=new T.Color();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);m4.premultiply(o.matrixWorld);m4.decompose(p3,q4,s3);const r=Math.max(s3.x,s3.z);if(!dentro(p3.x,p3.z,r*2)||r<.15)continue;if(o.instanceColor)c.fromArray(o.instanceColor.array,i*3);else c.copy(o.material.color);planos.push({t:'copa',x:p3.x,y:p3.y+s3.y*.4,z:p3.z,s:r*2.3,a:R()*6.283,c:[c.r,c.g,c.b]})}return}
+    let m;if(o.isInstancedMesh){m=new T.InstancedMesh(g,mt||o.material,1);m.count=o.count;m.instanceMatrix=o.instanceMatrix;m.instanceColor=o.instanceColor}else m=new T.Mesh(g,mt||o.material);
     m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorldNeedsUpdate=true;m.castShadow=true;m.receiveShadow=true;m.renderOrder=o.renderOrder;m.frustumCulled=false;cena.add(m);return m};
   C.scene.children.forEach(o=>{if(o===C.night||C.instMeshes.includes(o))return;
-    if(o===C.extra||(o.name||'').startsWith('v11-'))o.traverse(q=>{if(q.isMesh&&!C.instMeshes.includes(q))copia(q)});
-    else if(o.name==='pisos')copia(o);
+    if(o.name==='v11-torre-praca')return;if(o===C.extra||o===C.railObjs||(o.name||'').startsWith('v11-'))o.traverse(q=>{if(q.isMesh&&!C.instMeshes.includes(q))copia(q,o===C.railObjs?M.trilhoFerro:null)});
+    else if(o.name==='pisos')copia(o,M.piso);
     else if(o.isMesh&&!o.isInstancedMesh&&o.userData.d!==undefined&&o.geometry.attributes.color&&o.geometry.attributes.uv)copia(o)});
   // o monotrilho fica de fora: de cima ele taparia a rua
   // carros e copas (planos desenhados)
@@ -314,7 +423,7 @@ function monta(a){
     L.sort((p,q)=>p.y-q.y).forEach((p,i)=>{if(cel)g.attributes.aCel.array[i]=p.cel;eu.set(p.rx||0,p.a,p.rz||0);m.setMatrixAt(i,m4.compose(p3.set(p.x,p.y,p.z),q4.setFromEuler(eu),s3.set(p.s,1,p.sz||p.s)));m.instanceColor.array.set(p.c,i*3)});
     m.renderOrder=ord;m.castShadow=!!somb;m.receiveShadow=true;m.frustumCulled=false;cena.add(m);desc.push(m)};
   {const g={};for(const c of carros){const k=c.type+(c.wreck?1:0),q=c.type==='car'?1:.3,co=c.wreck?[.42,.3,.22]:c.color.map(v=>v*q+(1-q)*.55);(g[k]=g[k]||[]).push({x:c.x,y:c.y+(c.type==='car'?1.35:2.6),z:c.z,a:c.a,s:c.wide*1.22,sz:c.long*1.02,c:co})}for(const k in g)lote(M.carro[k],g[k],20,0,1)}
-  const lum=(c,k)=>{const m=Math.max(.02,(c[0]+c[1]+c[2])/3);return c.map(v=>(v/m*.62+.38)*k)};
+  const lum=(c,k)=>{const m=Math.max(.02,(c[0]+c[1]+c[2])/3);return c.map(v=>(v/m*.72+.28)*k)};
   const copas=planos.filter(p=>p.t==='copa'),moitas=planos.filter(p=>p.t==='moita');
   copas.sort((p,q)=>p.y-q.y);
   // cada árvore ganha uma saia mais larga e baixa e a copa por cima (dá volume)
@@ -324,19 +433,18 @@ function monta(a){
   lote(M.pinho,planos.filter(p=>p.t==='pinho').map(p=>({...p,c:lum(p.c,.55)})),32,0,1);
   // miudezas espalhadas: mato, folhas, pedras, lixo, óleo, poças
   const mi=[],naCaixa=(x,z)=>caixasP.some(b=>{if(Math.min(b.sx,b.sz)<.3)return false;const dx=x-b.x,dz=z-b.z,c=Math.cos(b.a),s=Math.sin(b.a);return Math.abs(dx*c-dz*s)<b.sx/2+.25&&Math.abs(dx*s+dz*c)<b.sz/2+.25});
-  const larg=[];for(const r of C.RUAS)if(r._pts)for(let i=0;i<r._pts.length;i++){const p=r._pts[i];if(dentro(p.x,p.z,r[1]))larg.push([p.x,p.z,r[1],r[2]])}
-  const rua=(x,z)=>{let b=null,bd=1e9;for(const q of larg){const d=Math.hypot(q[0]-x,q[1]-z);if(d-q[2]/2<bd){bd=d-q[2]/2;b=q}}return [bd,b]};
   const bota=(cel,x,z,s,lift,c=[1,1,1])=>{const y=C.roadY(0)(x,z);mi.push({cel,x,y:y+lift+mi.length*.00004,z,s,a:R()*6.283,c})};
   for(const p of planos)if(p.t==='mato'){const v=.8+R()*.5;mi.push({cel:R()*4|0,x:p.x,y:p.y+.5,z:p.z,s:Math.min(2.2,p.s*(.6+R()*.3)),a:p.a,c:[v,v,v]})}
   const area=w*h;
-  for(let i=0,n=area*.36;i<n;i++){const x=x0+R()*w,z=z0+R()*h,k=C.cellAt(x,z);if(k<0||C.flags[k]&2)continue;const [d,r]=rua(x,z);const asf=d<0&&r[3]!=='terra',calc=!asf&&d<3.2&&r&&r[3]!=='terra';if(naCaixa(x,z))continue;const t=R(),v=.7+R()*.55,g=[v,v,v*.95];
+  for(let i=0,n=area*.36;i<n;i++){const x=x0+R()*w,z=z0+R()*h,k=C.cellAt(x,z);if(k<0||C.flags[k]&2)continue;const q0=PI.le(x,z);if(!q0)continue;const d=q0.asf,asf=d<0,calc=!asf&&q0.cal<0,pdr=!asf&&!calc&&q0.ped<0;if(q0.ter<-.8&&R()<.75)continue;if(naCaixa(x,z))continue;const t=R(),v=.7+R()*.55,g=[v,v,v*.95];
     let gasto=false;for(const q of trilhas){const dx=q[2]-q[0],dz=q[3]-q[1],u=Math.max(0,Math.min(1,((x-q[0])*dx+(z-q[1])*dz)/(dx*dx+dz*dz||1)));if(Math.hypot(x-q[0]-dx*u,z-q[1]-dz*u)<q[4]*.5)gasto=true}
     if(asf){if(d>-1&&t<.3)bota(R()<.5?R()*4|0:4,x,z,.5+R()*.7,.12,g);else if(t<.05)bota(5,x,z,.5+R()*.8,.13);else if(t<.085)bota(4,x,z,.8+R(),.12,g);else if(t<.1)bota(6,x,z,.7+R()*.6,.12);else if(t<.115)bota(7,x,z,1+R()*1.6,.1);else if(t<.12)bota(14,x,z,.7+R()*.8,.12);else if(t<.126)bota(13,x,z,.9,.12);else if(t<.131)bota(8,x,z,1.6+R()*2.2,.105);else if(t<.1325)bota(10,x,z,1+R(),.13)}
+    else if(pdr){if(t<.07)bota(R()*4|0,x,z,.3+R()*.5,.12,g);else if(t<.15)bota(4,x,z,.7+R()*.8,.11,g);else if(t<.18)bota(5,x,z,.4+R()*.5,.12);else if(t<.2)bota(6,x,z,.7+R()*.4,.11);else if(t<.206)bota(8,x,z,1.2+R()*1.6,.1)}
     else if(calc){if(t<.16)bota(R()*4|0,x,z,.35+R()*.6,.12,g);else if(t<.26)bota(4,x,z,.7+R()*.8,.1,g);else if(t<.3)bota(5,x,z,.4+R()*.5,.12);else if(t<.32)bota(6,x,z,.7+R()*.4,.1);else if(t<.33)bota(13,x,z,.9,.12)}
     else if(gasto){if(t<.16)bota(5,x,z,.4+R()*.7,.06);else if(t<.2)bota(15,x,z,1.4+R()*1.8,.04);else if(t<.21)bota(8,x,z,1.4+R()*1.4,.05)}
     else if(t<.5)bota(R()*4|0,x,z,.5+Math.pow(R(),2)*1.5,.07,g);else if(t<.6)bota(4,x,z,.8+R()*1.2,.05,g);else if(t<.68)bota(5,x,z,.4+R()*.9,.06);else if(t<.685)bota(13,x,z,.9,.06);else if(t<.69)bota(11,x,z,1.6+R()*.8,.08);else if(t<.694)bota(12,x,z,.72,.1);else if(t<.7)bota(10,x,z,1+R()*.8,.07)}
-  // bueiros no meio das pistas
-  for(const r of C.RUAS)if(r._pts&&r[2]!=='terra'){for(let i=9;i<r._pts.length;i+=17){const p=r._pts[i],q=r._pts[i-1],l=Math.hypot(p.x-q.x,p.z-q.z)||1,o=r[1]*.24;const x=p.x-(p.z-q.z)/l*o,z=p.z+(p.x-q.x)/l*o;if(dentro(x,z)&&!naCaixa(x,z))bota(9,x,z,.85,.11)}}
+  // bueiros nas pistas
+  for(const r of PI.tiras)if(ASF[r.k])for(let i=9;i<r.pts.length;i+=17){const p=r.pts[i],q=r.pts[i-1],l=Math.hypot(p.x-q.x,p.z-q.z)||1,o=r.w*.24,x=p.x-(p.z-q.z)/l*o,z=p.z+(p.x-q.x)/l*o;if(dentro(x,z)&&!naCaixa(x,z))bota(9,x,z,.85,.13)}
   lote(M.miudo,mi,10,1,0);
   // luz
   const cu=new T.HemisphereLight(0xcdd6e0,0x5a5044,2.05),sol=new T.DirectionalLight(0xffe6c4,2.15),am=C.compact?2048:4096;
@@ -348,7 +456,7 @@ const trilhasDe=a=>{const L=[];for(const p of C.V9_PORTOES){const nx=Math.sin(p.
 
 /* =============== desenha em pedaços =============== */
 async function gera(a,prog=()=>{}){
-  PPQ=a.w*a.h>6000?60:80;PPM=PPQ/MPQ;
+  PPQ=a.ppq||(a.w*a.h>6000?60:80);PPM=PPQ/MPQ;
   await texturas(prog);U.tGrama.value=TX.grama;U.tTerra.value=TX.terra;U.tBrita.value=TX.brita;
   U.uOrg.value=new T.Vector2(Math.floor(a.x0/64)*64-64,Math.floor(a.z0/64)*64-64);U.uAltR.value=new T.Vector4();U.uAltH.value=new T.Vector2();
   materiais();prog('Montando a área');await pausa();
@@ -363,7 +471,7 @@ async function gera(a,prog=()=>{}){
     // altura de tudo, para o sombreado nos cantos
     const AW=C.compact?1024:2048,AH=Math.round(AW*(m.Z1-m.Z0)/(m.X1-m.X0)),RT=C.sun.shadow.map.constructor;
     alvo=new RT(AW,AH,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
-    const planos=m.cena.children.filter(o=>o.isMesh&&o.renderOrder>=10);planos.forEach(o=>o.visible=false);
+    const planos=m.cena.children.filter(o=>o.isMesh&&(o.renderOrder>=10||o.name==='semAltura'));planos.forEach(o=>o.visible=false);
     const sm=r.shadowMap.enabled;m.cena.overrideMaterial=MT.altura;r.shadowMap.needsUpdate=false;r.setRenderTarget(alvo);r.clear();r.render(m.cena,cam(m.X0,m.Z0,m.X1,m.Z1));r.setRenderTarget(null);m.cena.overrideMaterial=null;planos.forEach(o=>o.visible=true);r.shadowMap.enabled=sm;
     U.uAlt.value=alvo.texture;
     const ss=C.compact?1:1.5,Tm=C.compact?800:1000,nx=Math.ceil(W/Tm),ny=Math.ceil(H/Tm);let k=0;
@@ -495,5 +603,5 @@ function pergunta(s){if(!modo){limpoAntes=C.limpoOn;C.controls.target.x=s.x0+s.w
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);C.redesenha()}
 window.CidadeMesa={iniciar(c){C=c;T=c.THREE;tela();$('#btnArea').onclick=()=>{document.getElementById('side').classList.remove('open');escolhe()};lista();
     $('#areaList').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;const id=b.closest('[data-ar]').dataset.ar,s=C.DATA.areasMesa.find(q=>q.id===id);if(!s)return;if(b.dataset.ab==='x'){C.DATA.areasMesa=C.DATA.areasMesa.filter(q=>q.id!==id);C.save();lista();C.redesenha()}else pergunta(s)});C.redesenha()},
-  pinos,gera,escolhe,ver,get res(){return res}};
+  pinos,pisos,gera,escolhe,ver,get res(){return res}};
 })();

@@ -79,3 +79,6 @@ Painel do mapa > "Abrir uma área na mesa" (só modo mestre). O mestre arrasta o
 - **Lista**: `DATA.areasMesa` `{id,nome,cena,mesa,x0,z0,w,h}`; `ORpublico` tira da versão dos jogadores. Pino amarelo no mapa abre a mesa. Tirar da lista não apaga a cena.
 - **Limites**: a imagem é uma foto da área (mudou o mapa, crie outra); terreno em ladeira fica plano; prédios só com telhado (use Interior na mesa).
 - Teste: `t86`.
+- **Detector de pisos (29/12/2026)**: `class Strip` registra em `PISOS` tudo que o mapa pavimenta (`{k,pts,w,y}` ou `{k:'pedra',disco}`), e `pisos()` transforma isso em distâncias até a borda de asfalto, calçada, pedra e terra (4 pontos por metro), com esquinas arredondadas. Piso novo no mapa feito com `Strip` aparece sozinho na área. `PAV` desenha asfalto, calçada e pedra numa malha só; `LINHA` as pinturas, o canteiro da avenida, sulcos, faixas de pedestre e vagas; `TRILHOS` o leito; `PISO` as quadras (malha `pisos`). Faixas de pedestre dos cruzamentos vêm de `cruzamentos()`.
+- **Chão dos lotes**: verde ou terra segue a cor do chão da cidade (`groundMat`); centro, fábricas e porto ganham lajes de concreto quebradas (`laj`).
+- **Só aparece na área**: malhas com `geometry.userData.k`, grupos `extra`, `railObjs` e `v11-*`, prédios V12 e `pisos`. Folhagem de modelo pronto: `geometry.userData.k='folha'`.

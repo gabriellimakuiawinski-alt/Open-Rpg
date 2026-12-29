@@ -47,6 +47,11 @@ with sync_playwright() as p:
     chk('paredes dentro da área',len(r['par'])>=5 and all(-1<=w[k]<=(r['W'] if k[0]=='x' else r['H'])+1 for w in r['par'] for k in('x1','y1','x2','y2')),len(r['par']))
     chk('portão da Base vira porta fechada',r['portas']==1 and any(w['d']==1 and w['o']==0 for w in r['par']),r['portas'])
     chk('a cidade continua como estava',r['a']==antes,[antes,r['a']])
+    d=pg.evaluate("""()=>{const f=(px,py)=>{const x=(px-768)*4,z=(py-512)*5,t=performance.now(),P=CidadeMesa.pisos(x-53,z-38,x+53,z+38),q=P.le(x,z);return {...q,k:[...new Set(P.tiras.map(t=>t.k))],laje:P.laje.length,ms:performance.now()-t}};
+      const c=f(530,380);return {rua:f(530,360),cruz:c,av:f(650,440),pedra:f(650,190),trilho:f(966,400),terra:f(690,960),rodov:f(1105,800),ponte:f(1460,322)}}""")
+    chk('detector: rua, avenida e ponte são asfalto',all(d[k]['asf']<0 for k in('rua','av','ponte','cruz')),d)
+    chk('detector: cruzamento conhece as duas ruas',d['cruz']['s2']<0 and d['rua']['s2']>3,[d['cruz'],d['rua']])
+    chk('detector: praça de pedra, trilho, estrada e pátio da rodoviária',d['pedra']['ped']<0 and 'brita' in d['trilho']['k'] and d['rodov']['laje']==1,d)
     pg.evaluate("()=>{window.__falha=true}");pg.click('#am-cria');pg.wait_for_function("()=>/Tentar/.test(document.getElementById('am-cria').textContent)",timeout=120000)
     o=pg.evaluate("()=>__ops.splice(0)");chk('falha no envio não deixa arquivo nem cena',any(x[0]=='delete' and x[1]=='arquivos' for x in o) and not any(x[0]=='insert' and x[1]=='cenas' for x in o),[x[:2] for x in o])
     pg.evaluate("()=>{window.__falha=false}");pg.fill('#am-nome','Rua "da" <Base>');pg.click('#am-cria');pg.wait_for_selector('#am-todos',timeout=120000);pg.screenshot(path=SHOT+'t86_criada.png')
