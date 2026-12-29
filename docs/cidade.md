@@ -69,3 +69,13 @@ Tudo no `cidade.html`, bloco `V11` (antes de "Centro Comercial"; sem SQL novo). 
 
 ## Exclusivo do Search For Light (27/12/2026, etapa 46)
 O mapa só abre em campanha SFL: `ORinit` confere `campanhas.sistema` e o banco recusa leitura e gravação nas outras. O endereço direto não funciona mais fora do SFL.
+
+## Área em detalhe na mesa (29/12/2026, `cidade-mesa.js`, protótipo)
+Painel do mapa > "Abrir uma área na mesa" (só modo mestre). O mestre arrasta o mapa sob o quadro, escolhe o tamanho (60×40, 90×60 ou 120×75 m) e "Aproximar aqui": a área é redesenhada de cima com texturas de perto e aparece por cima do mapa, com a grade. "Criar cena na mesa" grava `arquivos` (mapa, webp), `cenas` (80 px por quadrado de 1,5 m; 60 na área grande) e `mapas_cena`, com paredes, portões das bases como portas e luzes (fogueiras e UV; só valem com cena escura, que já nasce ligada se for noite no mapa). Não mostra aos jogadores sozinho. Sem SQL.
+- **Não altera a cidade**: `monta()` cria uma cena 3D à parte com as peças da área lidas das malhas instanciadas (`geometry.userData.k`: boxes, glass, roofs, hips, cyls, cones, trees, pines, leaves), as malhas dos prédios V12, marcos e pisos. Pessoas (reconhecidas pelas medidas exatas) e o monotrilho ficam de fora.
+- **Texturas**: chão, ruas, caixas e telhas têm GLSL próprio (`CHAO`, `RUA`, `CAIXA`, `TELHA`, `CIL`); `tipoCaixa` decide madeira, chapa, contêiner, laje etc. pela cor e tamanho. Árvores, veículos e miudezas são desenhos em canvas (`pinta*`). Sombreado dos cantos vem de um mapa de alturas (`uAlt`). Sol próprio.
+- Mudou um GLSL? Suba `VER`. Mudou o arquivo? Suba o `?v=` no fim do `cidade.html`.
+- **Paredes** (`paredes`): caixas com 1,95 m ou mais apoiadas no chão, veículos grandes, prédios V12 (`V12.lista` agora traz ângulo e altura). `V9_PORTOES` vira porta fechada.
+- **Lista**: `DATA.areasMesa` `{id,nome,cena,mesa,x0,z0,w,h}`; `ORpublico` tira da versão dos jogadores. Pino amarelo no mapa abre a mesa. Tirar da lista não apaga a cena.
+- **Limites**: a imagem é uma foto da área (mudou o mapa, crie outra); terreno em ladeira fica plano; prédios só com telhado (use Interior na mesa).
+- Teste: `t86`.

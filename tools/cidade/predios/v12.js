@@ -101,7 +101,7 @@ const lisoMat=()=>LISOM||(LISOM=new THREE.MeshStandardMaterial({vertexColors:tru
 const LIV=[[1,.97,.94],[.99,.93,.86],[.96,.88,.78],[.92,.82,.72]];
 /* fila de instâncias; flush() funde todos os prédios em malhas estáticas por (material, distrito) e já aplica a cor de cada um nos vértices */
 const FILA=new Map(),FINOS=[],POR={},DMAT=new Map(),DCLONE=new Map();let nInst=0;const LISTA=[];
-function colocar(id,lv,x,y,z,a,s,tint,d,seed){const w=lv>0?1:0,k=id+'|'+w;let L=FILA.get(k);if(!L){L=[];FILA.set(k,L)}LISTA.push([x,z,lv,id,s]);L.push({x,y,z,a,s,tint,d,lv,seed:seed||((x*73856093^z*19349663)>>>0)});nInst++;LVN[lv]++;POR[d]=(POR[d]||0)+1}
+function colocar(id,lv,x,y,z,a,s,tint,d,seed){const w=lv>0?1:0,k=id+'|'+w;let L=FILA.get(k);if(!L){L=[];FILA.set(k,L)}LISTA.push([x,z,lv,id,s,a,y]);L.push({x,y,z,a,s,tint,d,lv,seed:seed||((x*73856093^z*19349663)>>>0)});nInst++;LVN[lv]++;POR[d]=(POR[d]||0)+1}
 function matDist(cm,d){const k=cm.uuid+'|'+d;let m=DCLONE.get(k);if(!m){m=cm.clone();m.userData=Object.assign({},cm.userData);DCLONE.set(k,m);let L=DMAT.get(d);if(!L){L=[];DMAT.set(d,L)}L.push(m)}return m}
 const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
 function flush(add){

@@ -1703,6 +1703,8 @@ return {THREE, MapControls};
     <div class="list" id="cenList" style="margin-top:6px;max-height:200px"></div>
   </div>
   <h3>Ferramentas</h3>
+  <div class="master-only" style="margin-bottom:10px"><div class="btns"><button class="btn acc" id="btnArea">Abrir uma área na mesa</button></div>
+    <div class="list" id="areaList" style="margin-top:6px"></div></div>
   <div class="btns"><button class="btn" id="btnRegua">Régua e tempo de viagem</button></div>
   <label class="row"><input type="checkbox" id="lyZonas" checked> Zonas (território, perigo, contaminação)</label>
   <label class="row"><input type="checkbox" id="lyRuas" checked> Nomes das ruas</label>
@@ -4706,7 +4708,7 @@ const lisoMat=()=>LISOM||(LISOM=new THREE.MeshStandardMaterial({vertexColors:tru
 const LIV=[[1,.97,.94],[.99,.93,.86],[.96,.88,.78],[.92,.82,.72]];
 /* fila de instâncias; flush() funde todos os prédios em malhas estáticas por (material, distrito) e já aplica a cor de cada um nos vértices */
 const FILA=new Map(),FINOS=[],POR={},DMAT=new Map(),DCLONE=new Map();let nInst=0;const LISTA=[];
-function colocar(id,lv,x,y,z,a,s,tint,d,seed){const w=lv>0?1:0,k=id+'|'+w;let L=FILA.get(k);if(!L){L=[];FILA.set(k,L)}LISTA.push([x,z,lv,id,s]);L.push({x,y,z,a,s,tint,d,lv,seed:seed||((x*73856093^z*19349663)>>>0)});nInst++;LVN[lv]++;POR[d]=(POR[d]||0)+1}
+function colocar(id,lv,x,y,z,a,s,tint,d,seed){const w=lv>0?1:0,k=id+'|'+w;let L=FILA.get(k);if(!L){L=[];FILA.set(k,L)}LISTA.push([x,z,lv,id,s,a,y]);L.push({x,y,z,a,s,tint,d,lv,seed:seed||((x*73856093^z*19349663)>>>0)});nInst++;LVN[lv]++;POR[d]=(POR[d]||0)+1}
 function matDist(cm,d){const k=cm.uuid+'|'+d;let m=DCLONE.get(k);if(!m){m=cm.clone();m.userData=Object.assign({},cm.userData);DCLONE.set(k,m);let L=DMAT.get(d);if(!L){L=[];DMAT.set(d,L)}L.push(m)}return m}
 const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
 function flush(add){
@@ -5410,7 +5412,7 @@ function makeDecals(){
     if(lift<1){const c=(u,v)=>{const [px,pz]=toW(s.x,s.z,s.a,u,v);return H(px,pz)},h1=c(s.w/2,0),h2=c(-s.w/2,0),h3=c(0,s.dp/2),h4=c(0,-s.dp/2);
       rz=Math.atan2(h1-h2,s.w);rx=-Math.atan2(h3-h4,s.dp);y=Math.max(g,(h1+h2+h3+h4)/4)+lift}
     eu.set(rx,s.a,rz);tmpQ.setFromEuler(eu);tmpM.compose(tmpP.set(s.x,y,s.z),tmpQ,tmpS.set(s.w,1,s.dp));m.setMatrixAt(i,tmpM)});
-  m.receiveShadow=true;m.renderOrder=3.3;m.matrixAutoUpdate=false;m.computeBoundingSphere();scene.add(m);decalList.length=0;
+  m.receiveShadow=true;m.renderOrder=3.3;m.matrixAutoUpdate=false;m.computeBoundingSphere();m.name='pisos';scene.add(m);decalList.length=0;
 }
 /* ---------- moldura local de um lote: u ao longo da frente, v para a rua ---------- */
 function frame(x,z,a,d){return {
@@ -5902,6 +5904,7 @@ function fxPatch(mat,sh){
   MP.customProgramCacheKey=function(){return (this.__obc?String(this.__obc):'')+'|fx7'};
 }
 
+const kGeo=(g,k)=>{g.userData.k=k;return g}; // tipo da malha, para a área em detalhe (cidade-mesa.js)
 function gradGeo(g,lo=.5){const pos=g.attributes.position;g.computeBoundingBox();const y0=g.boundingBox.min.y,y1=g.boundingBox.max.y;
   const col=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){const t=(pos.getY(i)-y0)/(y1-y0||1);const v=lo+(1-lo)*t;col[i*3]=col[i*3+1]=col[i*3+2]=v}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));return g}
@@ -6283,9 +6286,10 @@ function vehicle(x,z,a,type='car',wreck=false,d=-1,check=true){
   const long=type==='bus'?11.8:type==='truck'?10:4.6,wide=type==='bus'?2.7:type==='truck'?2.6:2.1;
   if(check&&vehicleCollision(x,z,long))return false;
   const k=cellAt(x,z);if(k<0||occ[k])return false;
-  vehicleSites.push({x,z,long});rememberVehicle(x,z,long);detailStats.vehicles++;
+  const site={x,z,long,wide,a,type,wreck,d};vehicleSites.push(site);rememberVehicle(x,z,long);detailStats.vehicles++;
   const yy=H(x,z)<0?BRIDGE_TOP+.17:H(x,z)+.62;
   const color=wreck?[.16,.13,.10]:carColors[Math.floor(DR(0,carColors.length))];
+  site.y=yy;site.color=color;
   if(d===6)detailStats.peripheryVehicles++;
   const part=(u,v,w,h,dp,y,col,tx=0,tz=0,body=false)=>{
     const [px,pz]=toW(x,z,a,u,v);
@@ -6416,8 +6420,8 @@ async function detailCity(){
   containerFaces.length=0;
 }
 async function makeDetailMeshes(){
-  buildDetailChunks(detailBoxes,gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.7));
-  buildDetailChunks(detailLeaves,gradGeo(new THREE.IcosahedronGeometry(1,0),.65),{flatShading:true});
+  buildDetailChunks(detailBoxes,kGeo(gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.7),'boxes'));
+  buildDetailChunks(detailLeaves,kGeo(gradGeo(new THREE.IcosahedronGeometry(1,0),.65),'leaves'),{flatShading:true});
   await yieldToBrowser();
   for(const [style,list] of facadeLists.entries()){
     if(!list.length)continue;
@@ -6989,7 +6993,7 @@ async function ORinit(){
 }
 /* versão pública: sem segredos, sem locais escondidos, sem textos de bairros ainda não explorados */
 function ORpublico(d){
-  const p=JSON.parse(JSON.stringify(d));delete p.nevoaPng;
+  const p=JSON.parse(JSON.stringify(d));delete p.nevoaPng;delete p.areasMesa;
   p.distritos.forEach(x=>{delete x.segredo;delete x.rumores;delete x.encontros;if(!x.descoberto){x.desc='';x.sub=''}});
   p.locais=p.locais.filter(l=>{if(!locDesc(l))return false;try{const di=poiDist(l);if(di>=0&&!p.distritos[di].descoberto)return false}catch(e){}return true}).map(l=>{delete l.segredo;delete l.link;delete l.temMapa;return l});
   p.zonas=(p.zonas||[]).filter(z=>!z.mestre).map(z=>{delete z.segredo;return z});
@@ -7559,7 +7563,7 @@ function loop(now){
   if(runningTrain)animateMonorail(now);
   if(waterfallTex&&landmark.cachoeira&&Math.hypot(controls.target.x-landmark.cachoeira[0],controls.target.z-landmark.cachoeira[1])<1400&&camera.position.distanceTo(controls.target)<2500){waterfallTex.offset.y=-(now*.00035)%1;needsFrame=true}
   renderer.render(scene,camera);
-  if(updateHud||wxActive){placeLabels();placeZoneLabels();placeStreetLabels();placeGrupoLabel();v8Place();rulerSize();updateScale()}
+  if(updateHud||wxActive){placeLabels();placeZoneLabels();placeStreetLabels();placeGrupoLabel();v8Place();window.CidadeMesa?.pinos();rulerSize();updateScale()}
   lastFrame=now;
   cameraDirty=false;
   requestAnimationFrame(loop);
@@ -8053,7 +8057,9 @@ function v9muro(F,u0,v0,u1,v1,kind,out,gates=[]){
     t+=step;
   }
 }
-function v9portao(F,u,v,a,w,cor=V9C.METAL,aberto=.25){const d=F.d;for(const s of [-1,1]){const [px,pz]=F.P(...rot2(u,v,a,s*(w/2+.4),0));box(px,pz,.8,4.2,.8,F.a+a,V9C.CONC,d);
+const V9_PORTOES=[]; // portões das bases (viram portas na mesa)
+function v9portao(F,u,v,a,w,cor=V9C.METAL,aberto=.25){const d=F.d;{const [x,z]=F.P(u,v);V9_PORTOES.push({x,z,a:F.a+a,w})}
+  for(const s of [-1,1]){const [px,pz]=F.P(...rot2(u,v,a,s*(w/2+.4),0));box(px,pz,.8,4.2,.8,F.a+a,V9C.CONC,d);
     const [gx,gz]=F.P(...rot2(u,v,a,s*(w/4),0));box(gx,gz,w/2-.2,3.4,.22,F.a+a+s*aberto,cor,d);for(const y of [.8,2.2]){box(gx,gz,w/2-.3,.14,.3,F.a+a+s*aberto,V9C.DARK,d,y)}}
   const [hx,hz]=F.P(u,v);box(hx,hz,w+1.6,.5,.5,F.a+a,V9C.DARK,d,4.2)}
 const rot2=(u,v,a,du,dv)=>[u+du*Math.cos(a)+dv*Math.sin(a),v-du*Math.sin(a)+dv*Math.cos(a)];
@@ -8522,14 +8528,14 @@ async function build(){
   await yieldToBrowser();ld('Terreno e texturas',56);
   makeGround(makeGroundTexture());
   await yieldToBrowser();ld('Montando os edifícios',64);
-  makeSpatialInst(boxes,gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.45),{},true);
-  makeSpatialInst(glass,gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.6),{roughness:.3,metalness:.12},true);
-  makeSpatialInst(roofs,gradGeo(prismGeo(),.75),{},true);
-  makeSpatialInst(hips,gradGeo(hipGeo(),.75),{},true);
-  makeSpatialInst(cyls,gradGeo(new THREE.CylinderGeometry(1,1,1,14).translate(0,.5,0),.55));
-  makeSpatialInst(cones,gradGeo(new THREE.ConeGeometry(1,1,16).translate(0,.5,0),.6));
-  makeSpatialInst(trees,gradGeo(new THREE.IcosahedronGeometry(1,0),.55),{flatShading:true,roughness:1});
-  makeSpatialInst(pines,gradGeo(new THREE.ConeGeometry(1,1,7).translate(0,.5,0),.45),{flatShading:true,roughness:1});
+  makeSpatialInst(boxes,kGeo(gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.45),'boxes'),{},true);
+  makeSpatialInst(glass,kGeo(gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.6),'glass'),{roughness:.3,metalness:.12},true);
+  makeSpatialInst(roofs,kGeo(gradGeo(prismGeo(),.75),'roofs'),{},true);
+  makeSpatialInst(hips,kGeo(gradGeo(hipGeo(),.75),'hips'),{},true);
+  makeSpatialInst(cyls,kGeo(gradGeo(new THREE.CylinderGeometry(1,1,1,14).translate(0,.5,0),.55),'cyls'));
+  makeSpatialInst(cones,kGeo(gradGeo(new THREE.ConeGeometry(1,1,16).translate(0,.5,0),.6),'cones'));
+  makeSpatialInst(trees,kGeo(gradGeo(new THREE.IcosahedronGeometry(1,0),.55),'trees'),{flatShading:true,roughness:1});
+  makeSpatialInst(pines,kGeo(gradGeo(new THREE.ConeGeometry(1,1,7).translate(0,.5,0),.45),'pines'),{flatShading:true,roughness:1});
   window.__v12=V12.flush(m=>scene.add(m));V12.noite(st.noite); // v12: prédios do catálogo
   extra.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(extra);
   makeRoads();makeDecals();makeOverlay();makeBorders();makeParticles();
@@ -8537,7 +8543,7 @@ async function build(){
   // Detail generation and the monorail share the detail seed. Preserve their original order.
   await detailCity();
   ld('Fachadas e letreiros',90);await makeDetailMeshes();
-  makeSpatialInst(southVehicleBodies,gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.75),{},false,900);
+  makeSpatialInst(southVehicleBodies,kGeo(gradGeo(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),.75),'boxes'),{},false,900);
   southVehicleBodies.length=0;
   ld('Luzes, trem e marcadores',96);nightStuff();buildMonorail();
   for(const p of DATA.locais){const [x,z]=posOf(p);
@@ -8978,6 +8984,12 @@ addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.c
   else if(k==='Escape'){$('v8help').style.display='none';if(st.tool==='rota')setTool(null)}});
 
 renderV8Lists();listaCenarios();v8AfterReload();
+
+/* ---------- área em detalhe na mesa (cidade-mesa.js, só mestre) ---------- */
+const AREA_CTX={THREE,scene,camera,controls,renderer,sun,FX,st,compact,H,Hbase,cellAt,ids,flags,W,P,toW,RUAS,curvePts,roadY,instMeshes,facadeMeshes,extra,night,monoRoot,V12,CATM,V9,V9_AREAS,V9_PORTOES,vehicleSites,OR,esc,toast,save,masterNow,
+  get DATA(){return DATA},voa(x,z,oy,dur=900){controls.enabled=true;fly={t0:performance.now(),dur,fromT:controls.target.clone(),toT:new THREE.Vector3(x,0,z),fromO:camera.position.clone().sub(controls.target),toO:new THREE.Vector3(0,oy,oy*.0008)}},
+  redesenha(){needsFrame=true},limpo:v9SetLimpo,get limpoOn(){return v9limpo},resize};
+if(OR.ger){const sc=document.createElement('script');sc.src='cidade-mesa.js?v=1';sc.onload=()=>window.CidadeMesa.iniciar(AREA_CTX);document.head.appendChild(sc)}
 
 const loadText=$('loading').querySelector('div');
 if(loadText)loadText.firstChild.textContent='Construindo a cidade expandida';
