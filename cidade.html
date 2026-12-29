@@ -8992,7 +8992,7 @@ const AREA_CTX={THREE,scene,camera,controls,renderer,sun,FX,st,compact,H,Hbase,c
   PISOS,railObjs,get chao(){return groundMat},GW,
   get DATA(){return DATA},voa(x,z,oy,dur=900){controls.enabled=true;fly={t0:performance.now(),dur,fromT:controls.target.clone(),toT:new THREE.Vector3(x,0,z),fromO:camera.position.clone().sub(controls.target),toO:new THREE.Vector3(0,oy,oy*.0008)}},
   redesenha(){needsFrame=true},limpo:v9SetLimpo,get limpoOn(){return v9limpo},resize};
-if(OR.ger){const sc=document.createElement('script');sc.src='cidade-mesa.js?v=2';sc.onload=()=>window.CidadeMesa.iniciar(AREA_CTX);document.head.appendChild(sc)}
+if(OR.ger){const sc=document.createElement('script');sc.src='cidade-mesa.js?v=3';sc.onload=()=>window.CidadeMesa.iniciar(AREA_CTX);document.head.appendChild(sc)}
 
 const loadText=$('loading').querySelector('div');
 if(loadText)loadText.firstChild.textContent='Construindo a cidade expandida';
