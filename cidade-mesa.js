@@ -436,7 +436,8 @@ function monta(a){
   const bota=(cel,x,z,s,lift,c=[1,1,1])=>{const y=C.roadY(0)(x,z);mi.push({cel,x,y:y+lift+mi.length*.00004,z,s,a:R()*6.283,c})};
   for(const p of planos)if(p.t==='mato'){const v=.8+R()*.5;mi.push({cel:R()*4|0,x:p.x,y:p.y+.5,z:p.z,s:Math.min(2.2,p.s*(.6+R()*.3)),a:p.a,c:[v,v,v]})}
   const area=w*h;
-  for(let i=0,n=area*.36;i<n;i++){const x=x0+R()*w,z=z0+R()*h,k=C.cellAt(x,z);if(k<0||C.flags[k]&2)continue;const q0=PI.le(x,z);if(!q0)continue;const d=q0.asf,asf=d<0,calc=!asf&&q0.cal<0,pdr=!asf&&!calc&&q0.ped<0;if(q0.ter<-.8&&R()<.75)continue;if(naCaixa(x,z))continue;const t=R(),v=.7+R()*.55,g=[v,v,v*.95];
+  for(let i=0,n=area*.36;i<n;i++){const x=x0+R()*w,z=z0+R()*h,k=C.cellAt(x,z);if(k<0||C.flags[k]&2)continue;const q0=PI.le(x,z);if(!q0)continue;if(C.H(x,z)<.3&&Math.min(q0.asf,q0.cal)>0)continue; // nada boiando na água
+    const d=q0.asf,asf=d<0,calc=!asf&&q0.cal<0,pdr=!asf&&!calc&&q0.ped<0;if(q0.ter<-.8&&R()<.75)continue;if(naCaixa(x,z))continue;const t=R(),v=.7+R()*.55,g=[v,v,v*.95];
     let gasto=false;for(const q of trilhas){const dx=q[2]-q[0],dz=q[3]-q[1],u=Math.max(0,Math.min(1,((x-q[0])*dx+(z-q[1])*dz)/(dx*dx+dz*dz||1)));if(Math.hypot(x-q[0]-dx*u,z-q[1]-dz*u)<q[4]*.5)gasto=true}
     if(asf){if(d>-1&&t<.3)bota(R()<.5?R()*4|0:4,x,z,.5+R()*.7,.12,g);else if(t<.05)bota(5,x,z,.5+R()*.8,.13);else if(t<.085)bota(4,x,z,.8+R(),.12,g);else if(t<.1)bota(6,x,z,.7+R()*.6,.12);else if(t<.115)bota(7,x,z,1+R()*1.6,.1);else if(t<.12)bota(14,x,z,.7+R()*.8,.12);else if(t<.126)bota(13,x,z,.9,.12);else if(t<.131)bota(8,x,z,1.6+R()*2.2,.105);else if(t<.1325)bota(10,x,z,1+R(),.13)}
     else if(pdr){if(t<.07)bota(R()*4|0,x,z,.3+R()*.5,.12,g);else if(t<.15)bota(4,x,z,.7+R()*.8,.11,g);else if(t<.18)bota(5,x,z,.4+R()*.5,.12);else if(t<.2)bota(6,x,z,.7+R()*.4,.11);else if(t<.206)bota(8,x,z,1.2+R()*1.6,.1)}
