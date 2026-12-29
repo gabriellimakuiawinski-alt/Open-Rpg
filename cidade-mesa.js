@@ -461,7 +461,11 @@ async function gera(a,prog=()=>{}){
   await texturas(prog);U.tGrama.value=TX.grama;U.tTerra.value=TX.terra;U.tBrita.value=TX.brita;
   U.uOrg.value=new T.Vector2(Math.floor(a.x0/64)*64-64,Math.floor(a.z0/64)*64-64);U.uAltR.value=new T.Vector4();U.uAltH.value=new T.Vector2();
   materiais();prog('Montando a área');await pausa();
-  const m=monta(a),r=C.renderer,Cam=C.sun.shadow.camera.constructor,W=Math.round(a.w*PPM),H=Math.round(a.h*PPM);
+  const m=monta(a),out=await desenha(m,a,prog);
+  return {canvas:out,W:out.width,H:out.height,...paredes(a,m),luzes:luzes(a)};
+}
+async function desenha(m,a,prog=()=>{}){
+  const r=C.renderer,Cam=C.sun.shadow.camera.constructor,W=Math.round(a.w*PPM),H=Math.round(a.h*PPM);
   U.uAltR.value.set(m.X0,m.Z0,m.X1-m.X0,m.Z1-m.Z0);U.uAltH.value.set(m.ymin,m.ymax-m.ymin);
   const cam=(x0,z0,x1,z1)=>{const c=new Cam(-(x1-x0)/2,(x1-x0)/2,(z1-z0)/2,-(z1-z0)/2,1,m.ymax-m.ymin+30);c.up.set(0,0,-1);c.position.set((x0+x1)/2,m.ymax+15,(z0+z1)/2);c.lookAt((x0+x1)/2,0,(z0+z1)/2);c.updateMatrixWorld();c.updateProjectionMatrix();return c};
   const antes={tm:r.toneMappingExposure,fog:C.FX.fogOn.value,snow:C.FX.snow.value,inf:r.info.autoReset};
@@ -470,7 +474,7 @@ async function gera(a,prog=()=>{}){
   try{
     C.FX.fogOn.value=0;C.FX.snow.value=C.st.clima==='neve'?.85:0;
     // altura de tudo, para o sombreado nos cantos
-    const AW=C.compact?1024:2048,AH=Math.round(AW*(m.Z1-m.Z0)/(m.X1-m.X0)),RT=C.sun.shadow.map.constructor;
+    const AW=a.altura||(C.compact?1024:2048),AH=Math.round(AW*(m.Z1-m.Z0)/(m.X1-m.X0)),RT=C.sun.shadow.map.constructor;
     alvo=new RT(AW,AH,{minFilter:T.NearestFilter,magFilter:T.NearestFilter});
     const planos=m.cena.children.filter(o=>o.isMesh&&(o.renderOrder>=10||o.name==='semAltura'));planos.forEach(o=>o.visible=false);
     const sm=r.shadowMap.enabled;m.cena.overrideMaterial=MT.altura;r.shadowMap.needsUpdate=false;r.setRenderTarget(alvo);r.clear();r.render(m.cena,cam(m.X0,m.Z0,m.X1,m.Z1));r.setRenderTarget(null);m.cena.overrideMaterial=null;planos.forEach(o=>o.visible=true);r.shadowMap.enabled=sm;
@@ -486,7 +490,7 @@ async function gera(a,prog=()=>{}){
     r.setRenderTarget(null);r.toneMappingExposure=antes.tm;C.FX.fogOn.value=antes.fog;C.FX.snow.value=antes.snow;C.resize();C.redesenha();
     m.sol.shadow.map?.dispose();alvo?.dispose();m.desc.forEach(o=>o.dispose&&o.dispose());
   }
-  return {canvas:out,W,H,...paredes(a,m),luzes:luzes(a)};
+  return out;
 }
 
 /* =============== paredes, portas e luzes da cena =============== */
@@ -510,7 +514,10 @@ function luzes(a){const L=[];C.night.children.forEach(o=>{if(!o.isSprite)return;
   return R.map(({_x,_z,...r})=>r)}
 
 /* =============== tela =============== */
-const $=(s,r=document)=>r.querySelector(s);let ui,modo=null,tam='m',res=null,area=null,limpoAntes=false,rot=null;
+/* Mapas desenhados à parte e guardados no site (tools/cidade/<nome>/gerar.py). Um item por lugar. */
+const PRONTOS=[{id:'estadio',nome:'Acampamento do Estádio',pasta:'mapas/estadio/',v:1,x0:-2041.5,z0:-289,w:159,h:123}];
+const PVER='?v=';
+const $=(s,r=document)=>r.querySelector(s);let ui,modo=null,tam='m',res=null,area=null,pronto=null,limpoAntes=false,rot=null;
 const CSS=`#am-mira,#am-barra,#am-ver{display:none;position:fixed;z-index:40;font-family:Barlow,sans-serif;color:#e9e6df}
 body.am-esc #am-mira,body.am-esc #am-barra{display:block}body.am-ver #am-ver{display:block}
 body.am-esc #side,body.am-esc #info,body.am-esc #v8quick,body.am-esc #hint,body.am-esc #top,body.am-esc #btnLimpo,body.am-esc .orback,body.am-esc #compass,body.am-esc #mapScale,body.am-esc #labels,body.am-esc .am-pino{display:none!important}
@@ -519,12 +526,13 @@ body.am-esc #side,body.am-esc #info,body.am-esc #v8quick,body.am-esc #hint,body.
 #am-barra{left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(14,15,18,.94);border-top:1px solid #ffffff22}
 #am-barra>div,#am-ver .pe>div{max-width:560px;margin:0 auto}#am-barra p,#am-ver p{margin:0 0 10px;font-size:14px;line-height:1.4}
 .am-l{display:flex;gap:8px;flex-wrap:wrap}.am-l .btn{flex:1 1 auto;min-height:44px;font-size:14px}.am-l .btn.on{background:#f2b64a;border-color:#f2b64a;color:#15120a}
-#am-ver{inset:0;background:#0b0c0e;overflow:hidden;touch-action:none}#am-ver .palco{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .7s}#am-ver.pronto .palco{opacity:1}#am-ver .palco canvas{display:block}#am-ver .palco svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#am-ver{inset:0;background:#0b0c0e;overflow:hidden;touch-action:none}#am-ver .palco{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .7s}#am-ver.pronto .palco{opacity:1}#am-ver .palco canvas,#am-ver .palco img{display:block;max-width:none}#am-ver .palco svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #am-ver .pe{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(14,15,18,.94);border-top:1px solid #ffffff22;touch-action:auto}
 #am-ver .inp{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}
 #am-ver .esp{position:absolute;inset:0 0 25% 0;display:grid;place-content:center;text-align:center;font-size:16px;pointer-events:none}#am-ver .esp i{display:block;width:220px;height:4px;margin:12px auto 0;background:#ffffff22}#am-ver .esp i b{display:block;height:100%;width:0;background:#f2b64a;transition:width .2s}
 body.am-ver #am-ver:not(.pronto){background:rgba(8,9,12,.45)}body.am-ver #am-barra,body.am-ver #am-mira{display:none}
 .am-pino{position:absolute;left:0;top:0;z-index:3;cursor:pointer;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#15120a;background:#f2b64a;border:0;padding:5px 9px;border-radius:3px;white-space:nowrap}
+#labels .am-pino.pronto{background:#15120aee;color:#f2b64a;box-shadow:inset 0 0 0 1.5px #f2b64a}
 body.limpo .am-pino,body:not(.master) .am-pino{display:none!important}`;
 function tela(){
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
@@ -545,7 +553,7 @@ function escolhe(){
   modo='esc';limpoAntes=C.limpoOn;if(!limpoAntes)C.limpo(true);document.body.classList.add('am-esc');rot=[C.controls.enableRotate,C.controls.minDistance];C.controls.enableRotate=false;C.controls.minDistance=40;
   mira(true);
 }
-function fecha(){modo=null;document.body.classList.remove('am-esc','am-ver');$('#am-ver').classList.remove('pronto');if(rot){[C.controls.enableRotate,C.controls.minDistance]=rot;rot=null}if(!limpoAntes)C.limpo(false);res=null;$('#am-ver .palco').textContent='';C.redesenha()}
+function fecha(){modo=null;document.body.classList.remove('am-esc','am-ver');$('#am-ver').classList.remove('pronto');if(rot){[C.controls.enableRotate,C.controls.minDistance]=rot;rot=null}if(!limpoAntes)C.limpo(false);res=null;pronto=null;$('#am-ver .palco').textContent='';C.redesenha()}
 const V={x:0,y:0,z:1};
 const poe=()=>{$('#am-ver .palco').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`};
 function dedos(el){const P=new Map();let u=null;const pe=e=>e.target.closest('.pe');
@@ -563,46 +571,61 @@ async function ver(a){
   const k=escala();C.controls.enabled=false;
   try{
     res=await gera(a,(t,p)=>{tx.textContent=t;br.style.width=(p===undefined?8:10+p*90)+'%'});
-    const p=$('.palco',el);p.textContent='';p.appendChild(res.canvas);p.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${res.W} ${res.H}"><defs><pattern id="am-g" width="${PPQ}" height="${PPQ}" patternUnits="userSpaceOnUse"><path d="M${PPQ} 0H0V${PPQ}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#am-g)"/></svg>`);
+    const p=$('.palco',el);p.textContent='';p.appendChild(res.canvas);p.insertAdjacentHTML('beforeend',quadros(res.W,res.H,PPQ));
     p.style.transition='none';V.z=a.w/k/res.W;V.x=innerWidth/2-res.W*V.z/2;V.y=innerHeight/2-res.H*V.z/2;poe();void p.offsetWidth;p.style.transition='';el.classList.add('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';
     p.style.transition='opacity .7s,transform 1.1s cubic-bezier(.3,.7,.2,1)';const z=Math.max(V.z,Math.max(innerWidth/res.W,(innerHeight-150)/res.H)*.98);V.z=z;V.x=innerWidth/2-res.W*z/2;V.y=(innerHeight-150)/2-res.H*z/2;requestAnimationFrame(()=>{poe();setTimeout(()=>{p.style.transition='opacity .7s'},1150)});
     peCriar();
   }catch(e){console.error(e);C.toast('Não consegui desenhar a área: '+((e&&e.message)||e));C.controls.enabled=true;modo='esc';document.body.classList.remove('am-ver')}
   C.controls.enabled=true;
 }
+const quadros=(W,H,q)=>`<svg viewBox="0 0 ${W} ${H}"><defs><pattern id="am-g" width="${q}" height="${q}" patternUnits="userSpaceOnUse"><path d="M${q} 0H0V${q}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="${Math.max(1.8,q/50)}"/></pattern></defs><rect width="100%" height="100%" fill="url(#am-g)"/></svg>`;
+async function verPronto(p){
+  if(modo==='ver')return;modo='ver';limpoAntes=C.limpoOn;pronto=p;area={x0:p.x0,z0:p.z0,w:p.w,h:p.h};const t=C.controls.target,dx=p.x0+p.w/2-t.x,dz=p.z0+p.h/2-t.z;t.x+=dx;t.z+=dz;C.camera.position.x+=dx;C.camera.position.z+=dz;C.redesenha();
+  const el=$('#am-ver');el.classList.remove('pronto');document.body.classList.add('am-ver');$('.esp span',el).textContent='Abrindo o mapa';$('.esp b',el).style.width='30%';$('.esp',el).style.display='';pe('');$('.pe',el).style.display='none';
+  try{
+    const r=await fetch(p.pasta+'mapa.json'+PVER+p.v);if(!r.ok)throw new Error('sem conexão');const d=await r.json(),im=new Image();im.alt=p.nome;im.src=p.pasta+'previa.webp'+PVER+p.v;await im.decode();if(pronto!==p)return;
+    res={...d,pronto:p,portas:d.paredes.filter(w=>w.d).length,luzes:d.luzes.map(l=>({id:crypto.randomUUID(),...l}))};
+    const k=$('.palco',el),W=im.naturalWidth,H=im.naturalHeight,alt=innerHeight-150;k.textContent='';k.appendChild(im);k.insertAdjacentHTML('beforeend',quadros(W,H,d.grade*W/d.W));k.style.transition='opacity .7s';
+    V.z=Math.max(innerWidth/W,alt/H);V.x=innerWidth/2-W*V.z/2;V.y=alt/2-H*V.z/2;poe();el.classList.add('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';peCriar();$('svg',el).style.display='none';
+  }catch(e){console.error(e);C.toast('Não consegui abrir o mapa pronto: '+((e&&e.message)||e));fecha()}
+}
+const livres=()=>{const L=C.DATA.areasMesa||[];return PRONTOS.filter(p=>!L.some(s=>s.pronto===p.id))};
 function peCriar(){const ms=C.OR.mesas||[];
-  pe(`<input class="inp" id="am-nome" maxlength="80" aria-label="Nome da cena" value="${C.esc(nomePerto(area))}">${ms.length>1?`<select class="inp" id="am-mesa" aria-label="Mesa">${ms.map(m=>`<option value="${m.id}">${C.esc(m.nome)}</option>`).join('')}</select>`:''}<div class="am-l"><button class="btn" id="am-outra">Outra área</button><button class="btn" id="am-grade">Grade</button><button class="btn acc" id="am-cria">${ms.length?'Criar cena na mesa':'Sem mesa nesta campanha'}</button></div>`);
-  $('#am-outra').onclick=()=>{document.body.classList.remove('am-ver');$('#am-ver').classList.remove('pronto');modo='esc';$('#am-ver .palco').textContent='';res=null;C.redesenha()};
+  pe(`<input class="inp" id="am-nome" maxlength="80" aria-label="Nome da cena" value="${C.esc(pronto?pronto.nome:nomePerto(area))}">${ms.length>1?`<select class="inp" id="am-mesa" aria-label="Mesa">${ms.map(m=>`<option value="${m.id}">${C.esc(m.nome)}</option>`).join('')}</select>`:''}<div class="am-l"><button class="btn" id="am-outra">${pronto?'Voltar':'Outra área'}</button><button class="btn" id="am-grade">Grade</button><button class="btn acc" id="am-cria">${ms.length?'Criar cena na mesa':'Sem mesa nesta campanha'}</button></div>`);
+  $('#am-outra').onclick=()=>{if(pronto)return fecha();document.body.classList.remove('am-ver');$('#am-ver').classList.remove('pronto');modo='esc';$('#am-ver .palco').textContent='';res=null;C.redesenha()};
   $('#am-grade').onclick=()=>{const s=$('#am-ver svg');s.style.display=s.style.display==='none'?'':'none'};
-  const b=$('#am-cria');b.disabled=!ms.length;b.onclick=async()=>{b.disabled=true;b.textContent='Enviando…';try{const s=await cria(ms.length>1?ms.find(m=>m.id===$('#am-mesa').value):ms[0],$('#am-nome').value.trim().slice(0,80)||'Área da cidade');peFeito(s)}catch(e){console.error(e);b.disabled=false;b.textContent='Tentar de novo';C.toast('Não consegui criar a cena: '+((e&&e.message)||e))}};
+  const b=$('#am-cria');b.disabled=!ms.length;b.onclick=async()=>{b.disabled=true;const an=t=>{b.textContent=t};an('Enviando…');try{const s=await cria(ms.length>1?ms.find(m=>m.id===$('#am-mesa').value):ms[0],$('#am-nome').value.trim().slice(0,80)||'Área da cidade',an);peFeito(s)}catch(e){console.error(e);b.disabled=false;b.textContent='Tentar de novo';C.toast('Não consegui criar a cena: '+((e&&e.message)||e))}};
 }
 const blobDe=(c,m,q)=>new Promise(r=>c.toBlob(r,m,q));
-async function cria(mesa,nome){
-  if(!mesa)throw new Error('escolha a mesa');const db=C.OR.db,R=res;
-  let b=await blobDe(R.canvas,'image/webp',.93),ext='webp';if(!b||b.type!=='image/webp'){b=await blobDe(R.canvas,'image/jpeg',.93);ext='jpg'}if(!b)throw new Error('imagem vazia');
-  const arq=crypto.randomUUID(),cena=crypto.randomUUID(),path=mesa.id+'/'+arq+'.'+ext;const ok=r=>{if(r.error)throw r.error;return r.data};
-  ok(await db.from('arquivos').insert({id:arq,mesa_id:mesa.id,tipo:'mapa',nome,path,mime:b.type,tamanho:b.size,criado_por:C.OR.uid}));
+async function pedacos(R){
+  if(R.pronto)return R.imagens.map(q=>({x:q.x,y:q.y,pega:async()=>{const r=await fetch(R.pronto.pasta+q.arq+PVER+R.pronto.v);if(!r.ok)throw new Error('não baixou o mapa');return new Blob([await r.arrayBuffer()],{type:'image/webp'})}}));
+  let b=await blobDe(R.canvas,'image/webp',.93);if(!b||b.type!=='image/webp')b=await blobDe(R.canvas,'image/jpeg',.93);if(!b)throw new Error('imagem vazia');return [{x:0,y:0,pega:async()=>b}]}
+async function cria(mesa,nome,an=()=>{}){
+  if(!mesa)throw new Error('escolha a mesa');const db=C.OR.db,R=res,ps=await pedacos(R),n=ps.length;
+  const cena=crypto.randomUUID(),feitos=[],ok=r=>{if(r.error)throw r.error;return r.data};
   try{
-    ok(await db.storage.from('mesa-arquivos').upload(path,b,{contentType:b.type,upsert:false}));
+    for(let i=0;i<n;i++){if(n>1)an(`Enviando ${i+1} de ${n}…`);const b=await ps[i].pega(),id=crypto.randomUUID(),path=mesa.id+'/'+id+(b.type==='image/webp'?'.webp':'.jpg');
+      ok(await db.from('arquivos').insert({id,mesa_id:mesa.id,tipo:'mapa',nome:n>1?`${nome} (${i+1} de ${n})`:nome,path,mime:b.type,tamanho:b.size,criado_por:C.OR.uid}));feitos.push({id,path});
+      ok(await db.storage.from('mesa-arquivos').upload(path,b,{contentType:b.type,upsert:false}))}
     const u=ok(await db.from('cenas').select('ordem').eq('mesa_id',mesa.id).order('ordem',{ascending:false}).limit(1));
-    ok(await db.from('cenas').insert({id:cena,mesa_id:mesa.id,nome,ordem:((u&&u[0]&&u[0].ordem)??-1)+1,escuro:!!C.st.noite,escuridao:.88,grade_px:PPQ,grade_m:MPQ,grade_visivel:true,nevoa:[],nevoa_cor:'#000000',nevoa_opacidade:.6,paredes:R.paredes,interiores:[],luzes:R.luzes}));
-    ok(await db.from('mapas_cena').insert({id:crypto.randomUUID(),cena_id:cena,arquivo_id:arq,x:0,y:0,escala:1,travado:true,ordem:0}));
-  }catch(e){await db.from('cenas').delete().eq('id',cena);await db.storage.from('mesa-arquivos').remove([path]);await db.from('arquivos').delete().eq('id',arq);throw e}
-  const s={id:crypto.randomUUID(),nome,cena,mesa:mesa.id,x0:area.x0,z0:area.z0,w:area.w,h:area.h};(C.DATA.areasMesa=C.DATA.areasMesa||[]).push(s);C.save();(C.OR.cenas=C.OR.cenas||[]).push({id:cena,nome,mesa:mesa.id,mesaNome:mesa.nome});lista();return s;
+    ok(await db.from('cenas').insert({id:cena,mesa_id:mesa.id,nome,ordem:((u&&u[0]&&u[0].ordem)??-1)+1,escuro:!!C.st.noite,escuridao:.88,grade_px:R.grade||PPQ,grade_m:MPQ,grade_visivel:true,nevoa:[],nevoa_cor:'#000000',nevoa_opacidade:.6,paredes:R.paredes,interiores:[],luzes:R.luzes}));
+    for(let i=0;i<n;i++)ok(await db.from('mapas_cena').insert({id:crypto.randomUUID(),cena_id:cena,arquivo_id:feitos[i].id,x:ps[i].x,y:ps[i].y,escala:1,travado:true,ordem:i}));
+  }catch(e){await db.from('cenas').delete().eq('id',cena);for(const f of feitos){await db.storage.from('mesa-arquivos').remove([f.path]);await db.from('arquivos').delete().eq('id',f.id)}throw e}
+  const s={id:crypto.randomUUID(),nome,cena,mesa:mesa.id,x0:area.x0,z0:area.z0,w:area.w,h:area.h,...(R.pronto?{pronto:R.pronto.id}:{})};(C.DATA.areasMesa=C.DATA.areasMesa||[]).push(s);C.save();(C.OR.cenas=C.OR.cenas||[]).push({id:cena,nome,mesa:mesa.id,mesaNome:mesa.nome});lista();return s;
 }
 function peFeito(s){pe(`<p><b>${C.esc(s.nome)}</b> está na mesa, com ${res.paredes.length-res.portas} paredes${res.portas?`, ${res.portas} ${res.portas>1?'portas':'porta'}`:''}${res.luzes.length?` e ${res.luzes.length} ${res.luzes.length>1?'luzes':'luz'}`:''}. Os jogadores ainda não veem.</p><div class="am-l"><button class="btn" id="am-fica">Continuar no mapa</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true)}
 async function vaiMesa(s,todos){if(todos){const r=await C.OR.db.rpc('ativar_cena',{p_cena:s.cena});if(r.error){C.toast('Não consegui abrir a cena: '+r.error.message);return}}location.href='mesa.html?mesa='+encodeURIComponent(s.mesa)}
-function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
+function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=livres().map(p=>`<div class="it" data-pr="${C.esc(p.id)}"><span style="flex:1">${C.esc(p.nome)}<br><small>Mapa pronto</small></span><button class="btn acc" data-ab="pr">Ver</button></div>`).join('')+L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
 let chave='',pin=[];
-function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=(C&&C.masterNow()&&C.DATA.areasMesa)||[],k=L.map(s=>s.id+s.nome).join();
-  if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino';el.textContent=s.nome;el.onclick=()=>pergunta(s);$('#labels').appendChild(el);return {el,s}})}
+function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]),...livres()]:[],k=L.map(s=>s.id+s.nome).join();
+  if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino'+(s.pasta?' pronto':'');el.textContent=s.nome;el.onclick=()=>s.pasta?verPronto(s):pergunta(s);$('#labels').appendChild(el);return {el,s}})}
   if(!pin.length)return;const v=new T.Vector3(),d=C.camera.position.distanceTo(C.controls.target);
   for(const {el,s} of pin){const x=s.x0+s.w/2,z=s.z0+s.h/2;v.set(x,Math.max(0,C.H(x,z))+6,z).project(C.camera);const on=d<3200&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=on?'':'none';if(on)el.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%)`}}
 function pergunta(s){if(!modo){limpoAntes=C.limpoOn;C.controls.target.x=s.x0+s.w/2;C.controls.target.z=s.z0+s.h/2}document.body.classList.add('am-ver');const el=$('#am-ver');el.classList.remove('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';
   pe(`<p><b>${C.esc(s.nome)}</b></p><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);C.redesenha()}
 window.CidadeMesa={iniciar(c){C=c;T=c.THREE;tela();$('#btnArea').onclick=()=>{document.getElementById('side').classList.remove('open');escolhe()};lista();
-    $('#areaList').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;const id=b.closest('[data-ar]').dataset.ar,s=C.DATA.areasMesa.find(q=>q.id===id);if(!s)return;if(b.dataset.ab==='x'){C.DATA.areasMesa=C.DATA.areasMesa.filter(q=>q.id!==id);C.save();lista();C.redesenha()}else pergunta(s)});C.redesenha()},
-  pinos,pisos,gera,escolhe,ver,get res(){return res}};
+    $('#areaList').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;if(b.dataset.ab==='pr'){document.getElementById('side').classList.remove('open');verPronto(PRONTOS.find(p=>p.id===b.closest('[data-pr]').dataset.pr));return}const id=b.closest('[data-ar]').dataset.ar,s=C.DATA.areasMesa.find(q=>q.id===id);if(!s)return;if(b.dataset.ab==='x'){C.DATA.areasMesa=C.DATA.areasMesa.filter(q=>q.id!==id);C.save();lista();C.redesenha()}else pergunta(s)});C.redesenha()},
+  kit:{U,mat,texturas,materiais,desenha,rng,cv,tex,TX:()=>TX,escala:q=>{PPQ=q;PPM=q/MPQ}},pinos,pisos,gera,escolhe,ver,verPronto,PRONTOS,get res(){return res}};
 })();
