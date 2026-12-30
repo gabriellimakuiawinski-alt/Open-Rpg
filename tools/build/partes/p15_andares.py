@@ -28,3 +28,9 @@ def aplicar(b):
           "(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))&&!(k=='map'&&!q&&!c&&window.ANDARES&&ANDARES.eAndar(i.id))).sort(srt)}")
     b.rep("ms=[...LIB.values()].filter(i=>i.k=='map').sort(srt);ED={id,sc:1};",
           "ms=[...LIB.values()].filter(i=>i.k=='map'&&!(window.ANDARES&&ANDARES.eAndar(i.id,id))).sort(srt);ED={id,sc:1};")
+    # mapa enorme com pedaços nítidos (mesa-nitido.js): de longe só o mapa de baixo; de perto, só os pedaços da tela
+    b.rep("const mrect=m=>{const im=", "const mrect=m=>{const nt=window.NITIDO&&NITIDO.de(m);if(nt)return{x:m.x,y:m.y,w:nt[2],h:nt[3]};const im=")
+    b.rep("const r=mrect(m),im=(LIB.get(m.i)||{}).img;if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;if(im&&",
+          "const r=mrect(m);if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;const nt=window.NITIDO&&NITIDO.de(m);if(nt&&!NITIDO.mostra(m,v.z*Q))return;const im=(LIB.get(m.i)||{}).img;if(nt&&!NITIDO.pronto(im))return;if(im&&")
+    b.rep("S.maps.every(m=>{const im=", "S.maps.every(m=>{if(window.NITIDO&&NITIDO.de(m))return true;const im=")
+    b.rep("fica=!!(azA&&s&&s.az&&s.az.g===azA.g);", "fica=!!(azA&&s&&s.az&&s.az.g===azA.g&&s.gs===S.gs);")

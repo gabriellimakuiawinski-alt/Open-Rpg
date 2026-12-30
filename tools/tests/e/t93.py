@@ -38,7 +38,7 @@ with sync_playwright() as p:
         try:pg.wait_for_function("q=>{const v="+vis[4:]+";return v.join()===q}",arg=quer,timeout=90000)
         except Exception:pass
     cam(1100,'Base dos Sobreviventes');chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t93_longe.png')
-    cam(600,'Prédio 1,Prédio 2,Prédio 3');chk('de perto, um pino por prédio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3'],ev(vis));pg.screenshot(path=SHOT+'t93_perto.png')
+    cam(600,'Prédio 1,Prédio 2,Prédio 3,Pátio');chk('de perto, um pino por prédio e o do pátio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3','Pátio'],ev(vis));pg.screenshot(path=SHOT+'t93_perto.png')
     toca="()=>{const e=[...document.querySelectorAll('.am-pino.andares')].find(e=>e.textContent==='Prédio 2'),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(q!==e)return false;e.click();return true}"
     try:pg.wait_for_function(toca,timeout=60000);t=True  # num passo só: o pino anda enquanto o 3D carrega
     except Exception:t=False;ev("()=>CidadeMesa.andares(CidadeMesa.ANDARES[0],1)")

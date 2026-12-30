@@ -92,23 +92,24 @@ const quer=r=>{const{N}=grade(r),q=new Set;
 let puxando=null,dePuxar=0;
 LAD.puxar=function(){if(GER||!MESA)return;if(puxando){dePuxar=1;return puxando}
  puxando=(async()=>{await null;/* sem isso o finally roda antes de puxando ser atribuído */try{do{dePuxar=0;
-  for(const r of LIB.values()){if(!r.lad||r.url||!r._ass||r.k=='aud')continue;const c=LAD.tela(r);if(!c)continue;
+  for(const r of LIB.values()){if(!r.lad||r.url||!r._ass||r.k=='aud'||(window.NITIDO&&NITIDO.frio(r.id)))continue;const c=LAD.tela(r);if(!c)continue;
    const{C}=grade(r),falta=[...quer(r)].filter(i=>!r._lok.has(i)&&!r._lvai.has(i));if(!falta.length)continue;
+   const tem=r._lok,vem=r._lvai;/* a tela pode ser solta no meio (mesa-nitido.js) */
    const poe=async(i,b)=>{const u=URL.createObjectURL(b),im=new Image;
     try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
      const cx=i%C,cy=Math.floor(i/C),k=c.k,g=c.getContext('2d'),w=Math.min(r.lad,r.lw-cx*r.lad),h=Math.min(r.lad,r.lh-cy*r.lad);g.drawImage(im,Math.floor(cx*r.lad*k),Math.floor(cy*r.lad*k),Math.ceil(w*k),Math.ceil(h*k));
-     r._lok.add(i);try{MIPC.delete(c)}catch(e){}draw()}finally{URL.revokeObjectURL(u);r._lvai.delete(i)}};
+     tem.add(i);try{MIPC.delete(c)}catch(e){}draw()}finally{URL.revokeObjectURL(u);vem.delete(i)}};
    /* falhou (rede): tenta de novo daqui a pouco, no máximo 6 vezes */
    const depois=()=>{if(r._lt||(r._ln=(r._ln||0)+1)>6)return;r._lt=setTimeout(()=>{r._lt=0;LAD.puxar()},1500*r._ln)};
-   for(let j=0;j<falta.length;j+=150){let ch=falta.slice(j,j+150);ch.forEach(i=>r._lvai.add(i));
+   for(let j=0;j<falta.length;j+=150){let ch=falta.slice(j,j+150);ch.forEach(i=>vem.add(i));
     /* o que este aparelho já guardou não precisa nem de link */
     const g=await Promise.all(ch.map(i=>leImg(caminho(r,i))));
     g.forEach((b,n)=>{if(b)poe(ch[n],b).catch(()=>{esqueceImg([caminho(r,ch[n])]);depois()})});ch=ch.filter((i,n)=>!g[n]);if(!ch.length)continue;
     let data=null;try{const q=await sb.storage.from(BUCKET).createSignedUrls(ch.map(i=>caminho(r,i)),86400);data=q&&q.data}catch(e){}
     if(!data)depois();
     const mp=new Map((data||[]).filter(d=>d&&d.signedUrl&&!d.error).map(d=>[d.path,d.signedUrl]));
-    ch.forEach(i=>{const u=mp.get(caminho(r,i));if(!u){r._lvai.delete(i);return}
-     baixaImg(caminho(r,i),u).then(b=>poe(i,b)).catch(()=>{r._lvai.delete(i);depois()})})}}
+    ch.forEach(i=>{const u=mp.get(caminho(r,i));if(!u){vem.delete(i);return}
+     baixaImg(caminho(r,i),u).then(b=>poe(i,b)).catch(()=>{vem.delete(i);depois()})})}}
  }while(dePuxar)}finally{puxando=null}})();return puxando};
 
 setTimeout(()=>{try{if(MESA&&LIBOK)LAD.depoisLib()}catch(e){}},0);
