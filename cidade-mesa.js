@@ -384,24 +384,26 @@ function monta(a){
       if(h<45){const y2=C.roadY(.1+(nl++)*.0007),b0=LI.pos.length/3;for(const [k,o] of [[-1,2.5],[1,2.5],[-1,2.85],[1,2.85]]){const p=v(k,o);LI.pos.push(p.x,y2(p.x,p.z),p.z);LI.uv.push(s>0?1-(k+1)/2:(k+1)/2,o);LI.at.push(q.w*.92,0,6)}LI.idx.push(b0,b0+2,b0+1,b0+1,b0+2,b0+3)}}
     for(const o of [TR,LI])if(o.idx.length){const g=new T.BufferGeometry(),n=new Float32Array(o.pos.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('position',new T.Float32BufferAttribute(o.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('aUv',new T.Float32BufferAttribute(o.uv,2));g.setAttribute('aRua',new T.Float32BufferAttribute(o.at,3));g.setIndex(o.idx);const m=new T.Mesh(g,o.mt);m.receiveShadow=true;m.frustumCulled=false;m.renderOrder=o.ord;m.name='semAltura';cena.add(m);desc.push(g)}}
   // veículos da área: os blocos simples saem e entra o desenho
-  const carros=C.vehicleSites.filter(v=>v.type&&dentro(v.x,v.z,6));
+  const carros=C.vehicleSites.filter(v=>v.type&&dentro(v.x,v.z,6)&&!(C.base&&C.base.ativa&&C.base.noMuro(v.x,v.z)));
   const noCarro=(x,y,z)=>{for(const v of carros){const dx=x-v.x,dz=z-v.z;if(dx*dx+dz*dz>64)continue;const c=Math.cos(v.a),s=Math.sin(v.a),u=dx*c-dz*s,t=dx*s+dz*c;if(Math.abs(u)<v.wide*.85&&Math.abs(t)<v.long*.56&&y<v.y+3.6)return true}return false};
   const porMat=new Map(),planos=[],caixasP=[];
   const m4=new T.Matrix4(),p3=new T.Vector3(),q4=new T.Quaternion(),s3=new T.Vector3(),eu=new T.Euler(0,0,0,'YXZ');
   const naoP=(k)=>k!=='pines'&&k!=='trees'&&k!=='leaves';
   for(const im of C.instMeshes){if(C.facadeMeshes.includes(im))continue;const k=im.geometry.userData.k;if(!k)continue;
     const bs=im.boundingSphere;if(bs&&(bs.center.x+bs.radius<X0||bs.center.x-bs.radius>X1||bs.center.z+bs.radius<Z0||bs.center.z-bs.radius>Z1))continue;
-    const A=im.instanceMatrix.array,base=im.userData.base,n=im.userData.base.length/3;
-    for(let i=0;i<n;i++){const o=i*16,x=A[o+12],z=A[o+14],sx=Math.hypot(A[o],A[o+1],A[o+2]),sz=Math.hypot(A[o+8],A[o+9],A[o+10]);
+    const base=im.userData.base,n=im.userData.base.length/3,esc=im.userData.escondidas; // peças trocadas pela Base em detalhe: só contam como parede
+    for(let i=0;i<n;i++){const oc=esc&&esc.get(i),A=oc||im.instanceMatrix.array,o=oc?0:i*16,x=A[o+12],z=A[o+14],sx=Math.hypot(A[o],A[o+1],A[o+2]),sz=Math.hypot(A[o+8],A[o+9],A[o+10]);
       const r=naoP(k)?Math.hypot(sx,sz)/2:sx*1.4;if(!dentro(x,z,r))continue;
       const y=A[o+13],sy=Math.hypot(A[o+4],A[o+5],A[o+6]),c=[base[i*3],base[i*3+1],base[i*3+2]];
       if(k==='boxes'&&(ehGente(sx,sy,sz)||ehGente(sx,sy-3,sz)||perto(sx,.55)&&perto(sz,.38)))continue;
       if(noCarro(x,y,z)&&(k==='boxes'||k==='leaves'))continue;
+      if(oc&&!naoP(k))continue;
       if(k==='trees'){planos.push({t:sx<1.4?'moita':'copa',x,y:y+sy*.55,z,s:sx*2.35,a:R()*6.283,c});continue}
       if(k==='pines'){planos.push({t:'pinho',x,y:y+sy*.5,z,s:Math.max(3,sx*2.9),a:R()*6.283,c});continue}
       if(k==='leaves'){planos.push({t:sy<sx*.4||sx<1.1?'mato':'moita',x,y:y+.12,z,s:sx*(sx<1.1?2:2.3),a:R()*6.283,c});continue}
       const mk=k==='boxes'||k==='glass'?'caixa':k==='roofs'||k==='hips'?'telha':'cil';
       const kk=mk==='caixa'?(k==='glass'?4:tipoCaixa(sx,sy,sz,c)):mk==='telha'?(Math.min(sx,sz)<6.5||sy<1.3&&sx>12?1:k==='roofs'?2:0):(k==='cones'&&sy<sx*1.1?1:0);
+      if(oc){if(k==='boxes'&&A[o+5]/sy>.93)caixasP.push({x,y,z,sx,sy,sz,a:Math.atan2(-A[o+2],A[o])});continue}
       let L=porMat.get(k);if(!L){L={mk,geo:im.geometry,m:[],c:[],s:[]};porMat.set(k,L)}
       for(let q=0;q<16;q++)L.m.push(A[o+q]);L.c.push(...c);L.s.push(sx,sy,sz,kk);
       if(k==='boxes'||k==='glass'||k==='cyls'){const ang=Math.atan2(-A[o+2],A[o]),up=A[o+5]/sy;if(up>.93)caixasP.push({x,y,z,sx:k==='cyls'?sx*2:sx,sy,sz:k==='cyls'?sz*2:sz,a:ang})}
@@ -413,7 +415,8 @@ function monta(a){
     let m;if(o.isInstancedMesh){m=new T.InstancedMesh(g,mt||o.material,1);m.count=o.count;m.instanceMatrix=o.instanceMatrix;m.instanceColor=o.instanceColor}else m=new T.Mesh(g,mt||o.material);
     m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorldNeedsUpdate=true;m.castShadow=true;m.receiveShadow=true;m.renderOrder=o.renderOrder;m.frustumCulled=false;cena.add(m);return m};
   C.scene.children.forEach(o=>{if(o===C.night||C.instMeshes.includes(o))return;
-    if(o.name==='v11-torre-praca')return;if(o===C.extra||o===C.railObjs||(o.name||'').startsWith('v11-'))o.traverse(q=>{if(q.isMesh&&!C.instMeshes.includes(q))copia(q,o===C.railObjs?M.trilhoFerro:null)});
+    if(o.name==='v11-torre-praca')return;if(o.name==='v11-base'){for(const q of C.base?C.base.malhas():[]){const m=copia(q);if(m&&q.userData.lote)m.count=q.userData.lote}return}
+    if(o===C.extra||o===C.railObjs||(o.name||'').startsWith('v11-'))o.traverse(q=>{if(q.isMesh&&!C.instMeshes.includes(q))copia(q,o===C.railObjs?M.trilhoFerro:null)});
     else if(o.name==='pisos')copia(o,M.piso);
     else if(o.isMesh&&!o.isInstancedMesh&&o.userData.d!==undefined&&o.geometry.attributes.color&&o.geometry.attributes.uv)copia(o)});
   // o monotrilho fica de fora: de cima ele taparia a rua
