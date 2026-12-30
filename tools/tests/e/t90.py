@@ -33,9 +33,12 @@ with sync_playwright() as p:
     pg.goto(BASE+'cidade.html?camp=c1');pg.wait_for_function("()=>!document.getElementById('loading')&&window.CidadeMesa",timeout=300000);pg.wait_for_timeout(1500)
     if not ev("()=>__t.masterNow()"):ev("()=>document.querySelector('#segModo [data-v=mestre]').click()")
     vis="()=>[...document.querySelectorAll('.am-pino.andares')].filter(e=>e.style.display!=='none').map(e=>e.textContent)"
-    cam=lambda h:(ev(f"()=>{{__t.controls.target.set(-952,0,172);__t.camera.position.set(-952,{h},172+{h}*.5)}}"),pg.wait_for_timeout(2500))
-    cam(1100);chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t90_longe.png')
-    cam(600);chk('de perto, um pino por prédio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3'],ev(vis));pg.screenshot(path=SHOT+'t90_perto.png')
+    def cam(h,quer):  # o pino só muda no próximo quadro do 3D, lento no GitHub: espera por ele
+        ev(f"()=>{{__t.controls.target.set(-952,0,172);__t.camera.position.set(-952,{h},172+{h}*.5)}}")
+        try:pg.wait_for_function("q=>{const v="+vis[4:]+";return v.join()===q}",arg=quer,timeout=90000)
+        except Exception:pass
+    cam(1100,'Base dos Sobreviventes');chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t90_longe.png')
+    cam(600,'Prédio 1,Prédio 2,Prédio 3');chk('de perto, um pino por prédio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3'],ev(vis));pg.screenshot(path=SHOT+'t90_perto.png')
     ev("()=>[...document.querySelectorAll('.am-pino.andares')].find(e=>e.textContent==='Prédio 2').click()");pg.wait_for_selector('#am-pac',timeout=60000)
     chk('sem os mapas pede o pacote','pacote' in pg.inner_text('#am-pe'))
     pg.set_input_files('#am-zip',pacote('outro-lugar'));pg.wait_for_timeout(1500);chk('pacote de outro lugar é recusado',ev("()=>__B.cenas.length")==0)
