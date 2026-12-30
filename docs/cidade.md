@@ -93,7 +93,7 @@ Alguns lugares já têm o mapa desenhado à parte e guardado no site. O primeiro
 - Teste: `t87`.
 
 ## Lugar com andares (30/12/2026, etapa 47): Base dos Sobreviventes
-Lista `ANDARES` do `cidade-mesa.js`. De longe, um pino "Base dos Sobreviventes"; de perto, um por prédio. Tocar abre a escolha de prédio e andar ("Abrir na mesa" / "Mostrar aos jogadores"). Se os andares ainda não estão na mesa, pede o pacote `.zip` (só uma vez; as imagens vão para a biblioteca privada, nunca para o site). Escolher uma área em cima da Base também oferece "Abrir os andares". O pacote é feito por `tools/cidade/base/` (paredes, portas e luzes saem das próprias imagens). Falta: o pátio e os telhados como cena do mesmo grupo. Teste `t90`.
+Lista `ANDARES` do `cidade-mesa.js`. De longe, um pino "Base dos Sobreviventes"; de perto, um por prédio. Tocar abre a escolha de prédio e andar ("Abrir na mesa" / "Mostrar aos jogadores"). Se os andares ainda não estão na mesa, pede o pacote `.zip` (só uma vez; as imagens vão para a biblioteca privada, nunca para o site). Escolher uma área em cima da Base também oferece "Abrir os andares". O pacote é feito por `tools/cidade/base/` (paredes, portas e luzes saem das próprias imagens). Falta: o pátio e os telhados como cena do mesmo grupo. Teste `t93`.
 
 ## Base dos Sobreviventes em detalhe (30/12/2026, `cidade-base.js` + `base3d/`)
 A cidade continua nascendo com a Base simples (v9). Quando a câmera chega perto (900 m; 620 m no celular), o `cidade-base.js` baixa e monta a versão detalhada (3 prédios, muro de sucata, pátio, telhados, luzes) e esconde as peças simples; ao se afastar, volta a simples. Sem SQL.

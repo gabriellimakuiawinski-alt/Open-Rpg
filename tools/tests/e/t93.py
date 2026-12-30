@@ -1,4 +1,4 @@
-# t90 (30/12/2026, etapa 47): mapa da cidade — lugar com andares (Base): pino, importar o pacote, escolher prédio e andar, abrir na mesa.
+# t93 (30/12/2026, etapa 47): mapa da cidade — lugar com andares (Base): pino, importar o pacote, escolher prédio e andar, abrir na mesa.
 import json,os,sys,zipfile
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.abspath(os.path.join(HERE,"..","..",".."))
@@ -37,14 +37,17 @@ with sync_playwright() as p:
         ev(f"()=>{{__t.controls.target.set(-952,0,172);__t.camera.position.set(-952,{h},172+{h}*.5)}}")
         try:pg.wait_for_function("q=>{const v="+vis[4:]+";return v.join()===q}",arg=quer,timeout=90000)
         except Exception:pass
-    cam(1100,'Base dos Sobreviventes');chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t90_longe.png')
-    cam(600,'Prédio 1,Prédio 2,Prédio 3');chk('de perto, um pino por prédio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3'],ev(vis));pg.screenshot(path=SHOT+'t90_perto.png')
-    pg.wait_for_timeout(1500);r=pg.locator('.am-pino.andares',has_text='Prédio 2').bounding_box();pg.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);pg.wait_for_selector('#am-pac',timeout=60000)
+    cam(1100,'Base dos Sobreviventes');chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t93_longe.png')
+    cam(600,'Prédio 1,Prédio 2,Prédio 3');chk('de perto, um pino por prédio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3'],ev(vis));pg.screenshot(path=SHOT+'t93_perto.png')
+    toca="()=>{const e=[...document.querySelectorAll('.am-pino.andares')].find(e=>e.textContent==='Prédio 2'),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(q!==e)return false;e.click();return true}"
+    try:pg.wait_for_function(toca,timeout=60000);t=True  # num passo só: o pino anda enquanto o 3D carrega
+    except Exception:t=False;ev("()=>CidadeMesa.andares(CidadeMesa.ANDARES[0],1)")
+    chk('o pino recebe o toque',t);pg.wait_for_selector('#am-pac',timeout=120000)
     chk('sem os mapas pede o pacote','pacote' in pg.inner_text('#am-pe'))
     pg.set_input_files('#am-zip',pacote('outro-lugar'));pg.wait_for_timeout(1500);chk('pacote de outro lugar é recusado',ev("()=>__B.cenas.length")==0)
     pg.set_input_files('#am-zip',pacote('base-sfl2'));pg.wait_for_selector('#am-ver .am-a',timeout=60000)
     chk('cria um andar por cena, com o mapa',ev("()=>[__B.cenas.length,__B.arquivos.length,__B.mapas_cena.length]")==[9,9,9])
-    chk('abre no prédio tocado, no térreo',pg.inner_text('#am-ver .am-p .on')=='Prédio 2' and 'entrada' in pg.inner_text('#am-ver .am-a .on'));pg.screenshot(path=SHOT+'t90_andares.png')
+    chk('abre no prédio tocado, no térreo',pg.inner_text('#am-ver .am-p .on')=='Prédio 2' and 'entrada' in pg.inner_text('#am-ver .am-a .on'));pg.screenshot(path=SHOT+'t93_andares.png')
     pg.click('#am-ver [data-p="2"]');pg.locator('#am-ver .am-a .btn',has_text='sala 22').click();c=ev("()=>__B.cenas.find(c=>c.andar.o==='p2a2').id")
     pg.click('#am-todos');pg.wait_for_timeout(400);chk('mostrar aos jogadores ativa o andar escolhido',ev("()=>__rpc")==[['ativar_cena',{'p_cena':c}]],ev("()=>__rpc"))
     pg.click('#am-fica');chk('voltar fecha',not ev("()=>document.body.classList.contains('am-ver')"))
