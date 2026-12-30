@@ -37,12 +37,12 @@ with sync_playwright() as p:
     ctx,pg=abre('mestre');pg.wait_for_function("()=>!document.getElementById('loading')&&window.CidadeMesa",timeout=300000);pg.wait_for_timeout(1500)
     if not pg.evaluate("()=>__t.masterNow()"):pg.evaluate("()=>document.querySelector('#segModo [data-v=mestre]').click()")
     # os arquivos de cada mapa pronto batem com o mapa.json
-    for q in pg.evaluate("()=>CidadeMesa.PRONTOS"):
+    for q in pg.evaluate("()=>CidadeMesa.PRONTOS.flatMap(p=>p.partes)"):
         d=json.load(open(ROOT+'/'+q['pasta']+'mapa.json'));im=d['imagens']
         chk(q['id']+': pedaços cobrem o mapa e cabem na mesa',sum(i['w']*i['h'] for i in im)==d['W']*d['H'] and all(i['w']*i['h']<=16e6 for i in im),im)
         s=pg.evaluate("async L=>{const o=[];for(const u of L){const i=new Image();i.src=u;await i.decode();o.push([i.naturalWidth,i.naturalHeight])}return o}",[q['pasta']+i['arq'] for i in im])
         chk(q['id']+': tamanho real das imagens',s==[[i['w'],i['h']] for i in im],s)
-        chk(q['id']+': grade em escala',abs(d['W']/d['grade']*1.5-q['w'])<.1 and abs(d['H']/d['grade']*1.5-q['h'])<.1,[d['W'],d['grade']])
+        chk(q['id']+': grade inteira',d['grade']==152 and d['W']%152==0 and d['H']%152==0 or q['id']=='estadio' and d['grade']==72,[d['W'],d['H'],d['grade']])
         chk(q['id']+': paredes e luzes dentro do mapa',all(-d['grade']<=w[k]<=d['W' if k[0]=='x' else 'H']+d['grade'] for w in d['paredes'] for k in('x1','y1','x2','y2')) and all(0<=l['x']<=d['W'] and 0<=l['y']<=d['H'] for l in d['luzes']))
     pg.evaluate("()=>{const p=CidadeMesa.PRONTOS[0];__t.controls.target.set(p.x0+p.w/2,0,p.z0+p.h/2);__t.camera.position.set(p.x0+p.w/2,520,p.z0+p.h/2+420)}");pg.wait_for_timeout(2500);pg.screenshot(path=SHOT+'t87_pino.png')
     chk('pino do mapa pronto aparece no estádio',pg.evaluate("()=>{const e=document.querySelector('.am-pino.pronto');return !!e&&e.style.display!=='none'}"))
@@ -62,10 +62,19 @@ with sync_playwright() as p:
     chk('cena única com os 3 pedaços lado a lado',len(c)==1 and len(A)==3 and [m['x'] for m in M]==[0,2520,5040] and [m['arquivo_id'] for m in M]==[a['id'] for a in A] and all(m['cena_id']==c[0]['id'] and m['escala']==1 for m in M),M)
     chk('cena com grade, paredes, portas e luzes com id',c[0]['grade_px']==72 and len(c[0]['paredes'])>100 and any(w['d'] for w in c[0]['paredes']) and len(c[0]['luzes'])>10 and all(l.get('id') for l in c[0]['luzes']),c[0]['grade_px'])
     z=pg.evaluate("()=>({a:__t.DATA.areasMesa,pub:JSON.stringify(__t.ORpublico(__t.DATA)).includes('areasMesa'),pr:document.querySelectorAll('#areaList [data-pr]').length})")
-    chk('vira área da mesa, some da lista de prontos e não vai aos jogadores',z['a'][0].get('pronto')=='estadio' and not z['pub'] and z['pr']==0,z)
+    chk('vira área da mesa e não vai aos jogadores',z['a'][0].get('pronto')=='estadio' and not z['pub'] and z['pr']==1,z)
+    # andares: cada um vira a sua cena; o que já foi criado abre a mesa em vez de criar outra vez
+    chk('abas com o gramado e os 3 andares',pg.evaluate("()=>[...document.querySelectorAll('.am-abas button')].map(b=>b.textContent)")==['Gramado ✓','Térreo','1º andar','2º andar'])
+    for k,nome in((1,'Estádio · Térreo'),(2,'Estádio · 1º andar'),(3,'Estádio · 2º andar')):
+        pg.evaluate("k=>document.querySelector(`.am-abas [data-pt='${k}']`).click()",k);pg.wait_for_function("n=>document.querySelector('#am-ver.pronto')&&document.getElementById('am-nome')&&document.getElementById('am-nome').value===n",arg=nome,timeout=120000);pg.wait_for_timeout(900);pg.screenshot(path=SHOT+f't87_andar{k}.png')
+    pg.evaluate("()=>__ops.splice(0)");pg.click('#am-cria');pg.wait_for_selector('#am-todos',timeout=120000)
+    o=pg.evaluate("()=>__ops");c2=[x[2] for x in o if x[0]=='insert' and x[1]=='cenas'];M2=[x[2] for x in o if x[0]=='insert' and x[1]=='mapas_cena']
+    chk('2º andar vira outra cena',len(c2)==1 and c2[0]['grade_px']==152 and c2[0]['id']!=c[0]['id'] and len(M2)>=2 and M2[0]['x']==0,c2[0]['grade_px'] if c2 else '')
+    pg.evaluate("()=>document.querySelector(`.am-abas [data-pt='0']`).click()");pg.wait_for_function("()=>document.querySelector('#am-ver.pronto')&&/já está na mesa/.test(document.getElementById('am-pe').textContent)",timeout=120000)
+    chk('parte já criada não cria de novo',pg.evaluate("()=>!document.getElementById('am-cria')&&!!document.getElementById('am-todos')"));pg.screenshot(path=SHOT+'t87_ja.png')
     pg.click('#am-fica');pg.wait_for_timeout(1500)
     chk('pino vira o da mesa',pg.evaluate("()=>!document.querySelector('.am-pino.pronto')&&document.querySelectorAll('.am-pino:not(.andares)').length===1"))
-    pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()")
+    pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()");pg.wait_for_timeout(500);pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()");pg.wait_for_timeout(900)
     try: pg.wait_for_function("()=>!!document.querySelector('.am-pino.pronto')&&!!document.querySelector('#areaList [data-pr]')",timeout=60000)  # o pino só volta no próximo quadro do mapa 3D, lento no CI
     except Exception: pass
     chk('tirar da lista devolve o mapa pronto',pg.evaluate("()=>!!document.querySelector('.am-pino.pronto')&&!!document.querySelector('#areaList [data-pr]')"))
