@@ -19,7 +19,7 @@ def chk(n,c,x=""):(ok if c else bad).append(n+(" -> "+str(x)[:300] if (not c and
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     def abre(role,store=None):
-        ctx=b.new_context(viewport={"width":390,"height":844},bypass_csp=True);ctx.add_init_script("window.__ROLE="+json.dumps(role))
+        ctx=b.new_context(viewport={"width":390,"height":844},has_touch=True,bypass_csp=True);ctx.add_init_script("window.__ROLE="+json.dumps(role))
         if store:ctx.add_init_script("localStorage.setItem('__store',"+json.dumps(json.dumps(store))+")")
         def rt(r):
             u=r.request.url
@@ -49,7 +49,9 @@ with sync_playwright() as p:
     dist=pg.evaluate("()=>(l=>{if(!l)return null;const q=Array.isArray(l)?{x:l[0],z:l[l.length-1]}:l.position||(l.x===undefined?l.o||l.g||l:l);return [q.x,q.z]})(__t.landmark.estadio)")
     if dist:
         q=pg.evaluate("()=>{const p=CidadeMesa.PRONTOS[0];return [p.x0+p.w/2,p.z0+p.h/2]}");chk('no lugar do estádio 3D',abs(q[0]-dist[0])<1 and abs(q[1]-dist[1])<1,[q,dist])
-    pg.evaluate("()=>document.querySelector('.am-pino.pronto').click()");pg.wait_for_selector('#am-ver.pronto #am-cria',timeout=120000);pg.wait_for_timeout(1200);pg.screenshot(path=SHOT+'t87_ver.png')
+    # toque de verdade: #labels não recebe toque, então o pino precisa ligar pointer-events (30/12/2026)
+    c0=pg.evaluate("()=>{const r=document.querySelector('.am-pino.pronto').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
+    chk('o pino recebe o toque',pg.evaluate("c=>!!document.elementFromPoint(c[0],c[1])?.closest('.am-pino')",c0));pg.touchscreen.tap(*c0);pg.wait_for_selector('#am-ver.pronto #am-cria',timeout=120000);pg.wait_for_timeout(1200);pg.screenshot(path=SHOT+'t87_ver.png')
     chk('prévia aberta com o nome do lugar',pg.evaluate("()=>document.getElementById('am-nome').value")=='Acampamento do Estádio')
     pg.click('#am-grade');pg.wait_for_timeout(200);chk('grade liga',pg.evaluate("()=>document.querySelector('#am-ver svg').style.display")=='');pg.screenshot(path=SHOT+'t87_grade.png')
     pg.evaluate("()=>{window.__falha=true}");pg.click('#am-cria');pg.wait_for_function("()=>/Tentar/.test(document.getElementById('am-cria').textContent)",timeout=120000)

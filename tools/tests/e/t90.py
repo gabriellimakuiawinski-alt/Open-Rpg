@@ -39,7 +39,7 @@ with sync_playwright() as p:
         except Exception:pass
     cam(1100,'Base dos Sobreviventes');chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t90_longe.png')
     cam(600,'Prédio 1,Prédio 2,Prédio 3');chk('de perto, um pino por prédio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3'],ev(vis));pg.screenshot(path=SHOT+'t90_perto.png')
-    ev("()=>[...document.querySelectorAll('.am-pino.andares')].find(e=>e.textContent==='Prédio 2').click()");pg.wait_for_selector('#am-pac',timeout=60000)
+    pg.wait_for_timeout(1500);r=pg.locator('.am-pino.andares',has_text='Prédio 2').bounding_box();pg.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);pg.wait_for_selector('#am-pac',timeout=60000)
     chk('sem os mapas pede o pacote','pacote' in pg.inner_text('#am-pe'))
     pg.set_input_files('#am-zip',pacote('outro-lugar'));pg.wait_for_timeout(1500);chk('pacote de outro lugar é recusado',ev("()=>__B.cenas.length")==0)
     pg.set_input_files('#am-zip',pacote('base-sfl2'));pg.wait_for_selector('#am-ver .am-a',timeout=60000)
