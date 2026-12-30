@@ -1,0 +1,92 @@
+# Andares (30/12/2026, etapa 47): importar o pacote, painel, trocar de andar, escada, ponte, modo "cada um no seu", trazer, continuar pacote interrompido.
+from lib import *
+import zipfile,tempfile
+d=seed()
+png('/tmp/az.png',80,40,(60,90,120));IMG=open('/tmp/az.png','rb').read()
+def lig(t,para,x): return dict(t=t,para=para,x=x,y=100,w=100,h=100,px=x+50,py=230)
+def pacote(faltando=False,comp=zipfile.ZIP_STORED):
+    A=[]
+    for p in(0,1):
+        for n in(0,1,2):
+            L=[]
+            if n<2:L.append(lig('sobe',f'p{p}a{n+1}',200))
+            if n:L.append(lig('desce',f'p{p}a{n-1}',200))
+            if n==1:L.append(lig('ponte',f'p{1-p}a1',600))
+            A.append(dict(id=f'p{p}a{n}',p=p,n=n,nome=('térreo' if n==0 else f'{n}º andar')+f': sala <b>{p}{n}</b>',paredes=[dict(x1=0,y1=300,x2=900,y2=300,d=0),dict(x1=0,y1=0,x2='x',y2=1)],luzes=[dict(x=50,y=50,R=4,c='#ffaa00',a=.8),dict(x=1,y=1,R=3,c='red')],lig=L,imagens=[dict(arq=f'p{p}a{n}-1.png',x=0,y=0),dict(arq=f'p{p}a{n}-2.png',x=80,y=0)]))
+    f=tempfile.NamedTemporaryFile(suffix='.zip',delete=False).name;z=zipfile.ZipFile(f,'w',comp)
+    for a in A:
+        for i in a['imagens']:
+            if not(faltando and i['arq']=='p1a2-2.png'):z.writestr(i['arq'],IMG)
+    z.writestr('andares.json',json.dumps(dict(formato='openrpg-andares',v=1,id='torre',nome='Torre',grade=50,grade_m=1.5,W=1000,H=400,predios=['Prédio 1','Prédio 2'],andares=A)));z.close();return f
+C=lambda n:q(f"select to_jsonb(id::text) from public.cenas where andar->>'o'='{n}'")
+pgx.admin(f"insert into public.personagens(id,user_id,campanha_id,nome,dados) values ('{ids(5,2)}','{U['K']}','{ids(9,1)}','Heroi do K','{{}}')")
+def tok(nome): return q(f"select jsonb_build_object('c',c.andar->>'o','x',t.x,'y',t.y) from public.tokens t join public.cenas c on c.id=t.cena_id where t.nome='{nome}'")
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    pm=abre(b,'M',d);ev=pm.evaluate;pm.wait_for_timeout(700)
+    chk("sem andares o painel não aparece",not pm.is_visible('#az'))
+    open('/tmp/ruim.zip','wb').write(b'nada');pm.set_input_files('#azfi','/tmp/ruim.zip');pm.wait_for_timeout(500)
+    chk("arquivo que não é pacote é recusado",q("select to_jsonb(count(*)) from public.cenas")==2)
+    pm.set_input_files('#azfi',pacote(True));pm.wait_for_timeout(3500)
+    chk("pacote com imagem faltando para no meio",q("select to_jsonb(count(*)) from public.mapas_cena m join public.cenas c on c.id=m.cena_id where c.andar is not null")<12)
+    pm.set_input_files('#azfi',pacote(comp=zipfile.ZIP_DEFLATED));espera(pm,"scene(S.cur).az&&!document.querySelector('#az').classList.contains('hid')");pm.wait_for_timeout(800)
+    chk("importar de novo completa sem duplicar",q("select jsonb_build_array((select count(*) from public.cenas where andar is not null),(select count(*) from public.mapas_cena m join public.cenas c on c.id=m.cena_id where c.andar is not null),(select count(*) from public.arquivos a join public.pastas f on f.id=a.pasta_id where f.nome='Torre'),(select count(*) from public.pastas where nome='Torre'))")==[6,12,12,1])
+    chk("parede inválida fica de fora, a boa entra",q("select to_jsonb(jsonb_array_length(paredes)) from public.cenas where andar->>'o'='p0a0'")==1)
+    chk("luz boa entra, inválida não",q("select luzes from public.cenas where andar->>'o'='p0a0'")[0]['R']==4 and q("select to_jsonb(jsonb_array_length(luzes)) from public.cenas where andar->>'o'='p0a0'")==1)
+    chk("escada aponta para a cena certa",q("select andar->'lig'->0->'para' from public.cenas where andar->>'o'='p0a0'")==C('p0a1'))
+    chk("abre no térreo com o painel",'Mudar de andar' in pm.inner_text('#az') and 'Prédio 1 · térreo' in pm.inner_text('#rmb') and pm.locator('#az [data-azc]').count()==3)
+    chk("título entra como texto",pm.locator('#az .an b').count()==3 and '<b>00</b>' in pm.inner_text('#az .an'))
+    chk("um cartão só na lista de cenas",ev("items('scn',null,'').length")==3 and ev("items('scn',null,'').filter(i=>i.n=='Torre').length")==1)
+    chk("mapas dos andares fora da lista geral",ev("items('map',null,'').length")==1 and ev("items('map',S.fl.find(f=>f.n=='Torre').id,'').length")==12)
+    pm.click('#az [data-az=escuro]');pm.wait_for_timeout(900);chk("escurecer vale para todos os andares e só para eles",q("select jsonb_build_array(count(*) filter (where escuro and andar is not null),count(*) filter (where escuro and andar is null)) from public.cenas")==[6,0])
+    pm.click('#az [data-az=escuro]');pm.wait_for_timeout(900);chk("e acende de volta",q("select to_jsonb(count(*)) from public.cenas where escuro")==0)
+    ev("S.v={x:33,y:44,z:.7}");pm.click(f"#az [data-azc='{C('p0a1')}']");pm.wait_for_timeout(300)
+    chk("trocar de andar mantém a câmera",ev("[S.cur,S.v.x,S.v.y,S.v.z]")==[C('p0a1'),33,44,.7])
+    pm.wait_for_timeout(900);chk("os jogadores continuam na cena deles",q("select to_jsonb(cena_ativa::text) from public.mesas")==d['cA'])
+    chk("só corta o mapa do andar que abriu",ev("[...LIB.values()].filter(r=>r.k=='map'&&!r.lad&&ANDARES.eAndar(r.id)).length")>0)
+    # personagem do K na cena ativa também
+    pgx.admin(f"insert into public.tokens(id,cena_id,nome,x,y,criado_por,personagem_id) values ('{ids(4,9)}','{d['cA']}','HK',900,100,'{U['M']}','{ids(5,2)}')");emit(pm,'tokens','INSERT',ids(4,9))
+    pm.click('#az [data-az=mostra]');pm.wait_for_timeout(500)
+    chk("mostrar este andar",q("select to_jsonb(cena_ativa::text) from public.mesas")==C('p0a1'))
+    pm.evaluate(f"ativarCena('{d['cA']}')");pm.wait_for_timeout(400)
+    pm.click('#az [data-az=traz]');pm.wait_for_timeout(1200)
+    chk("trazer busca os personagens da cena ativa",tok('Heroi')['c']=='p0a1' and tok('HK')['c']=='p0a1' and q("select to_jsonb(count(*)) from public.tokens where nome='Goblin'")==1,[tok('Heroi'),tok('HK')])
+    chk("e o painel do mestre fica igual ao banco",ev("S.tok.map(t=>t.n).sort()")==['HK','Heroi'] and ev(f"scene('{d['cA']}').tok.some(t=>t.n=='Heroi')")==False)
+    pm.wait_for_timeout(700);chk("nada foi apagado ao salvar",q("select to_jsonb(count(*)) from public.tokens")==6)
+    pm.click('#az [data-az=mostra]');pm.wait_for_timeout(500)
+    pj=abre(b,'J',d);pk=abre(b,'K',d);pj.wait_for_timeout(700)
+    chk("modo junto: jogador vê o andar mostrado, sem escolher",pj.evaluate("S.scenes.length")==1 and pj.is_disabled('#az [data-az=abre]') and pj.evaluate("scene(S.cur).az.o")=='p0a1')
+    J="S.tok.find(t=>t.n=='Heroi')"
+    poe=lambda pg,nome,x,y:(pg.evaluate(f"sb.rpc('mover_token',{{p_id:S.tok.find(t=>t.n=='{nome}').id,p_x:{x},p_y:{y}}})"),pg.evaluate(f"(()=>{{const t=S.tok.find(t=>t.n=='{nome}');t.x={x};t.y={y};LAST.t.set(t.id,tkSnap(t,S.cur));draw()}})()"),pg.wait_for_timeout(500))
+    poe(pj,'Heroi',225,125);chk("modo junto: na escada o jogador não tem botão",not pj.is_visible('#azl'))
+    poe(pj,'Heroi',400,400)
+    pm.click('#az [data-azm=cada]');pm.wait_for_timeout(500)
+    m=q("select to_jsonb(m) from public.mesas m where nome='Mesa Teste'")
+    avisa=lambda *P:[x.evaluate("n=>window.__rtEmit('mesas',{eventType:'UPDATE',new:n,old:{}})",q("select to_jsonb(m) from public.mesas m where nome='Mesa Teste'")) for x in P]
+    avisa(pj,pk);pj.wait_for_timeout(900)
+    poe(pj,'Heroi',225,125)
+    chk("na escada aparecem subir e descer",pj.is_visible('#azl') and 'Subir: 2º andar' in pj.inner_text('#azl') and 'Descer: Térreo' in pj.inner_text('#azl'),pj.inner_text('#azl'))
+    pj.screenshot(path='/tmp/open-rpg-shots/t91_escada.png')
+    pj.locator('#azl button',has_text='Subir').click();espera(pj,"scene(S.cur)&&scene(S.cur).az.o=='p0a2'");pj.wait_for_timeout(500)
+    chk("sobe e a tela vai junto",tok('Heroi')=={'c':'p0a2','x':225,'y':205} and pj.evaluate("S.scenes.length")==1,tok('Heroi'))
+    chk("os outros continuam no andar deles",pk.evaluate("scene(S.cur).az.o")=='p0a1')
+    emit(pk,'cenas','UPDATE',C('p0a1'));pk.wait_for_timeout(600)
+    chk("quem ficou deixa de ver quem subiu",pk.evaluate("S.tok.map(t=>t.n)")==['HK'],pk.evaluate("S.tok.map(t=>t.n)"))
+    pk.evaluate("resync()");pk.wait_for_timeout(500);chk("reconectar não tira o jogador do andar dele",pk.evaluate("scene(S.cur).az.o")=='p0a1')
+    emit(pm,'tokens','UPDATE',d['tHeroi']);pm.wait_for_timeout(500)
+    chk("mestre acompanha: contagem por andar",'1 personagem' in pm.inner_text(f"#az [data-azc='{C('p0a2')}']") and ev("S.scenes.flatMap(s=>s.tok).filter(t=>t.n=='Heroi').length")==1)
+    pm.wait_for_timeout(700);chk("e o salvamento do mestre não apaga o token",tok('Heroi')['c']=='p0a2')
+    # mestre leva o K pela ponte
+    ev("(()=>{const t=S.tok.find(t=>t.n=='HK');t.x=625;t.y=125;sel=t;ui();save()})()");pm.wait_for_timeout(900)
+    chk("ponte na barra do mestre",'Atravessar: Prédio 2, 1º andar' in pm.inner_text('#azl'),pm.inner_text('#azl'))
+    pm.screenshot(path='/tmp/open-rpg-shots/t91_mestre.png')
+    pm.locator('#azl button',has_text='Atravessar').click();pm.wait_for_timeout(800)
+    chk("atravessa",tok('HK')['c']=='p1a1',tok('HK'))
+    r=pgx.run(U['K'],f"select to_jsonb(t) from public.tokens t where id='{ids(4,9)}'")['data']
+    pk.evaluate("r=>window.__rtEmit('tokens',{eventType:'UPDATE',new:r,old:{}})",r);espera(pk,"scene(S.cur)&&scene(S.cur).az.o=='p1a1'")
+    chk("a tela do jogador levado vai junto",pk.evaluate("S.tok.map(t=>t.n)")==['HK'])
+    pm.click('#az [data-azm=junto]');pm.wait_for_timeout(400);avisa(pj,pk);espera(pj,"scene(S.cur)&&scene(S.cur).az.o=='p0a1'");pj.wait_for_timeout(400)
+    chk("voltar ao modo junto leva todos para o andar mostrado",pk.evaluate("scene(S.cur).az.o")=='p0a1')
+    for n,pg in(('mestre',pm),('J',pj),('K',pk)): chk(f"sem erro de script ({n})",not [e for e in pg.errs if 'ERR_' not in e and 'pacote' not in e],pg.errs[:3])
+    b.close()
+report()

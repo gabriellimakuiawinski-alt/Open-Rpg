@@ -77,7 +77,7 @@ with sync_playwright() as p:
     pg.click('#am-novo');pg.wait_for_timeout(200);pg.click('#am-cria');pg.wait_for_selector('#am-todos',timeout=120000)
     chk('criar de novo troca o registro da parte',pg.evaluate("()=>__t.DATA.areasMesa.filter(s=>s.pronto==='estadio').length")==1)
     pg.click('#am-fica');pg.wait_for_timeout(1500)
-    chk('pino vira o da mesa',pg.evaluate("()=>!document.querySelector('.am-pino.pronto')&&document.querySelectorAll('.am-pino').length===1"))
+    chk('pino vira o da mesa',pg.evaluate("()=>!document.querySelector('.am-pino.pronto')&&document.querySelectorAll('.am-pino:not(.andares)').length===1"))
     pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()");pg.wait_for_timeout(500);pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()");pg.wait_for_timeout(900)
     try: pg.wait_for_function("()=>!!document.querySelector('.am-pino.pronto')&&!!document.querySelector('#areaList [data-pr]')",timeout=60000)  # o pino só volta no próximo quadro do mapa 3D, lento no CI
     except Exception: pass

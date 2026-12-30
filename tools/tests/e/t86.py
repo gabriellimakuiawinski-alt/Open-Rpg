@@ -62,7 +62,7 @@ with sync_playwright() as p:
     z=pg.evaluate("()=>({n:__t.DATA.areasMesa.length,pub:JSON.stringify(__t.ORpublico(__t.DATA)).includes('areasMesa'),li:document.getElementById('areaList').textContent,inj:!!document.querySelector('#am-ver base,#areaList base')})")
     chk('área guardada no mapa e fora da versão dos jogadores',z['n']==1 and not z['pub'],z);chk('nome aparece como texto na lista','<Base>' in z['li'] and not z['inj'],z)
     pg.click('#am-fica');pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t86_mapa.png')
-    chk('volta ao mapa com o pino da área',pg.evaluate("()=>!document.body.classList.contains('am-ver')&&!!document.querySelector('.am-pino')&&document.querySelector('.am-pino').style.display!=='none'"))
+    chk('volta ao mapa com o pino da área',pg.evaluate("()=>!document.body.classList.contains('am-ver')&&!!document.querySelector('.am-pino:not(.andares)')&&document.querySelector('.am-pino:not(.andares)').style.display!=='none'"))
     chk('sem erro de script',not pg.errs,pg.errs)
     pg.wait_for_timeout(2500);store=pg.evaluate("()=>window.__STORE");ctx.close()
     chk('gravado: mestre com a área, jogador sem',len(store['cidade_mapa']['dados'].get('areasMesa',[]))==1 and 'areasMesa' not in store['cidade_jogador']['dados'])

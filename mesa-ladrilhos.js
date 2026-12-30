@@ -31,10 +31,12 @@ LAD.calcula=function(fg,m,r){
   if(ab){const i=cy*C+cx;u[i>>3]|=1<<(i&7)}}
  return b64(u)};
 const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+/* andares (30/12/2026): um lugar pode ter dezenas de cenas; só corta o andar aberto, o ativo e os que têm personagem de jogador */
+const vale=s=>!s.az||s.id==S.cur||s.id==MESA.cena_ativa||s.tok.some(t=>t.pj);
 /* chamado em diffs() para cada mapa de cena (só mestre/admin); k = assinatura da cena (já inclui a névoa) */
 LAD.marca=function(s,m,k){
  const r=LIB.get(m.i);if(!r)return;
- if(!r.lad){if(okTipo(r))LAD.cortarQ(r);return}
+ if(!r.lad){if(okTipo(r)&&vale(s))LAD.cortarQ(r);return}
  const key=[hash(k),k.length,m.x,m.y,m.s,r.lad,r.lw,r.lh].join('|');if(m._abk===key)return;
  try{m.ab=LAD.calcula(s.fg,m,r);m._abk=key}catch(e){console.warn('névoa no servidor',e)}};
 
@@ -46,7 +48,7 @@ async function cortar(r){
  await imgReady(r);const im=r.img,W=im&&(im.naturalWidth||im.width),H=im&&(im.naturalHeight||im.height);
  if(!W||!H||W>40000||H>40000){r._lfal=1;return}
  const C=Math.ceil(W/T),R=Math.ceil(H/T),N=C*R,c=document.createElement('canvas'),g=c.getContext('2d');
- const nome=r.n||'mapa';let feitos=0;
+ const nome=r.n||'mapa',calado=S.scenes.some(s=>s.az&&s.maps.some(m=>m.i==r.id));let feitos=0;/* andar: corta sem avisar, senão cada troca enche a tela */
  try{
   /* 4 envios ao mesmo tempo (antes um por vez: mapa grande levava minutos) */
   const vai=new Set;let erro=null;
@@ -54,7 +56,7 @@ async function cortar(r){
    const w=Math.min(T,W-cx*T),h=Math.min(T,H-cy*T);c.width=w;c.height=h;g.clearRect(0,0,w,h);g.drawImage(im,cx*T,cy*T,w,h,0,0,w,h);
    const b=await blobDe(c);if(!b)throw new Error('sem imagem');
    const P=(async()=>{const u=await sobe(caminho(r,cy*C+cx),b,b.type);if(u.error&&!/exist|duplicate/i.test(u.error.message||''))throw u.error;
-    feitos++;if(N>4&&feitos%8==0)toast('Protegendo "'+nome+'" da espiada: '+feitos+'/'+N)})().catch(e=>{erro=erro||e}).then(()=>vai.delete(P));
+    feitos++;if(N>4&&!calado&&feitos%8==0)toast('Protegendo "'+nome+'" da espiada: '+feitos+'/'+N)})().catch(e=>{erro=erro||e}).then(()=>vai.delete(P));
    vai.add(P);if(vai.size>=4)await Promise.race(vai)}
   await Promise.all(vai);if(erro)throw erro;
  }catch(e){
@@ -67,10 +69,10 @@ async function cortar(r){
  r.lad=T;r.lw=W;r.lh=H;await cloudFlush();
  const{error}=await sb.from('arquivos').update({ladrilho:T,largura:W,altura:H,miniatura:null}).eq('id',r.id);
  if(error){r.lad=0;r._lfal=1;if(/ladrilho|column/i.test(error.message||''))LAD.off=true;else toast('Não consegui proteger "'+nome+'": '+error.message);return}
- if(N>4)toast('"'+nome+'" protegido: o jogador só baixa o que a névoa mostra.')}
+ if(N>4&&!calado)toast('"'+nome+'" protegido: o jogador só baixa o que a névoa mostra.')}
 /* depois de carregar a biblioteca: mestre corta o que falta e confere a lista de abertos; jogador baixa os pedaços */
 LAD.depoisLib=function(){if(!MESA)return;if(!GER)return LAD.puxar();if(LAD.off)return;let corta=0;
- S.scenes.forEach(s=>s.maps.forEach(m=>{const r=LIB.get(m.i);if(!r)return;if(r.lad)corta=1;else LAD.cortarQ(r)}));
+ S.scenes.forEach(s=>s.maps.forEach(m=>{const r=LIB.get(m.i);if(!r)return;if(r.lad)corta=1;else if(vale(s))LAD.cortarQ(r)}));
  if(corta)cloudQ()};
 /* apagar um arquivo: tira os pedaços também */
 LAD.apagar=async function(r){if(!r||!r.lad||!r.lw)return;const{N}=grade(r),ps=[];for(let i=0;i<N;i++)ps.push(caminho(r,i));

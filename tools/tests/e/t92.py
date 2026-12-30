@@ -36,7 +36,10 @@ with sync_playwright() as p:
     pg.evaluate("()=>{const s=document.getElementById('bd-sel');s.value='p2a0';s.dispatchEvent(new Event('change'))}");pg.wait_for_function("()=>__t.B.dentro",timeout=240000);pg.wait_for_timeout(2500);pg.screenshot(path=SHOT+'t92_dentro.png')
     r=pg.evaluate("()=>({id:__t.B.dentro.id,n:__t.B.dentro.grupo.children.length,b:document.querySelectorAll('#bd-com button').length,v:!!document.getElementById('bd-sai').offsetParent})")
     chk('mestre abre o pronto-socorro por dentro',r['id']=='p2a0' and r['n']>5 and r['b']>=6 and r['v'],r)
-    pg.click('#bd-sai');pg.wait_for_timeout(1800);chk('volta para fora',pg.evaluate("()=>!__t.B.dentro&&__t.C.controls.target.y===0&&!document.body.classList.contains('bd-dentro')"))
+    pg.click('#bd-sai')
+    try:pg.wait_for_function("()=>!__t.B.dentro&&__t.C.controls.target.y===0&&!document.body.classList.contains('bd-dentro')",timeout=60000)  # a câmera volta voando; lento no GitHub
+    except Exception:pass
+    chk('volta para fora',pg.evaluate("()=>!__t.B.dentro&&__t.C.controls.target.y===0&&!document.body.classList.contains('bd-dentro')"))
     pg.evaluate("()=>document.getElementById('btnArea').click()");pg.wait_for_timeout(1500)
     pg.evaluate("()=>{__t.C.controls.target.x=-952;__t.C.controls.target.z=262;document.querySelector('#am-tam [data-t=p]').click()}");pg.wait_for_timeout(2500)
     pg.click('#am-vai');pg.wait_for_function("()=>document.querySelector('#am-ver.pronto #am-cria')",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t92_area.png')

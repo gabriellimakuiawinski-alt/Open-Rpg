@@ -524,6 +524,12 @@ const PRONTOS=[{id:'estadio',nome:'Acampamento do Estádio',x0:-2041.5,z0:-289,w
   {id:'estadio-1',rot:'1º andar',nome:'Estádio · 1º andar',pasta:'mapas/estadio-1/',v:2},
   {id:'estadio-2',rot:'2º andar',nome:'Estádio · 2º andar',pasta:'mapas/estadio-2/',v:2}]}];
 const lugarDe=s=>s.pronto&&PRONTOS.find(p=>p.partes.some(q=>q.id===s.pronto)),cenaDe=q=>(C.DATA.areasMesa||[]).find(s=>s.pronto===q.id);
+/* Lugares com andares (etapa 47): os mapas ficam na biblioteca privada da mesa, não no site. O mestre importa o pacote uma vez
+   (andares-pacote.js) e o pino abre a escolha de prédio e andar. `predios`: centro de cada prédio no mapa. */
+const ANDARES=[{id:'base-sfl2',nome:'Base dos Sobreviventes',x0:-1152,z0:84.5,w:400,h:236,predios:[[-1050,172.5],[-952,172.5],[-854,172.5]]}];
+const noLugar=a=>a&&ANDARES.find(q=>{const x=a.x0+a.w/2,z=a.z0+a.h/2;return x>q.x0&&x<q.x0+q.w&&z>q.z0&&z<q.z0+q.h});
+let AND=[],andPredio=0,andSel=null;
+async function leAndares(){const ms=C.OR.mesas||[];if(!ms.length)return;const r=await C.OR.db.from('cenas').select('id,nome,mesa_id,andar').in('mesa_id',ms.map(m=>m.id));if(!r.error)AND=(r.data||[]).filter(c=>c.andar&&c.andar.g)}
 const PVER='?v=';
 const $=(s,r=document)=>r.querySelector(s);let ui,modo=null,tam='m',res=null,area=null,pronto=null,limpoAntes=false,rot=null;
 const CSS=`#am-mira,#am-barra,#am-ver{display:none;position:fixed;z-index:40;font-family:Barlow,sans-serif;color:#e9e6df}
@@ -539,9 +545,11 @@ body.am-esc #side,body.am-esc #info,body.am-esc #v8quick,body.am-esc #hint,body.
 #am-ver .inp{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}
 #am-ver .esp{position:absolute;inset:0 0 25% 0;display:grid;place-content:center;text-align:center;font-size:16px;pointer-events:none}#am-ver .esp i{display:block;width:220px;height:4px;margin:12px auto 0;background:#ffffff22}#am-ver .esp i b{display:block;height:100%;width:0;background:#f2b64a;transition:width .2s}
 body.am-ver #am-ver:not(.pronto){background:rgba(8,9,12,.45)}body.am-ver #am-barra,body.am-ver #am-mira{display:none}
+#am-ver .am-p{display:flex;gap:6px;margin-bottom:8px}#am-ver .am-p .btn{flex:1;min-height:42px;font-size:14px}#am-ver .btn.on{background:#f2b64a;border-color:#f2b64a;color:#15120a}
+#am-ver .am-a{display:grid;gap:4px;max-height:min(46vh,420px);overflow:auto;margin-bottom:10px;touch-action:pan-y}#am-ver .am-a .btn{display:flex;gap:10px;align-items:center;text-align:left;min-height:42px;width:100%;font-size:14px}#am-ver .am-a b{flex:none;width:2em;text-align:right}
 .am-pino{position:absolute;left:0;top:0;z-index:3;pointer-events:auto;touch-action:manipulation;cursor:pointer;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#15120a;background:#f2b64a;border:0;padding:5px 9px;border-radius:3px;white-space:nowrap}
 .am-pino:after{content:"";position:absolute;inset:-11px -6px}
-#labels .am-pino.pronto{background:#15120aee;color:#f2b64a;box-shadow:inset 0 0 0 1.5px #f2b64a}
+#labels .am-pino.pronto,#labels .am-pino.andares{background:#15120aee;color:#f2b64a;box-shadow:inset 0 0 0 1.5px #f2b64a}
 body.limpo .am-pino,body:not(.master) .am-pino{display:none!important}`;
 function tela(){
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
@@ -608,9 +616,10 @@ function pePronto(){const s=cenaDe(pronto);if(!s){peCriar();abas();return}
   pe(`<p><b>${C.esc(s.nome)}</b> já está na mesa.</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-grade">Grade</button><button class="btn" id="am-novo">Criar de novo</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);$('#am-grade').onclick=()=>{const g=$('#am-ver svg');g.style.display=g.style.display==='none'?'':'none'};$('#am-novo').onclick=()=>{peCriar();abas()};abas()}
 function peCriar(){const ms=C.OR.mesas||[];
-  pe(`<input class="inp" id="am-nome" maxlength="80" aria-label="Nome da cena" value="${C.esc(pronto?pronto.nome:nomePerto(area))}">${ms.length>1?`<select class="inp" id="am-mesa" aria-label="Mesa">${ms.map(m=>`<option value="${m.id}">${C.esc(m.nome)}</option>`).join('')}</select>`:''}<div class="am-l"><button class="btn" id="am-outra">${pronto?'Voltar':'Outra área'}</button><button class="btn" id="am-grade">Grade</button><button class="btn acc" id="am-cria">${ms.length?'Criar cena na mesa':'Sem mesa nesta campanha'}</button></div>`);
+  pe(`<input class="inp" id="am-nome" maxlength="80" aria-label="Nome da cena" value="${C.esc(pronto?pronto.nome:nomePerto(area))}">${ms.length>1?`<select class="inp" id="am-mesa" aria-label="Mesa">${ms.map(m=>`<option value="${m.id}">${C.esc(m.nome)}</option>`).join('')}</select>`:''}<div class="am-l"><button class="btn" id="am-outra">${pronto?'Voltar':'Outra área'}</button><button class="btn" id="am-grade">Grade</button>${!pronto&&noLugar(area)?'<button class="btn" id="am-and">Abrir os andares</button>':''}<button class="btn acc" id="am-cria">${ms.length?'Criar cena na mesa':'Sem mesa nesta campanha'}</button></div>`);
   $('#am-outra').onclick=()=>{if(pronto)return fecha();document.body.classList.remove('am-ver');$('#am-ver').classList.remove('pronto');modo='esc';$('#am-ver .palco').textContent='';res=null;C.redesenha()};
   $('#am-grade').onclick=()=>{const s=$('#am-ver svg');s.style.display=s.style.display==='none'?'':'none'};
+  if($('#am-and'))$('#am-and').onclick=()=>{const q=noLugar(area);fecha();andares(q)};
   const b=$('#am-cria');b.disabled=!ms.length;b.onclick=async()=>{b.disabled=true;enviando=true;const an=t=>{b.textContent=t};an('Enviando…');try{const s=await cria(ms.length>1?ms.find(m=>m.id===$('#am-mesa').value):ms[0],$('#am-nome').value.trim().slice(0,80)||'Área da cidade',an);peFeito(s)}catch(e){console.error(e);b.disabled=false;b.textContent='Tentar de novo';C.toast('Não consegui criar a cena: '+((e&&e.message)||e))}finally{enviando=false}};
 }
 const blobDe=(c,m,q)=>new Promise(r=>c.toBlob(r,m,q));
@@ -633,16 +642,43 @@ async function cria(mesa,nome,an=()=>{}){
 function peFeito(s){pe(`<p><b>${C.esc(s.nome)}</b> está na mesa, com ${res.paredes.length-res.portas} paredes${res.portas?`, ${res.portas} ${res.portas>1?'portas':'porta'}`:''}${res.luzes.length?` e ${res.luzes.length} ${res.luzes.length>1?'luzes':'luz'}`:''}. Os jogadores ainda não veem.</p><div class="am-l"><button class="btn" id="am-fica">Continuar no mapa</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);abas()}
 async function vaiMesa(s,todos){if(todos){const r=await C.OR.db.rpc('ativar_cena',{p_cena:s.cena});if(r.error){C.toast('Não consegui abrir a cena: '+r.error.message);return}}location.href='mesa.html?mesa='+encodeURIComponent(s.mesa)}
-function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=PRONTOS.filter(faltam).map(p=>`<div class="it" data-pr="${C.esc(p.id)}"><span style="flex:1">${C.esc(p.nome)}<br><small>${p.partes.length>1?`${p.partes.length} mapas prontos`:'Mapa pronto'}</small></span><button class="btn acc" data-ab="pr">Ver</button></div>`).join('')+L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
+function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=ANDARES.map(q=>`<div class="it" data-and="${q.id}"><span style="flex:1">${C.esc(q.nome)}<br><small>Prédios e andares</small></span><button class="btn acc" data-ab="and">Ver</button></div>`).join('')+PRONTOS.filter(faltam).map(p=>`<div class="it" data-pr="${C.esc(p.id)}"><span style="flex:1">${C.esc(p.nome)}<br><small>${p.partes.length>1?`${p.partes.length} mapas prontos`:'Mapa pronto'}</small></span><button class="btn acc" data-ab="pr">Ver</button></div>`).join('')+L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
 let chave='',pin=[];
-function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]).filter(s=>!lugarDe(s)),...PRONTOS]:[],k=L.map(s=>s.id+s.nome+(s.partes?s.partes.length-faltam(s):'')).join();
-  if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino'+(s.partes&&faltam(s)===s.partes.length?' pronto':'');el.textContent=s.nome;el.onclick=()=>s.partes?verPronto(s):pergunta(s);$('#labels').appendChild(el);return {el,s}})}
+function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]).filter(s=>!lugarDe(s)),...PRONTOS,...ANDARES.flatMap(q=>[{...q,and:q,longe:700},...q.predios.map(([x,z],i)=>({id:q.id+i,nome:'Prédio '+(i+1),and:q,i,x0:x,z0:z,w:0,h:0,perto:700,alto:34}))])]:[],k=L.map(s=>s.id+s.nome+(s.partes?s.partes.length-faltam(s):'')).join();
+  if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino'+(s.partes&&faltam(s)===s.partes.length?' pronto':'')+(s.and?' andares':'');el.textContent=s.nome;el.onclick=()=>s.and?andares(s.and,s.i):s.partes?verPronto(s):pergunta(s);$('#labels').appendChild(el);return {el,s}})}
   if(!pin.length)return;const v=new T.Vector3(),d=C.camera.position.distanceTo(C.controls.target);
-  for(const {el,s} of pin){const x=s.x0+s.w/2,z=s.z0+s.h/2;v.set(x,Math.max(0,C.H(x,z))+6,z).project(C.camera);const on=d<3200&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=on?'':'none';if(on)el.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%)`}}
+  for(const {el,s} of pin){const x=s.x0+s.w/2,z=s.z0+s.h/2;v.set(x,Math.max(0,C.H(x,z))+(s.alto||6),z).project(C.camera);const on=d<(s.perto||3200)&&d>=(s.longe||0)&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=on?'':'none';if(on)el.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%)`}}
 function pergunta(s){if(!modo){limpoAntes=C.limpoOn;C.controls.target.x=s.x0+s.w/2;C.controls.target.z=s.z0+s.h/2}document.body.classList.add('am-ver');const el=$('#am-ver');el.classList.remove('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';
   pe(`<p><b>${C.esc(s.nome)}</b></p><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);C.redesenha()}
+/* escolha de prédio e andar */
+async function andares(q,predio){
+  if(predio!=null)andPredio=predio;
+  if(!modo){limpoAntes=C.limpoOn;C.controls.target.x=q.x0+q.w/2;C.controls.target.z=q.z0+q.h/2}
+  document.body.classList.add('am-ver');const el=$('#am-ver');el.classList.remove('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';pe('<p>Abrindo…</p>');
+  try{await leAndares()}catch(e){}
+  desenhaAndares(q);C.redesenha()}
+function desenhaAndares(q){
+  const L=AND.filter(c=>c.andar.g===q.id),ms=C.OR.mesas||[];
+  if(!L.length){
+    pe(`<p><b>${C.esc(q.nome)}</b></p><p>${ms.length?'Os mapas dos andares ainda não estão na mesa. Escolha o pacote de andares (.zip): é só uma vez, e eles ficam guardados na biblioteca da campanha.':'Esta campanha ainda não tem mesa.'}</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button>${ms.length?'<button class="btn acc" id="am-pac">Escolher o pacote</button>':''}</div><input type="file" id="am-zip" accept=".zip,application/zip" hidden>`);
+    $('#am-fica').onclick=fecha;if($('#am-pac'))$('#am-pac').onclick=()=>$('#am-zip').click();
+    $('#am-zip').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=$('#am-pac'),v=$('#am-fica');b.disabled=v.disabled=true;
+      try{if(!window.PacoteAndares)await new Promise((k,x)=>{const s=document.createElement('script');s.src='andares-pacote.js?v=1';s.onload=k;s.onerror=()=>x(new Error('sem conexão'));document.head.appendChild(s)});
+        const P=await PacoteAndares.le(f);if(P.id!==q.id)throw new Error('este pacote é de outro lugar');
+        await PacoteAndares.importa(P,{db:C.OR.db,mesa:ms[0].id,uid:C.OR.uid,aviso:t=>{b.textContent=t}});await leAndares();desenhaAndares(q);C.toast(P.andares.length+' andares prontos. Os jogadores ainda não veem.')}
+      catch(x){console.error(x);b.disabled=v.disabled=false;b.textContent='Escolher de novo';C.toast(x.message||String(x))}};
+    return}
+  const P=[...new Map(L.map(c=>[c.andar.p,c.andar.pn])).entries()].sort((a,b)=>a[0]-b[0]);if(!P.some(p=>p[0]===andPredio))andPredio=P[0][0];
+  const A=L.filter(c=>c.andar.p===andPredio).sort((a,b)=>b.andar.n-a.andar.n);if(!A.some(c=>c.id===andSel))andSel=A[A.length-1].id;
+  const y=$('.am-a')?$('.am-a').scrollTop:null;
+  pe(`<p><b>${C.esc(q.nome)}</b></p><div class="am-p">${P.map(([p,n])=>`<button class="btn ${p===andPredio?'on':''}" data-p="${p}">${C.esc(n)}</button>`).join('')}</div><div class="am-a">${A.map(c=>`<button class="btn ${c.id===andSel?'on':''}" data-c="${c.id}"><b>${c.andar.n===0?'T':c.andar.n+'º'}</b><span>${C.esc((c.andar.t||c.nome).replace(/^(térreo|\d+º andar):\s*/i,''))}</span></button>`).join('')}</div><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-so">Abrir na mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
+  const k=$('.am-a');k.scrollTop=y==null?k.scrollHeight:y;
+  document.querySelectorAll('#am-ver [data-p]').forEach(b=>b.onclick=()=>{andPredio=+b.dataset.p;andSel=null;desenhaAndares(q)});
+  document.querySelectorAll('#am-ver [data-c]').forEach(b=>b.onclick=()=>{andSel=b.dataset.c;desenhaAndares(q)});
+  const vai=t=>{const c=L.find(x=>x.id===andSel);try{localStorage['mesa_cena_'+c.mesa_id]=c.id}catch(e){}vaiMesa({cena:c.id,mesa:c.mesa_id},t)};
+  $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vai(false);$('#am-todos').onclick=()=>vai(true)}
 window.CidadeMesa={iniciar(c){C=c;T=c.THREE;tela();$('#btnArea').onclick=()=>{document.getElementById('side').classList.remove('open');escolhe()};lista();
-    $('#areaList').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;if(b.dataset.ab==='pr'){document.getElementById('side').classList.remove('open');verPronto(PRONTOS.find(p=>p.id===b.closest('[data-pr]').dataset.pr));return}const id=b.closest('[data-ar]').dataset.ar,s=C.DATA.areasMesa.find(q=>q.id===id);if(!s)return;if(b.dataset.ab==='x'){C.DATA.areasMesa=C.DATA.areasMesa.filter(q=>q.id!==id);C.save();lista();C.redesenha()}else pergunta(s)});C.redesenha()},
-  kit:{U,mat,texturas,materiais,desenha,rng,cv,tex,TX:()=>TX,escala:q=>{PPQ=q;PPM=q/MPQ}},pinos,pisos,gera,escolhe,ver,verPronto,PRONTOS,get res(){return res}};
+    $('#areaList').addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;if(b.dataset.ab==='and'){document.getElementById('side').classList.remove('open');andares(ANDARES.find(q=>q.id===b.closest('[data-and]').dataset.and));return}if(b.dataset.ab==='pr'){document.getElementById('side').classList.remove('open');verPronto(PRONTOS.find(p=>p.id===b.closest('[data-pr]').dataset.pr));return}const id=b.closest('[data-ar]').dataset.ar,s=C.DATA.areasMesa.find(q=>q.id===id);if(!s)return;if(b.dataset.ab==='x'){C.DATA.areasMesa=C.DATA.areasMesa.filter(q=>q.id!==id);C.save();lista();C.redesenha()}else pergunta(s)});C.redesenha()},
+  kit:{U,mat,texturas,materiais,desenha,rng,cv,tex,TX:()=>TX,escala:q=>{PPQ=q;PPM=q/MPQ}},pinos,pisos,gera,escolhe,ver,verPronto,PRONTOS,andares,ANDARES,get res(){return res}};
 })();

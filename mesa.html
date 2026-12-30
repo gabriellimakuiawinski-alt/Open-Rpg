@@ -243,7 +243,7 @@ function rowTok(t,cena){const d={};for(const k in t)if(!TK.has(k)&&t[k]!==undefi
  return{id:t.id,cena_id:cena,nome:String(t.n==null?'':t.n),categoria:['chr','prop','mnt'].includes(t.k)?t.k:'chr',imagem_id:isU(t.i)?t.i:null,imagem_caido_id:isU(t.di)?t.di:null,alts:(t.alts||[]).filter(isU),x:r2n(t.x),y:r2n(t.y),tam:+t.z||1,rot:r2n(t.r),travado:!!t.lk,oculto:!!t.hid,caido:!!t.dn,personagem_id:isU(t.pj)?t.pj:null,rol:t.rol==null?null:Math.round(t.rol),dados:d,criado_por:t.cb===undefined?ME.id:t.cb}}
 const tokFrom=r=>({...(r.dados||{}),id:r.id,n:r.nome,k:r.categoria,i:r.imagem_id,di:r.imagem_caido_id,alts:r.alts||[],x:+r.x,y:+r.y,z:+r.tam,r:+r.rot,lk:r.travado?1:0,hid:r.oculto?1:0,dn:r.caido?1:0,rol:r.rol==null?undefined:r.rol,pj:r.personagem_id,cb:r.criado_por});
 const sceneRow=(s,i)=>({id:s.id,mesa_id:MESA.id,nome:s.n||'Cena',ordem:i,escuro:!!s.nt,escuridao:s.dl==null?.92:s.dl,grade_px:s.gs||50,grade_m:s.gm==null?1.5:s.gm,grade_visivel:s.grid!==false,nevoa:s.fg||[],nevoa_cor:s.fcol||'#000000',nevoa_opacidade:s.fa==null?.6:s.fa,paredes:s.walls||[],interiores:s.ints||[],luzes:s.luzes||[]});
-const sceneFrom=c=>({id:c.id,n:c.nome,maps:[],tok:[],fg:c.nevoa||[],walls:c.paredes||[],ints:c.interiores||[],luzes:c.luzes||[],nt:c.escuro?1:0,dl:+c.escuridao,gs:+c.grade_px,gm:+c.grade_m,grid:c.grade_visivel!==false,fcol:c.nevoa_cor||'#000000',fa:+c.nevoa_opacidade,ver:c.versao||0});
+const sceneFrom=c=>({id:c.id,n:c.nome,maps:[],tok:[],fg:c.nevoa||[],walls:c.paredes||[],ints:c.interiores||[],luzes:c.luzes||[],nt:c.escuro?1:0,dl:+c.escuridao,gs:+c.grade_px,gm:+c.grade_m,grid:c.grade_visivel!==false,fcol:c.nevoa_cor||'#000000',fa:+c.nevoa_opacidade,ver:c.versao||0,az:c.andar||null});
 /* abertos (etapa 30): pedaços do mapa que a névoa deixa ver; só vai ao banco quando o mapa já foi cortado */
 const mapRow=(m,sc,i)=>{const o={id:m.id,cena_id:sc,arquivo_id:m.i,x:r2n(m.x),y:r2n(m.y),escala:+m.s||1,travado:!!m.l,ordem:i};if(m.ab!==undefined)o.abertos=m.ab;return o},
 mapFrom=r=>{const o={id:r.id,i:r.arquivo_id,x:+r.x,y:+r.y,s:+r.escala,l:r.travado?1:0};if(r.abertos!==undefined)o.ab=r.abertos;return o};
@@ -325,8 +325,10 @@ async function ativarCena(id){if(!GER||!id)return;await cloudFlush();const{error
  MESA.cena_ativa=id;nuvemPanel();dockQ();ui();toast('Os jogadores agora veem esta cena.')}
 async function garanteAtiva(){if(!GER||!S.scenes.length)return;if(!S.scenes.some(s=>s.id==MESA.cena_ativa)){MESA.cena_ativa=null;{const{error}=await sb.rpc('ativar_cena',{p_cena:S.scenes[0].id});if(!error){MESA.cena_ativa=S.scenes[0].id;nuvemPanel();dockQ();ui()}}}}
 function esperaJogador(on){let e=document.getElementById('espera');if(!e){e=document.createElement('div');e.id='espera';e.textContent='Aguardando o mestre mostrar uma cena…';document.body.append(e)}e.style.display=on?'flex':'none'}
-async function carregarAtiva(){await carregarTudo();await loadLib();const s=scene(MESA.cena_ativa);sel=selM=null;tmOpen=false;
- if(s){esperaJogador(0);applyScene(s);HS=[snapJ()];RD=[];FK=DK=null;autoFit=true;fit();pedeFit();ui();draw();dock();sync()}
+const meuTok=t=>!!(t.pj&&ME&&(PERS.get(t.pj)||{}).user_id===ME.id);
+function cenaMinha(pref){const a=scene(MESA.cena_ativa);if(GER||MESA.andares_modo!=='cada')return a;const L=S.scenes.filter(s=>s.az&&s.tok.some(meuTok));return L.find(s=>s.id==pref)||L.find(s=>s.id==S.cur)||L[0]||a}
+async function carregarAtiva(pref){const azA=(scene(S.cur)||{}).az;await carregarTudo();await loadLib();const s=cenaMinha(pref),fica=!!(azA&&s&&s.az&&s.az.g===azA.g);sel=selM=null;tmOpen=false;
+ if(s){esperaJogador(0);applyScene(s);HS=[snapJ()];RD=[];FK=DK=null;if(!fica){autoFit=true;fit();pedeFit()}ui();draw();dock();sync()}
  else{S.scenes=[];S.tok=[];S.fg=[];S.maps=[];S.walls=[];S.ints=[];S.luzes=[];WV++;esperaJogador(1);ui();draw()}}
 /* Reconexão sem perder o que não foi salvo (03/12/2026): antes de recarregar do servidor, tenta salvar o pendente.
    Se ainda não deu para salvar (sem rede), não recarrega: guarda a mudança local, tenta de novo e recarrega depois de salvar.
@@ -335,11 +337,12 @@ let RESYNC_PEND=0;
 function pendente(){const o=diffs(),w=hasWork(o)&&!o.bad;o.rb.reverse().forEach(f=>f());return !!w}
 async function resync(descartar){try{
  if(!descartar&&CLOUD&&!VIEW){await cloudFlush();if(pendente()){RESYNC_PEND=1;cs('sem conexão',1);return}}
- RESYNC_PEND=0;const keep=S.cur;await carregarTudo();await loadLib();const s=scene(keep)||scene(MESA.cena_ativa)||S.scenes[0];sel=selM=null;if(s){applyScene(s);HS=[snapJ()];RD=[];ui();dock();draw();sync()}else if(!GER)esperaJogador(1)}catch(e){cs('sem conexão',1)}}
+ RESYNC_PEND=0;const keep=S.cur;await carregarTudo();await loadLib();const s=(GER?scene(keep)||scene(MESA.cena_ativa)||S.scenes[0]:cenaMinha(keep));sel=selM=null;if(s){applyScene(s);HS=[snapJ()];RD=[];ui();dock();draw();sync()}else if(!GER)esperaJogador(1)}catch(e){cs('sem conexão',1)}}
 
 /* ---------- tempo real ---------- */
 const semFoco=()=>!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tm'));
-function aplicaTok(row){const sc=scene(row.cena_id);if(!sc)return;const n=tokFrom(row),ex=sc.tok.find(t=>t.id==n.id),L=LAST.t.get(n.id);
+function tiraTok(id,menos){S.scenes.forEach(s=>{if(s.id==menos)return;const i=s.tok.findIndex(t=>t.id==id);if(i<0)return;if(sel===s.tok[i]){sel=null;ui()}s.tok.splice(i,1);LAST.t.delete(id);WV++;draw()})}
+function aplicaTok(row){const sc=scene(row.cena_id);if(!sc){if(!GER&&meuTok({pj:row.personagem_id}))carregarAtiva(row.cena_id);return}tiraTok(row.id,row.cena_id);const n=tokFrom(row),ex=sc.tok.find(t=>t.id==n.id),L=LAST.t.get(n.id);
  if(ex){if(L&&ss(rowTok(ex,sc.id))!==L.k)return;if(L&&L.k===ss(rowTok(n,sc.id)))return;if(drag&&drag.k=='tok'&&sel===ex)return;
   Object.keys(ex).forEach(k=>{if(!(k in n))delete ex[k]});Object.assign(ex,n)}else sc.tok.push(n);
  const t=ex||n;LAST.t.set(t.id,tkSnap(t,sc.id));
@@ -360,8 +363,8 @@ function rtMapa(p){if(p.eventType=='DELETE'){const id=p.old&&p.old.id;S.scenes.f
  const r=p.new,s=scene(r.cena_id);if(!s)return;const n=mapFrom(r),ex=s.maps.find(m=>m.id==n.id),L=LAST.m.get(n.id),k=ss(mapRow(n,s.id,r.ordem||0));
  if(ex){if(L&&ss(mapRow(ex,s.id,r.ordem||0))!==L.k)return;if(L&&L.k===k)return;Object.assign(ex,n)}else s.maps.push(n);
  LAST.m.set(n.id,{s:s.id,k});if(!LIB.has(n.i))puxaArqs([n.i]);else if(window.LAD)LAD.puxar();WV++;draw();dockQ()}
-function rtMesa(p){const n=p.new,antes=MESA.cena_ativa,mov=MESA.jogadores_movem,add=MESA.jogadores_adicionam;Object.assign(MESA,n);try{NUCLEO.mesa(n)}catch(e){}
- if(!GER&&n.cena_ativa!==antes)carregarAtiva();
+function rtMesa(p){const n=p.new,antes=MESA.cena_ativa,modoA=MESA.andares_modo,mov=MESA.jogadores_movem,add=MESA.jogadores_adicionam;Object.assign(MESA,n);try{NUCLEO.mesa(n)}catch(e){}
+ if(!GER&&(n.cena_ativa!==antes||(n.andares_modo!==undefined&&n.andares_modo!==modoA)))carregarAtiva();
  if(!GER&&n.jogadores_movem!==mov)toast(n.jogadores_movem?'O mestre liberou o movimento.':'O mestre travou o movimento dos jogadores.');
  if(!GER&&n.jogadores_adicionam!==add)toast(n.jogadores_adicionam?'Agora você pode enviar imagens.':'O mestre bloqueou o envio de imagens.');
  nuvemPanel();dockQ();ui()}
@@ -415,7 +418,7 @@ async function nuvemMain(){
   nuvemRole();sb.rpc('marcar_acesso_mesa',{p_mesa:m.id}).then(()=>{},()=>{});
   await Promise.all([carregarTudo(),loadLib()]);
   if(GER&&!S.scenes.length){const s={id:uid(),n:'Cena 1',maps:[],tok:[],fg:[],walls:[],nt:0,dl:.92,gs:50,gm:1.5,grid:true,fcol:'#000000',fa:.6};S.scenes.push(s);CLOUD=true;await cloudFlush();CLOUD=false}
-  const alvo=scene(GER?(localStorage['mesa_cena_'+m.id]||MESA.cena_ativa):MESA.cena_ativa)||(GER?S.scenes[0]:null);
+  const alvo=GER?scene(localStorage['mesa_cena_'+m.id])||scene(MESA.cena_ativa)||S.scenes[0]:cenaMinha();
   if(alvo){applyScene(alvo);HS=[snapJ()];if(!S.maps.length&&GER)dkx=true;if(S.maps.length){fit();pedeFit()}}else{esperaJogador(1)}
   CLOUD=true;ouvir();nuvemPanel();if(window.LAD)LAD.depoisLib();if(DONO)obRestore();opts();ui();dock();upd();draw();mpr();cs('salvo');try{bc.postMessage({ping:1})}catch(e){}await garanteAtiva();setTimeout(podaImg,20000);
  }catch(e){console.error(e);falta('Erro ao abrir a mesa: '+esc((e&&e.message)||e)+'<br><button onclick="location.reload()">Tentar de novo</button>')}}
@@ -539,8 +542,8 @@ ui();save();draw()};
 $('tm').oninput=e=>{const k=e.target.dataset.f,v=e.target.value;if(!k)return;if(selM&&!sel){if(k=='sp'&&+v>=5)selM.s=+v/100}else if(sel){if(k=='z'&&!(+v>=.25))return;sel[k]=k=='n'?v:k=='pj'?(v||null):+v}save();draw()};
 /* dock e janelas de assets */
 const fname=c=>(S.fl.find(q=>q.id==c)||{}).n||'',srt=(a,b)=>a.n.localeCompare(b.n);
-function items(k,c,q){q=q.toLowerCase();if(k=='scn')return S.scenes.filter(s=>!q||s.n.toLowerCase().includes(q)).map(s=>{const m=s.maps[0],im=m&&LIB.get(m.i);return{id:s.id,n:(s.id==MESA.cena_ativa?'':'')+s.n,url:im&&(im.th||im.url),sc:1}});
-return[...LIB.values()].filter(i=>i.k==k&&(GER||i.by===ME.id)&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))).sort(srt)}
+function items(k,c,q){q=q.toLowerCase();if(k=='scn')return(window.ANDARES?ANDARES.cenas(q):S.scenes).filter(s=>!q||s.n.toLowerCase().includes(q)).map(s=>{const m=s.maps[0],im=m&&LIB.get(m.i);return{id:s.id,n:s.az&&!q?s.az.gn||s.n:s.n,url:im&&(im.th||(s.az?'':im.url)),sc:1}});
+return[...LIB.values()].filter(i=>i.k==k&&(GER||i.by===ME.id)&&(q?i.n.toLowerCase().includes(q):(!c||i.fid==c))&&!(k=='map'&&!q&&!c&&window.ANDARES&&ANDARES.eAndar(i.id))).sort(srt)}
 const fpath=c=>{const r=[];let q=S.fl.find(x=>x.id==c),n=0;while(q&&n++<6){r.unshift(q);q=S.fl.find(x=>x.id==q.p)}return r};
 const chips=(k,c)=>{if(k=='scn'||!GER)return'';const cur=S.fl.find(q=>q.id==c),sub=S.fl.filter(q=>q.k==k&&(cur?q.p==c:!q.p)),pt=fpath(c);return`<div class=chips><button class="chip ${c?'':'on'}" data-fid="">Todos</button>${pt.map((q,i)=>`<button class="chip ${i==pt.length-1?'on':''}" data-fid=${q.id}>${esc(q.n)}${i==pt.length-1?`<u data-ef=${q.id}>${I('pen')}</u>`:''}</button>`).join('')}${sub.map(q=>`<button class=chip data-fid=${q.id}>${esc(q.n)}</button>`).join('')}<button class=chip data-a=nfold>＋ Pasta</button></div>`};
 /* lista só é refeita quando o HTML muda (cada imagem que carrega chama dockQ); imagem fora da tela só carrega quando chega perto */
@@ -560,7 +563,7 @@ function edit(id,isF){if(scene(id))return sedit(id);const o=isF?S.fl.find(q=>q.i
 $('ew').innerHTML=`<h3>${isF?'Pasta':'Editar'}</h3><input id=e_n value="${esc(o.n)}">`+(isF?'':`${['chr','prop','mnt'].includes(o.k)?`<label>Categoria <select id=e_k>${[['chr','Personagens'],['prop','Props'],['mnt','Montarias']].map(([k,l])=>`<option value=${k} ${o.k==k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}${GER?'<label>Pasta <select id=e_f></select></label>':''}`)+`<div class=ra><button data-a=e_del style="color:#ff8a8a">Excluir</button><span class=sp></span><button data-a=e_no>Cancelar</button><button class=add data-a=e_ok>Salvar</button></div>`;$('ed').classList.remove('hid');if(!isF&&GER)fopt(o.k,o.fid)}
 const fopt=(k,s)=>$('e_f').innerHTML='<option value="">(sem pasta)</option>'+S.fl.filter(q=>q.k==k).map(q=>`<option value=${q.id} ${q.id==s?'selected':''}>${esc(q.n)}</option>`).join('');
 $('ew').onchange=e=>{if(e.target.id=='e_k'&&$('e_f'))fopt(e.target.value,null)};
-function sedit(id){const s=id?scene(id):null,ms=[...LIB.values()].filter(i=>i.k=='map').sort(srt);ED={id,sc:1};
+function sedit(id){const s=id?scene(id):null,ms=[...LIB.values()].filter(i=>i.k=='map'&&!(window.ANDARES&&ANDARES.eAndar(i.id,id))).sort(srt);ED={id,sc:1};
 $('ew').innerHTML=`<h3>${s?'Editar cena':'Nova cena'}</h3><input id=e_n placeholder="Nome da cena" value="${s?esc(s.n):''}"><h5>Mapas desta cena</h5><div style="max-height:40vh;overflow:auto">${ms.map(i=>`<label><span style="display:flex;align-items:center;gap:8px"><img src=${i.th||i.url} style="width:44px;height:44px;object-fit:cover;border-radius:8px">${esc(i.n)}</span><input type=checkbox data-mp value=${i.id} ${s&&s.maps.some(m=>m.i==i.id)?'checked':''}></label>`).join('')||'<p class=m>Nenhum mapa importado. Importe na aba Mapas e volte aqui.</p>'}</div><div class=ra>${s?'<button data-a=e_del style="color:#ff8a8a">Excluir</button>':''}<span class=sp></span><button data-a=e_no>Cancelar</button><button class=add data-a=e_ok>Salvar</button></div>`;$('ed').classList.remove('hid')}
 function svScene(){const nw=!ED.id,s=nw?{id:uid(),n:'',maps:[],tok:[],fg:[],walls:[],nt:0,dl:.92,gs:50,gm:1.5,grid:true,fcol:'#000000',fa:.6}:scene(ED.id);if(nw)S.scenes.push(s);s.n=$('e_n').value||'Nova cena';const ck=[...document.querySelectorAll('#ew [data-mp]:checked')].map(c=>c.value);
 s.maps=s.maps.filter(m=>ck.includes(m.i));let nx=s.maps.reduce((a,m)=>Math.max(a,mrect(m).x+mrect(m).w),0);ck.forEach(i=>{if(!s.maps.some(m=>m.i==i)){const im=LIB.get(i).img;s.maps.push({id:uid(),i,x:nx,y:0,s:1,l:1});nx+=im.width||500}});
@@ -742,4 +745,4 @@ for(const q of L){if(!/^(audio\/|video\/mp4)/.test(q.type)&&!/\.(mp3|mp4|m4a|ogg
 const p=curPl();if(tg=='pl'&&p)p.t.push(...ids);if(bad)toast(bad+' arquivo(s) ignorado(s): use mp3, mp4, m4a, ogg ou wav.');save();mpr();if(noDB)toast(NODB)};
 /* início */
 nuvemMain();
-</script><script src="sistemas.js?v=11"></script><script src="sfl-dados.js?v=4"></script><script src="sfl-regras.js?v=5"></script><script src="sfl-motor.js?v=2"></script><script src="mesa-sfl.js?v=4"></script><script src="treta.js?v=2"></script><script src="mesa-treta.js?v=1"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=12"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=2"></script><script src="mesa-area.js?v=1"></script><script src="mesa-camera.js?v=2"></script><script src="mesa-historico.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=5"></script><script src="mesa-luzes.js?v=4"></script><script src="mesa-exportar.js?v=10"></script><script src="mesa-restaurar.js?v=1"></script><script src="mesa-ambiente.js?v=3"></script><script src="mesa-cinema.js?v=2"></script><script src="mesa-toque.js?v=1"></script><script src="mesa-camadas.js?v=3"></script><script src="tutorial.js?v=1"></script><script src="mesa-janelas.js?v=1"></script><script src="mesa-ladrilhos.js?v=2"></script><script src="mesa-leve.js?v=1"></script><script src="mesa-voz.js?v=1"></script><script src="mesa-documentos.js?v=1"></script><script src="mesa-cutscene.js?v=2"></script><script src="mesa-hud.js?v=1"></script><script src="mesa-zumbi.js?v=2"></script><script src="mesa-laco.js?v=1"></script></body></html>
+</script><script src="sistemas.js?v=11"></script><script src="sfl-dados.js?v=4"></script><script src="sfl-regras.js?v=5"></script><script src="sfl-motor.js?v=2"></script><script src="mesa-sfl.js?v=4"></script><script src="treta.js?v=2"></script><script src="mesa-treta.js?v=1"></script><script src="mesa-fx.js?v=11"></script><script src="mesa-musica.js?v=12"></script><script src="mesa-dados.js?v=10"></script><script src="mesa-presenca.js?v=2"></script><script src="mesa-area.js?v=1"></script><script src="mesa-camera.js?v=2"></script><script src="mesa-historico.js?v=1"></script><script src="mesa-ficha.js?v=3"></script><script src="mesa-notas.js?v=11"></script><script src="mesa-interior.js?v=5"></script><script src="mesa-luzes.js?v=4"></script><script src="mesa-exportar.js?v=10"></script><script src="mesa-restaurar.js?v=1"></script><script src="mesa-ambiente.js?v=3"></script><script src="mesa-cinema.js?v=2"></script><script src="mesa-toque.js?v=1"></script><script src="mesa-camadas.js?v=3"></script><script src="tutorial.js?v=1"></script><script src="mesa-janelas.js?v=1"></script><script src="mesa-ladrilhos.js?v=3"></script><script src="mesa-leve.js?v=1"></script><script src="mesa-voz.js?v=1"></script><script src="mesa-documentos.js?v=1"></script><script src="mesa-cutscene.js?v=2"></script><script src="mesa-hud.js?v=1"></script><script src="mesa-zumbi.js?v=2"></script><script src="andares-pacote.js?v=1"></script><script src="mesa-andares.js?v=1"></script><script src="mesa-laco.js?v=1"></script></body></html>
