@@ -27,7 +27,9 @@ with sync_playwright() as p:
     # o tema é lido uma vez, ao abrir: em máquina lenta a outra aba pode abrir antes de o navegador gravar o localStorage
     for _ in range(3):
         try: pf.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()=='#000'",timeout=5000);break
-        except Exception: pf.reload()
+        except Exception:
+            # recarregar mantém a cópia antiga do localStorage nesta aba; uma aba nova lê o que já foi gravado
+            pf.close();pg.wait_for_timeout(1500);pf=pg.context.new_page();pf.goto(BASE+'ficha.html')
     chk("tema vale na ficha",pf.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()")=='#000')
     pg.click('[data-tutorial]');pg.wait_for_timeout(600)
     chk("Ver o tutorial abre de novo",pg.evaluate("TUTORIAL.aberto()"))
