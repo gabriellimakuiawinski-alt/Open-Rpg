@@ -2,7 +2,7 @@
 junta fim/<andar>_*.png, corta em pedaços de até 16 milhões de pixels e grava N.webp, previa.webp e mapa.json (paredes, portas, luzes).
 Com pasta_mestre, faz também a versão do mestre com nomes e notas (não vai para o repositório)."""
 import sys,os,json,math
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
 import estadio as E
 PX=152;Y={'terreo':(-3,23),'andar1':(-1,15),'andar2':(-1,14)}
 def paredes(D,y0):
@@ -31,7 +31,7 @@ def luzes(D,y0):
     o=[]
     for s in D['salas']:
         c=s['id'].startswith('corr');n=max(1,round(s['w']/(10 if c else 7)))
-        for i in range(n):o.append(dict(x=round((s['x']+(i+.5)*s['w']/n+1)*PX),y=round((s['y']+s['h']/2-y0)*PX),R=6 if c else 5 if s['w']/n<5 else 7,c={'#cfe8e0':'#dff0ee','#e8f0d8':'#eef2dc'}.get(s['luz'],s['luz']),a=.55 if c else .7,t='l',la=60,d=0))
+        for i in range(n):o.append(dict(x=round((s['x']+(i+.5)*s['w']/n+1)*PX),y=round((s['y']+s['h']/2-y0)*PX),R=6 if c else 5 if s['w']/n<5 else 7,c={'#cfe8e0':'#dff0ee','#e8f0d8':'#eef2dc'}.get(s['luz'],s['luz']),a=.85 if c else .95,b=.18,t='l',la=60,d=0))
     return o
 def quebra(t,f,w):
     L=['']
@@ -59,8 +59,9 @@ def mestre(M,D,y0,pasta,notas):
 if __name__=='__main__':
     id,site=sys.argv[1:3];D=E.andar(id);y0,y1=Y[id];W,H=64*PX,(y1-y0)*PX;M=Image.new('RGB',(W,H))
     for i,x in enumerate((-1,15,31,47)):a=Image.open('fim/%s_%d.png'%(id,x)).convert('RGBA');b=Image.new('RGBA',a.size,(0,0,0,255));b.alpha_composite(a);M.paste(b.convert('RGB'),(i*16*PX,0))
+    M=M.filter(ImageFilter.UnsharpMask(2.2,55,1)).filter(ImageFilter.UnsharpMask(.8,110,1)) # devolve a nitidez que o redutor de ruído do render tira
     os.makedirs(site,exist_ok=True);n=math.ceil(W*H/16e6);im=[];c=[round(64*i/n)*PX for i in range(n+1)]
-    for i in range(n):q=M.crop((c[i],0,c[i+1],H));assert q.width*q.height<=16e6;q.save('%s/%d.webp'%(site,i+1),quality=90,method=5);im.append(dict(arq='%d.webp'%(i+1),x=c[i],y=0,w=q.width,h=H))
+    for i in range(n):q=M.crop((c[i],0,c[i+1],H));assert q.width*q.height<=16e6;q.save('%s/%d.webp'%(site,i+1),quality=94,method=5);im.append(dict(arq='%d.webp'%(i+1),x=c[i],y=0,w=q.width,h=H))
     M.resize((3200,round(3200*H/W)),Image.LANCZOS).save(site+'/previa.webp',quality=86,method=5)
     w=paredes(D,y0);l=luzes(D,y0);json.dump(dict(W=W,H=H,grade=PX,imagens=im,paredes=w,luzes=l),open(site+'/mapa.json','w'),separators=(',',':'));print(id,W,H,n,len(w),sum(q['d'] for q in w),len(l),[os.path.getsize('%s/%d.webp'%(site,i+1))//1000 for i in range(n)])
     if len(sys.argv)>3:mestre(M,D,y0,sys.argv[3],json.load(open(sys.argv[4]))[id])

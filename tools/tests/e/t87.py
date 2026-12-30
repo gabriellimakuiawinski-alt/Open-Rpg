@@ -74,6 +74,8 @@ with sync_playwright() as p:
     chk('2º andar vira outra cena',len(c2)==1 and c2[0]['grade_px']==152 and c2[0]['id']!=c[0]['id'] and len(M2)>=2 and M2[0]['x']==0,c2[0]['grade_px'] if c2 else '')
     pg.evaluate("()=>document.querySelector(`.am-abas [data-pt='0']`).click()");pg.wait_for_function("()=>document.querySelector('#am-ver.pronto')&&/já está na mesa/.test(document.getElementById('am-pe').textContent)",timeout=120000)
     chk('parte já criada não cria de novo',pg.evaluate("()=>!document.getElementById('am-cria')&&!!document.getElementById('am-todos')"));pg.screenshot(path=SHOT+'t87_ja.png')
+    pg.click('#am-novo');pg.wait_for_timeout(200);pg.click('#am-cria');pg.wait_for_selector('#am-todos',timeout=120000)
+    chk('criar de novo troca o registro da parte',pg.evaluate("()=>__t.DATA.areasMesa.filter(s=>s.pronto==='estadio').length")==1)
     pg.click('#am-fica');pg.wait_for_timeout(1500)
     chk('pino vira o da mesa',pg.evaluate("()=>!document.querySelector('.am-pino.pronto')&&document.querySelectorAll('.am-pino').length===1"))
     pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()");pg.wait_for_timeout(500);pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()");pg.wait_for_timeout(900)
