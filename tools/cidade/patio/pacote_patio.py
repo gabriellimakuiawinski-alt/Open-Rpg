@@ -13,7 +13,7 @@ for l in Y['lig']:
     else:
         c=OX+(o+33)/1.5*Q;l['px'],l['py']=round(c),OY+10*Q-round(.9*Q);L.append(l)
         x0=c-150 if o!=1.5 else c-130;w=300 if abs(o)>2 else 280
-        b['lig'].append(dict(t='sai',para='patio',r='Pátio',x=round(x0),y=OY+10*Q,w=w,h=2*Q,px=l['x']+l['w']//2,py=l['y']+round(2.1*64)))
+        b['lig'].append(dict(t='sai',para='patio',r='Pátio',x=round(x0),y=OY+9*Q,w=w,h=3*Q,px=l['x']+l['w']//2,py=l['y']+round(2.1*64)))
 T={(i,j):Image.open(f'{PASTA}/{i}_{j}.png').convert('RGB') for i in range(6) for j in range(4)};w,h=T[0,0].size;k=3264/w
 I=Image.new('RGB',(4896,2496));imgs=[dict(arq='patio-0.webp',x=0,y=0,s=4)];blobs={}
 def webp(im,q):b=io.BytesIO();im.save(b,'WEBP',quality=q,method=5);return b.getvalue()
