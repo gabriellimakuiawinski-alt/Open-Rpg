@@ -22,19 +22,22 @@ with sync_playwright() as p:
     chk("tema muda as cores na hora",pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()")=='#000' and pg.evaluate("document.documentElement.dataset.tema")=='contraste')
     pg.check('[data-letras]');pg.wait_for_timeout(100)
     chk("letras maiores",pg.evaluate("getComputedStyle(document.body).zoom")=='1.12')
-    # o tema vale nas outras páginas
-    pf=pg.context.new_page();pf.goto(BASE+'ficha.html')
-    # o tema é lido uma vez, ao abrir: em máquina lenta a outra aba pode abrir antes de o navegador gravar o localStorage
-    for _ in range(3):
-        try: pf.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()=='#000'",timeout=5000);break
-        except Exception:
-            # recarregar mantém a cópia antiga do localStorage nesta aba; uma aba nova lê o que já foi gravado
-            pf.close();pg.wait_for_timeout(1500);pf=pg.context.new_page();pf.goto(BASE+'ficha.html')
-    chk("tema vale na ficha",pf.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()")=='#000')
     pg.click('[data-tutorial]');pg.wait_for_timeout(600)
     chk("Ver o tutorial abre de novo",pg.evaluate("TUTORIAL.aberto()"))
     pg.keyboard.press('Escape');pg.wait_for_timeout(100)
     chk("Esc fecha",not pg.evaluate("TUTORIAL.aberto()"))
+    # o tema vale nas outras páginas. Por http, como no site: em file:// o Chrome às vezes entrega o localStorage sem o que outra página acabou de gravar
+    import http.server,threading,functools
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self,*a): pass
+    srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=lib.ROOT));threading.Thread(target=srv.serve_forever,daemon=True).start()
+    H=f'http://127.0.0.1:{srv.server_port}/';cx=b.new_context();pa=cx.new_page();pa.goto(H+'regras.html',wait_until='domcontentloaded');pa.wait_for_function("window.APARENCIA")
+    chk("escolhe o tema",pa.evaluate("APARENCIA.escolhe('contraste')"))
+    pf=cx.new_page();pf.goto(H+'ficha.html',wait_until='domcontentloaded')
+    try: pf.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()=='#000'",timeout=15000)
+    except Exception: pass
+    chk("tema vale na ficha",pf.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tabua').trim()")=='#000')
+    cx.close();srv.shutdown()
     # mesa
     pm=lib.abre(b,'M',d);pm.wait_for_timeout(600)
     chk("tema vale na mesa sem zoom",pm.evaluate("getComputedStyle(document.body).zoom")=='1')

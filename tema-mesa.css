@@ -29,7 +29,7 @@ h5{font:400 12px var(--maq);letter-spacing:.14em;color:var(--fita)}
 .chip{border-radius:4px;background:var(--p2);font-family:var(--maq);font-size:12px}
 .chip.on{background:var(--papel);color:var(--tinta)}
 .th,.cd,.pad,.pzi{border-radius:3px}
-.th{border:3px solid #f3ecd8}.th.sc{border:0}.cd{border:6px solid #ece4cf;border-bottom-width:26px;background:#2d3836;transition:transform .25s var(--mola),box-shadow .25s}
+.th{border:3px solid #f3ecd8}.th.sc{border:0}.cd{overflow:visible;border:6px solid #ece4cf;border-bottom-width:26px;background:#2d3836;transition:transform .25s var(--mola),box-shadow .25s}
 .cd:hover{outline:0;transform:rotate(-1.2deg) translateY(-4px);box-shadow:0 16px 20px -10px #000}
 .cd span{background:none;color:var(--tinta);font:400 13px var(--maq);padding:0 36px 0 8px;bottom:-22px;line-height:22px}
 .cd u{bottom:-24px;right:-2px;color:var(--tinta);padding:4px}.cd u:hover{background:#0001}

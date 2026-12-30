@@ -1,10 +1,10 @@
 /* Zumbi aleatório (30/12/2026): cada zumbi posto na mesa sai com uma imagem diferente.
    As imagens vêm da biblioteca: pasta "Zumbis" (aba Personagens) e tudo o que estiver dentro dela, inclusive subpastas.
-   Sem essa pasta nada aparece. Só mestre/admin.
+   O cartão aparece com essa pasta ou em campanha SFL; sem imagens ele se chama "Importar zumbis" e abre a escolha do pacote. Só mestre/admin.
    - Cartão "Zumbi aleatório" no começo da aba Personagens: arrastar põe um; tocar liga a ferramenta (cada toque no mapa põe um).
    - Sorteio sem repetir: sai sempre uma das imagens menos usadas na cena, e nunca a mesma duas vezes seguidas.
    - "Importar pacote": arquivo .json {formato:'openrpg-tokens',v:1,itens:[{n,g,t,d}]} (nome, subpasta, mime, base64).
-     Serve para levar imagens de um repositório privado à biblioteca sem publicá-las. O que já existe não entra de novo. */
+     Entra pelo cartão, pela ferramenta ou pelo botão Adicionar da janela Tokens. Serve para levar imagens de um repositório privado à biblioteca sem publicá-las. O que já existe não entra de novo. */
 (function(){
 'use strict';
 const PASTA='zumbis',norm=s=>String(s||'').trim().toLowerCase(),
@@ -47,20 +47,24 @@ const refaz=()=>{if(tool=='zumbi')try{window.opts()}catch(e){}};
 /* ---------- cartão na biblioteca (parte p14_zumbi.py chama) ---------- */
 const CARA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-7 7c0 2.6 1.2 4 2.5 5v3.5h9V15c1.3-1 2.5-2.4 2.5-5a7 7 0 0 0-7-7z"/><circle cx="9.2" cy="10.5" r="1.5"/><path d="M13.5 9l2.5 3M16 9l-2.5 3M9.5 15.5h5M11 14.5v2M13 14.5v2"/></svg>';
 function cartao(k,grande,busca){
-  if(k!='chr'||!gere()||!raiz()||(busca&&!'zumbi aleatório aleatorio'.includes(norm(busca))))return'';
-  return grande?`<div class="cd zb-c" draggable="true" data-zumbi="1">${CARA}<span>Zumbi aleatório</span></div>`:`<div class="th sc zb-c" draggable="true" data-zumbi="1" title="Zumbi aleatório">${CARA}<span>Zumbi aleatório</span></div>`}
+  if(k!='chr'||!gere()||!(raiz()||SISM==='sfl')||(busca&&!'zumbi aleatório aleatorio'.includes(norm(busca))))return'';
+  const nome=imagens().length?'Zumbi aleatório':'Importar zumbis';/* sem imagens o cartão já abre a escolha do pacote */
+  return`<div class="${grande?'cd':'th sc'} zb-c" draggable="true" data-zumbi="1" title="${nome}">${CARA}<span>${nome}</span></div>`}
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-zumbi]');if(c)e.dataTransfer.setData('text',CAMPO)});
 cv.addEventListener('drop',e=>{if(e.dataTransfer.getData('text')!==CAMPO)return;e.preventDefault();const p=w(e);poe(p.x,p.y)});
 
 /* ---------- importar pacote ---------- */
 const fi=document.createElement('input');fi.type='file';fi.id='zbfi';fi.accept='.json,application/json';fi.style.display='none';document.body.append(fi);
+/* o pacote também entra pelo botão Adicionar comum da biblioteca */
+$('fi').accept+=',.json,application/json';
+document.addEventListener('change',e=>{if(e.target.id!='fi')return;const f=[...e.target.files].find(x=>/\.json$/i.test(x.name)||x.type=='application/json');if(!f||!gere())return;e.stopPropagation();e.target.value='';importa(f)},true);
 fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(f)await importa(f)};
 function leBytes(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 async function importa(f){
   if(!gere()||importando)return 0;
   let P=null;try{if(f.size<=MAX_ARQ)P=JSON.parse(await f.text())}catch(e){}
   if(!P||P.formato!=='openrpg-tokens'||!Array.isArray(P.itens)||!P.itens.length||P.itens.length>MAX_ITENS){toast('Este arquivo não é um pacote de tokens.');return 0}
-  importando=true;refaz();let ruins=0;const novos=[];
+  importando=true;refaz();toast('Importando os zumbis. Deixe a mesa aberta.');let ruins=0;const novos=[];
   try{
     const pasta=(n,p)=>{let x=S.fl.find(q=>q.k=='chr'&&(q.p||null)==p&&norm(q.n)==norm(n));if(!x){x={id:uid(),n,k:'chr',p};S.fl.push(x)}return x.id};
     const r=pasta('Zumbis',null),tem=new Set([...LIB.values()].filter(i=>i.k=='chr').map(i=>i.fid+'|'+norm(i.n)));
@@ -80,7 +84,7 @@ async function importa(f){
 /* ---------- cliques ---------- */
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-zumbi]');
-  if(c){e.stopPropagation();if(!gere())return;M=null;mrender();if(innerWidth<700)dkx=false;dock();setTool('zumbi');return}
+  if(c){e.stopPropagation();if(!gere())return;if(!imagens().length){if(!importando)fi.click();return}M=null;mrender();if(innerWidth<700||innerHeight<560)dkx=false;dock();setTool('zumbi');return}
   const b=e.target.closest('#opt button[data-zb]');if(!b)return;e.stopPropagation();
   if(b.dataset.zb=='ok')setTool('sel');else if(b.dataset.zb=='imp')fi.click()
 },true);
@@ -88,7 +92,7 @@ document.addEventListener('input',e=>{const t=e.target,z=t.dataset&&t.dataset.zb
   if(z=='grupo'){grupo=t.value;refaz()}else if(z=='oculto')oculto=t.checked},true);
 
 const st=document.createElement('style');
-st.textContent='.zb-c svg{display:block;color:var(--a)}.cd.zb-c svg{width:56%;height:100%;margin:auto}#dr .zb-c svg{width:34px;height:34px;margin-bottom:16px}';
+st.textContent='.cd.zb-c span{padding-right:4px}.zb-c svg{display:block;color:var(--a)}.cd.zb-c svg{width:56%;height:100%;margin:auto}#dr .zb-c svg{width:34px;height:34px;margin-bottom:16px}';
 document.head.append(st);
 window.ZUMBI={cartao,poe,importa,imagens,sorteia};
 NUCLEO.aoConectar(()=>{try{dock()}catch(e){}});
