@@ -88,15 +88,17 @@ Alguns lugares já têm o mapa desenhado à parte e guardado no site. O primeiro
 - **Arquivos**: `mapa.json` (`W,H,grade,imagens[{arq,x,y,w,h}],paredes,luzes`), pedaços `.webp` de até 16 milhões de pixels (limite da mesa) e `previa.webp`. `cria()` põe cada pedaço como um `mapas_cena` da mesma cena; se um falhar, apaga os já enviados.
 - **Lugar novo**: desenhe em `tools/cidade/<lugar>/`, gere os arquivos e acrescente um item em `PRONTOS` (`cidade-mesa.js`). Mudou as imagens? Suba o `v` do item.
 - **Estádio**: `CHROME=/usr/bin/google-chrome python3 tools/cidade/estadio/gerar.py` (~5 min). O desenho é o `estadio.js`, com a mesma planta do modelo 3D (`createStadium`); usa o `CidadeMesa.kit` (texturas, materiais e desenho por pedaços). `ESTADIO({ppq:18})` faz um rascunho rápido e `corte:[x,z,l,a]` só um trecho.
+- **Andares (30/12/2026)**: um lugar pode ter várias `partes` (`rot` = texto do botão). O estádio tem Gramado, Térreo, 1º e 2º andar: um pino só, botões para trocar na prévia, e cada parte vira a sua cena (`areasMesa[].pronto` = id da parte). Parte já criada mostra "Abrir a mesa" em vez de criar outra vez. O pino fica amarelo quando alguma parte já está na mesa.
+- **Estádio por dentro** (`mapas/estadio-terreo|1|2/`, 152 px por quadrado, 64 quadrados de largura): fica sob a arquibancada norte; o túnel (x = 0 do gramado) e as 4 saídas do 2º andar batem com o mapa do gramado. Feito em Python + Blender: fontes em `tools/cidade/estadio/dentro/`, que precisam dos arquivos da skill `mapas-rpg-realista` na mesma pasta. `final.sh` gera as faixas (~50 min) e `pacote.py` monta a pasta do site. Notas do mestre não vão para o repositório.
 - Teste: `t87`.
 
 ## Base dos Sobreviventes em detalhe (30/12/2026, `cidade-base.js` + `base3d/`)
 A cidade continua nascendo com a Base simples (v9). Quando a câmera chega perto (900 m; 620 m no celular), o `cidade-base.js` baixa e monta a versão detalhada (3 prédios, muro de sucata, pátio, telhados, luzes) e esconde as peças simples; ao se afastar, volta a simples. Sem SQL.
 - **Volta à simples** também no modo de facções/perigo, no subsolo e para o jogador que ainda não explorou o bairro.
 - **Por dentro** (só modo mestre): Painel > "A Base por dentro" abre um dos 28 andares (2 a 4 MB cada, baixado só ao abrir) com botões por cômodo. Nomes de cômodo sem nome de personagem: **este repositório é público**. Quem mora onde fica no cofre do SFL.
-- **Fonte** em `tools/cidade/base/` (`entrada.js` liga ao mapa; os outros são o modelo). Editou? `python3 tools/cidade/base/montar.py` e suba o `?v=` do `cidade-base.js` no `cidade.html`. Mudou algo em `base3d/`? Suba também o `VER` do `montar.py`. `empacota.py PASTA` refaz o `base3d/` a partir da pasta do modelo (fora do repositório).
+- **Fonte** em `tools/cidade/base3d/` (`entrada.js` liga ao mapa; os outros são o modelo). Editou? `python3 tools/cidade/base3d/montar.py` e suba o `?v=` do `cidade-base.js` no `cidade.html`. Mudou algo em `base3d/`? Suba também o `VER` do `montar.py`. `empacota.py PASTA` refaz o `base3d/` a partir da pasta do modelo (fora do repositório).
 - **Ganchos** no `cidade.html`: `BASE3D` (`quadro` antes de desenhar, `nomes` depois), `AREA_CTX.voaPara`, `AREA_CTX.pview`, `AREA_CTX.base`. O three embutido passou a exportar `Box3`, `Sphere`, `Frustum`, `TextureLoader`, `OctahedronGeometry`.
 - **Sombra**: perto da Base, o mapa de sombras cobre só 520 m em volta dela (fica nítido); longe, volta a cobrir a cidade.
 - **Materiais**: o `onBeforeCompile` do mapa é um acessório (`fxPatch`); quem embrulha um material deve usar `m.__obc`, senão o remendo entra duas vezes.
 - **Área na mesa**: o grupo `v11-base` entra pela função `malhas()`; paredes vêm das peças simples escondidas (`userData.escondidas`).
-- Teste: `t90`.
+- Teste: `t92`.

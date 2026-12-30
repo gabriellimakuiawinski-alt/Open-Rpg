@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prepara base3d/ a partir da pasta do modelo da Base (artefato "Base dos Sobreviventes 3D").
-Uso: python3 tools/cidade/base/empacota.py PASTA_DO_MODELO
+Uso: python3 tools/cidade/base3d/empacota.py PASTA_DO_MODELO
 - in/<andar>.bin: a malha com luz do andar, regravada com diferenças entre vizinhos e bytes separados (metade do tamanho, mesma forma);
 - andares.json: cômodos sem nome de personagem (este repositório é público);
 - base.json: só o que o mapa da cidade usa."""

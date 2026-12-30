@@ -517,8 +517,13 @@ function luzes(a){const L=[];C.night.children.forEach(o=>{if(!o.isSprite)return;
   return R.map(({_x,_z,...r})=>r)}
 
 /* =============== tela =============== */
-/* Mapas desenhados à parte e guardados no site (tools/cidade/<nome>/gerar.py). Um item por lugar. */
-const PRONTOS=[{id:'estadio',nome:'Acampamento do Estádio',pasta:'mapas/estadio/',v:1,x0:-2041.5,z0:-289,w:159,h:123}];
+/* Mapas desenhados à parte e guardados no site (tools/cidade/<nome>/). Um item por lugar; partes = andares (cada um vira uma cena). */
+const PRONTOS=[{id:'estadio',nome:'Acampamento do Estádio',x0:-2041.5,z0:-289,w:159,h:123,partes:[
+  {id:'estadio',rot:'Gramado',nome:'Acampamento do Estádio',pasta:'mapas/estadio/',v:1},
+  {id:'estadio-terreo',rot:'Térreo',nome:'Estádio · Térreo',pasta:'mapas/estadio-terreo/',v:1},
+  {id:'estadio-1',rot:'1º andar',nome:'Estádio · 1º andar',pasta:'mapas/estadio-1/',v:1},
+  {id:'estadio-2',rot:'2º andar',nome:'Estádio · 2º andar',pasta:'mapas/estadio-2/',v:1}]}];
+const lugarDe=s=>s.pronto&&PRONTOS.find(p=>p.partes.some(q=>q.id===s.pronto)),cenaDe=q=>(C.DATA.areasMesa||[]).find(s=>s.pronto===q.id);
 const PVER='?v=';
 const $=(s,r=document)=>r.querySelector(s);let ui,modo=null,tam='m',res=null,area=null,pronto=null,limpoAntes=false,rot=null;
 const CSS=`#am-mira,#am-barra,#am-ver{display:none;position:fixed;z-index:40;font-family:Barlow,sans-serif;color:#e9e6df}
@@ -528,7 +533,7 @@ body.am-esc #side,body.am-esc #info,body.am-esc #v8quick,body.am-esc #hint,body.
 #am-mira:before,#am-mira:after{content:"";position:absolute;background:#f2b64a88}#am-mira:before{left:50%;top:calc(50% - 9px);width:1px;height:18px}#am-mira:after{top:50%;left:calc(50% - 9px);height:1px;width:18px}
 #am-barra{left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:rgba(14,15,18,.94);border-top:1px solid #ffffff22}
 #am-barra>div,#am-ver .pe>div{max-width:560px;margin:0 auto}#am-barra p,#am-ver p{margin:0 0 10px;font-size:14px;line-height:1.4}
-.am-l{display:flex;gap:8px;flex-wrap:wrap}.am-l .btn{flex:1 1 auto;min-height:44px;font-size:14px}.am-l .btn.on{background:#f2b64a;border-color:#f2b64a;color:#15120a}
+.am-l{display:flex;gap:8px;flex-wrap:wrap}.am-l .btn{flex:1 1 auto;min-height:44px;font-size:14px}.am-abas{margin-bottom:10px;flex-wrap:nowrap!important}.am-abas .btn{padding-left:6px;padding-right:6px;white-space:nowrap}.am-l .btn.on{background:#f2b64a;border-color:#f2b64a;color:#15120a}
 #am-ver{inset:0;background:#0b0c0e;overflow:hidden;touch-action:none}#am-ver .palco{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .7s}#am-ver.pronto .palco{opacity:1}#am-ver .palco canvas,#am-ver .palco img{display:block;max-width:none}#am-ver .palco svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #am-ver .pe{position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(14,15,18,.94);border-top:1px solid #ffffff22;touch-action:auto}
 #am-ver .inp{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}
@@ -556,7 +561,7 @@ function escolhe(){
   modo='esc';limpoAntes=C.limpoOn;if(!limpoAntes)C.limpo(true);document.body.classList.add('am-esc');rot=[C.controls.enableRotate,C.controls.minDistance];C.controls.enableRotate=false;C.controls.minDistance=40;
   mira(true);
 }
-function fecha(){modo=null;document.body.classList.remove('am-esc','am-ver');$('#am-ver').classList.remove('pronto');if(rot){[C.controls.enableRotate,C.controls.minDistance]=rot;rot=null}if(!limpoAntes)C.limpo(false);res=null;pronto=null;$('#am-ver .palco').textContent='';C.redesenha()}
+function fecha(){modo=null;document.body.classList.remove('am-esc','am-ver');$('#am-ver').classList.remove('pronto');if(rot){[C.controls.enableRotate,C.controls.minDistance]=rot;rot=null}if(!limpoAntes)C.limpo(false);res=null;pronto=null;lugar=null;$('#am-ver .palco').textContent='';C.redesenha()}
 const V={x:0,y:0,z:1};
 const poe=()=>{$('#am-ver .palco').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.z})`};
 function dedos(el){const P=new Map();let u=null;const pe=e=>e.target.closest('.pe');
@@ -582,22 +587,30 @@ async function ver(a){
   C.controls.enabled=true;
 }
 const quadros=(W,H,q)=>`<svg viewBox="0 0 ${W} ${H}"><defs><pattern id="am-g" width="${q}" height="${q}" patternUnits="userSpaceOnUse"><path d="M${q} 0H0V${q}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="${Math.max(1.8,q/50)}"/></pattern></defs><rect width="100%" height="100%" fill="url(#am-g)"/></svg>`;
-async function verPronto(p){
-  if(modo==='ver')return;modo='ver';limpoAntes=C.limpoOn;pronto=p;area={x0:p.x0,z0:p.z0,w:p.w,h:p.h};const t=C.controls.target,dx=p.x0+p.w/2-t.x,dz=p.z0+p.h/2-t.z;t.x+=dx;t.z+=dz;C.camera.position.x+=dx;C.camera.position.z+=dz;C.redesenha();
+let lugar=null;
+async function verPronto(p,i=0){
+  const troca=modo==='ver'&&lugar===p;if(modo==='ver'&&!troca)return;if(!troca)limpoAntes=C.limpoOn;modo='ver';lugar=p;const lg=p,parte=p.partes[i];p={...parte,x0:lg.x0,z0:lg.z0,w:lg.w,h:lg.h};pronto=p;area={x0:p.x0,z0:p.z0,w:p.w,h:p.h};const t=C.controls.target,dx=p.x0+p.w/2-t.x,dz=p.z0+p.h/2-t.z;t.x+=dx;t.z+=dz;C.camera.position.x+=dx;C.camera.position.z+=dz;C.redesenha();
   const el=$('#am-ver');el.classList.remove('pronto');document.body.classList.add('am-ver');$('.esp span',el).textContent='Abrindo o mapa';$('.esp b',el).style.width='30%';$('.esp',el).style.display='';pe('');$('.pe',el).style.display='none';
   try{
     const r=await fetch(p.pasta+'mapa.json'+PVER+p.v);if(!r.ok)throw new Error('sem conexão');const d=await r.json(),im=new Image();im.alt=p.nome;im.src=p.pasta+'previa.webp'+PVER+p.v;await im.decode();if(pronto!==p)return;
     res={...d,pronto:p,portas:d.paredes.filter(w=>w.d).length,luzes:d.luzes.map(l=>({id:crypto.randomUUID(),...l}))};
     const k=$('.palco',el),W=im.naturalWidth,H=im.naturalHeight,alt=innerHeight-150;k.textContent='';k.appendChild(im);k.insertAdjacentHTML('beforeend',quadros(W,H,d.grade*W/d.W));k.style.transition='opacity .7s';
-    V.z=Math.max(innerWidth/W,alt/H);V.x=innerWidth/2-W*V.z/2;V.y=alt/2-H*V.z/2;poe();el.classList.add('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';peCriar();$('svg',el).style.display='none';
-  }catch(e){console.error(e);C.toast('Não consegui abrir o mapa pronto: '+((e&&e.message)||e));fecha()}
+    V.z=Math.max(innerWidth/W,alt/H);V.x=innerWidth/2-W*V.z/2;V.y=alt/2-H*V.z/2;poe();el.classList.add('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';pePronto();$('svg',el).style.display='none';
+  }catch(e){if(pronto!==p)return;console.error(e);C.toast('Não consegui abrir o mapa pronto: '+((e&&e.message)||e));fecha()}
 }
-const livres=()=>{const L=C.DATA.areasMesa||[];return PRONTOS.filter(p=>!L.some(s=>s.pronto===p.id))};
+const faltam=p=>p.partes.filter(q=>!cenaDe(q)).length;
+/* andares do lugar: botões acima do rodapé; o que já virou cena abre a mesa em vez de criar de novo */
+function abas(){if(!lugar||lugar.partes.length<2)return;$('#am-pe').insertAdjacentHTML('afterbegin',`<div class="am-l am-abas" role="group" aria-label="Partes do lugar">${lugar.partes.map((q,i)=>`<button class="btn${pronto&&q.id===pronto.id?' on':''}" data-pt="${i}">${C.esc(q.rot)}${cenaDe(q)?' ✓':''}</button>`).join('')}</div>`);
+  $('#am-pe .am-abas').onclick=e=>{const b=e.target.closest('[data-pt]');if(b&&!b.classList.contains('on')&&!enviando)verPronto(lugar,+b.dataset.pt)}}
+let enviando=false;
+function pePronto(){const s=cenaDe(pronto);if(!s){peCriar();abas();return}
+  pe(`<p><b>${C.esc(s.nome)}</b> já está na mesa.</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-grade">Grade</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
+  $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);$('#am-grade').onclick=()=>{const g=$('#am-ver svg');g.style.display=g.style.display==='none'?'':'none'};abas()}
 function peCriar(){const ms=C.OR.mesas||[];
   pe(`<input class="inp" id="am-nome" maxlength="80" aria-label="Nome da cena" value="${C.esc(pronto?pronto.nome:nomePerto(area))}">${ms.length>1?`<select class="inp" id="am-mesa" aria-label="Mesa">${ms.map(m=>`<option value="${m.id}">${C.esc(m.nome)}</option>`).join('')}</select>`:''}<div class="am-l"><button class="btn" id="am-outra">${pronto?'Voltar':'Outra área'}</button><button class="btn" id="am-grade">Grade</button><button class="btn acc" id="am-cria">${ms.length?'Criar cena na mesa':'Sem mesa nesta campanha'}</button></div>`);
   $('#am-outra').onclick=()=>{if(pronto)return fecha();document.body.classList.remove('am-ver');$('#am-ver').classList.remove('pronto');modo='esc';$('#am-ver .palco').textContent='';res=null;C.redesenha()};
   $('#am-grade').onclick=()=>{const s=$('#am-ver svg');s.style.display=s.style.display==='none'?'':'none'};
-  const b=$('#am-cria');b.disabled=!ms.length;b.onclick=async()=>{b.disabled=true;const an=t=>{b.textContent=t};an('Enviando…');try{const s=await cria(ms.length>1?ms.find(m=>m.id===$('#am-mesa').value):ms[0],$('#am-nome').value.trim().slice(0,80)||'Área da cidade',an);peFeito(s)}catch(e){console.error(e);b.disabled=false;b.textContent='Tentar de novo';C.toast('Não consegui criar a cena: '+((e&&e.message)||e))}};
+  const b=$('#am-cria');b.disabled=!ms.length;b.onclick=async()=>{b.disabled=true;enviando=true;const an=t=>{b.textContent=t};an('Enviando…');try{const s=await cria(ms.length>1?ms.find(m=>m.id===$('#am-mesa').value):ms[0],$('#am-nome').value.trim().slice(0,80)||'Área da cidade',an);peFeito(s)}catch(e){console.error(e);b.disabled=false;b.textContent='Tentar de novo';C.toast('Não consegui criar a cena: '+((e&&e.message)||e))}finally{enviando=false}};
 }
 const blobDe=(c,m,q)=>new Promise(r=>c.toBlob(r,m,q));
 async function pedacos(R){
@@ -617,12 +630,12 @@ async function cria(mesa,nome,an=()=>{}){
   const s={id:crypto.randomUUID(),nome,cena,mesa:mesa.id,x0:area.x0,z0:area.z0,w:area.w,h:area.h,...(R.pronto?{pronto:R.pronto.id}:{})};(C.DATA.areasMesa=C.DATA.areasMesa||[]).push(s);C.save();(C.OR.cenas=C.OR.cenas||[]).push({id:cena,nome,mesa:mesa.id,mesaNome:mesa.nome});lista();return s;
 }
 function peFeito(s){pe(`<p><b>${C.esc(s.nome)}</b> está na mesa, com ${res.paredes.length-res.portas} paredes${res.portas?`, ${res.portas} ${res.portas>1?'portas':'porta'}`:''}${res.luzes.length?` e ${res.luzes.length} ${res.luzes.length>1?'luzes':'luz'}`:''}. Os jogadores ainda não veem.</p><div class="am-l"><button class="btn" id="am-fica">Continuar no mapa</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
-  $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true)}
+  $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);abas()}
 async function vaiMesa(s,todos){if(todos){const r=await C.OR.db.rpc('ativar_cena',{p_cena:s.cena});if(r.error){C.toast('Não consegui abrir a cena: '+r.error.message);return}}location.href='mesa.html?mesa='+encodeURIComponent(s.mesa)}
-function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=livres().map(p=>`<div class="it" data-pr="${C.esc(p.id)}"><span style="flex:1">${C.esc(p.nome)}<br><small>Mapa pronto</small></span><button class="btn acc" data-ab="pr">Ver</button></div>`).join('')+L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
+function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=PRONTOS.filter(faltam).map(p=>`<div class="it" data-pr="${C.esc(p.id)}"><span style="flex:1">${C.esc(p.nome)}<br><small>${p.partes.length>1?`${p.partes.length} mapas prontos`:'Mapa pronto'}</small></span><button class="btn acc" data-ab="pr">Ver</button></div>`).join('')+L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
 let chave='',pin=[];
-function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]),...livres()]:[],k=L.map(s=>s.id+s.nome).join();
-  if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino'+(s.pasta?' pronto':'');el.textContent=s.nome;el.onclick=()=>s.pasta?verPronto(s):pergunta(s);$('#labels').appendChild(el);return {el,s}})}
+function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]).filter(s=>!lugarDe(s)),...PRONTOS]:[],k=L.map(s=>s.id+s.nome+(s.partes?s.partes.length-faltam(s):'')).join();
+  if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino'+(s.partes&&faltam(s)===s.partes.length?' pronto':'');el.textContent=s.nome;el.onclick=()=>s.partes?verPronto(s):pergunta(s);$('#labels').appendChild(el);return {el,s}})}
   if(!pin.length)return;const v=new T.Vector3(),d=C.camera.position.distanceTo(C.controls.target);
   for(const {el,s} of pin){const x=s.x0+s.w/2,z=s.z0+s.h/2;v.set(x,Math.max(0,C.H(x,z))+6,z).project(C.camera);const on=d<3200&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=on?'':'none';if(on)el.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%)`}}
 function pergunta(s){if(!modo){limpoAntes=C.limpoOn;C.controls.target.x=s.x0+s.w/2;C.controls.target.z=s.z0+s.h/2}document.body.classList.add('am-ver');const el=$('#am-ver');el.classList.remove('pronto');$('.esp',el).style.display='none';$('.pe',el).style.display='';

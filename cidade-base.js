@@ -1,4 +1,4 @@
-/* GERADO por tools/cidade/base/montar.py: não edite aqui. Base dos Sobreviventes em detalhe no mapa da cidade. */
+/* GERADO por tools/cidade/base3d/montar.py: não edite aqui. Base dos Sobreviventes em detalhe no mapa da cidade. */
 window.CidadeBase={iniciar(C){'use strict';const THREE=C.THREE,PASTA='base3d/',VER='?v=1';
 /* ============================================================
    LOTES: divide cada lista de peças em blocos vizinhos.
@@ -743,7 +743,7 @@ const montarInterior=function({andares,origem,W,DP,novo}){
     const r=await fetch(PASTA+'in/'+id+'.bin'+VER);if(!r.ok)throw 0;let b=await r.arrayBuffer();aviso&&aviso('montando os quartos…');
     const q=new Uint8Array(b,0,2);if(q[0]===0x1f&&q[1]===0x8b)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const h=new DataView(b).getUint32(0,true),cab=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,h))),mt={},B=new Uint8Array(b);let z=4+h;
-    /* malha gravada como diferença entre vizinhos, um byte de cada vez (tools/cidade/base/empacota.py) */
+    /* malha gravada como diferença entre vizinhos, um byte de cada vez (tools/cidade/base3d/empacota.py) */
     const le=(T,n,w)=>{const k=T.BYTES_PER_ELEMENT,s=new T(n*w),N=n*w;for(let j=0;j<w;j++){let v=0;for(let i=0;i<n;i++){const p=z+j*n+i;let q=B[p];if(k>1)q|=B[p+N]<<8;if(k>2)q=(q|B[p+2*N]<<16|B[p+3*N]<<24)>>>0;v+=(q>>>1)^-(q&1);s[i*w+j]=v}}z+=N*k;return s};
     const [a,n]=await Promise.all([`${PASTA}in/${id}_dia.webp${VER}`,`${PASTA}in/${id}_noite.webp${VER}`].map(tex));for(const t of [a,n]){t.flipY=true;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.flipY=false;t.needsUpdate=true}
     const imgs={};await Promise.all([...new Set(cab.map(c=>c.m.replace('piso:','')).filter(m=>!SEM.includes(m)).map(m=>IMG[m]||m))].map(async m=>{imgs[m]=await imgT(m)}));

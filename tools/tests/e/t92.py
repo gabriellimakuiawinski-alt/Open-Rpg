@@ -1,4 +1,4 @@
-# t90 (30/12/2026): mapa da cidade — Base dos Sobreviventes em detalhe (cidade-base.js + base3d/).
+# t92 (30/12/2026): mapa da cidade — Base dos Sobreviventes em detalhe (cidade-base.js + base3d/).
 # De longe fica a Base simples; de perto entra a detalhada e a simples some; mestre abre um andar por dentro e volta;
 # "área na mesa" desenha a Base nova; jogador não vê o seletor de andares; nenhum nome de personagem nos arquivos públicos.
 import json,os,sys,re,threading,http.server,functools
@@ -30,18 +30,18 @@ with sync_playwright() as p:
     ctx,pg=abre('mestre')
     if not pg.evaluate("()=>__t.C.masterNow()"):pg.evaluate("()=>document.querySelector('#segModo [data-v=mestre]').click()")
     chk('de longe não baixa nada',pg.evaluate("()=>__t.B.estado")==0)
-    pg.evaluate("()=>cam(-952,212,[0,260,250])");pg.wait_for_function("()=>__t.B.ativa",timeout=240000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t90_perto.png')
+    pg.evaluate("()=>cam(-952,212,[0,260,250])");pg.wait_for_function("()=>__t.B.ativa",timeout=240000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t92_perto.png')
     r=pg.evaluate("()=>{const g=__t.B.modelo.novo;return {vis:g.visible,filhos:g.children.length,sumiu:__t.C.instMeshes.reduce((n,m)=>n+(m.userData.escondidas?m.userData.escondidas.size:0),0),dh:Math.abs(__t.C.H(-1050,172.5)-15.21)}}")
     chk('de perto entra a detalhada e a simples some',r['vis'] and r['filhos']>50 and r['sumiu']>1000,r);chk('terreno na mesma altura do modelo',r['dh']<.05,r)
-    pg.evaluate("()=>{const s=document.getElementById('bd-sel');s.value='p2a0';s.dispatchEvent(new Event('change'))}");pg.wait_for_function("()=>__t.B.dentro",timeout=240000);pg.wait_for_timeout(2500);pg.screenshot(path=SHOT+'t90_dentro.png')
+    pg.evaluate("()=>{const s=document.getElementById('bd-sel');s.value='p2a0';s.dispatchEvent(new Event('change'))}");pg.wait_for_function("()=>__t.B.dentro",timeout=240000);pg.wait_for_timeout(2500);pg.screenshot(path=SHOT+'t92_dentro.png')
     r=pg.evaluate("()=>({id:__t.B.dentro.id,n:__t.B.dentro.grupo.children.length,b:document.querySelectorAll('#bd-com button').length,v:!!document.getElementById('bd-sai').offsetParent})")
     chk('mestre abre o pronto-socorro por dentro',r['id']=='p2a0' and r['n']>5 and r['b']>=6 and r['v'],r)
     pg.click('#bd-sai');pg.wait_for_timeout(1800);chk('volta para fora',pg.evaluate("()=>!__t.B.dentro&&__t.C.controls.target.y===0&&!document.body.classList.contains('bd-dentro')"))
     pg.evaluate("()=>document.getElementById('btnArea').click()");pg.wait_for_timeout(1500)
     pg.evaluate("()=>{__t.C.controls.target.x=-952;__t.C.controls.target.z=262;document.querySelector('#am-tam [data-t=p]').click()}");pg.wait_for_timeout(2500)
-    pg.click('#am-vai');pg.wait_for_function("()=>document.querySelector('#am-ver.pronto #am-cria')",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t90_area.png')
+    pg.click('#am-vai');pg.wait_for_function("()=>document.querySelector('#am-ver.pronto #am-cria')",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t92_area.png')
     r=pg.evaluate("()=>{const R=CidadeMesa.res;window.__img=R.canvas.toDataURL('image/jpeg',.8);return {p:R.paredes.length,d:R.portas,l:R.luzes.length}}")
-    import base64;open(SHOT+'t90_mapa.jpg','wb').write(base64.b64decode(pg.evaluate("()=>__img").split(',')[1]))
+    import base64;open(SHOT+'t92_mapa.jpg','wb').write(base64.b64decode(pg.evaluate("()=>__img").split(',')[1]))
     chk('área na mesa: paredes do muro, portão e luzes',r['p']>=5 and r['d']==1 and r['l']>0,r)
     pg.evaluate("()=>document.querySelector('#am-ver .am-l button, #am-fica')?.click()")
     chk('sem erro de script (mestre)',not pg.errs,pg.errs)
