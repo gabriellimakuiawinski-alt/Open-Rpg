@@ -94,3 +94,14 @@ Alguns lugares já têm o mapa desenhado à parte e guardado no site. O primeiro
 
 ## Lugar com andares (30/12/2026, etapa 47): Base dos Sobreviventes
 Lista `ANDARES` do `cidade-mesa.js`. De longe, um pino "Base dos Sobreviventes"; de perto, um por prédio. Tocar abre a escolha de prédio e andar ("Abrir na mesa" / "Mostrar aos jogadores"). Se os andares ainda não estão na mesa, pede o pacote `.zip` (só uma vez; as imagens vão para a biblioteca privada, nunca para o site). Escolher uma área em cima da Base também oferece "Abrir os andares". O pacote é feito por `tools/cidade/base/` (paredes, portas e luzes saem das próprias imagens). Falta: o pátio e os telhados como cena do mesmo grupo. Teste `t90`.
+
+## Base dos Sobreviventes em detalhe (30/12/2026, `cidade-base.js` + `base3d/`)
+A cidade continua nascendo com a Base simples (v9). Quando a câmera chega perto (900 m; 620 m no celular), o `cidade-base.js` baixa e monta a versão detalhada (3 prédios, muro de sucata, pátio, telhados, luzes) e esconde as peças simples; ao se afastar, volta a simples. Sem SQL.
+- **Volta à simples** também no modo de facções/perigo, no subsolo e para o jogador que ainda não explorou o bairro.
+- **Por dentro** (só modo mestre): Painel > "A Base por dentro" abre um dos 28 andares (2 a 4 MB cada, baixado só ao abrir) com botões por cômodo. Nomes de cômodo sem nome de personagem: **este repositório é público**. Quem mora onde fica no cofre do SFL.
+- **Fonte** em `tools/cidade/base3d/` (`entrada.js` liga ao mapa; os outros são o modelo). Editou? `python3 tools/cidade/base3d/montar.py` e suba o `?v=` do `cidade-base.js` no `cidade.html`. Mudou algo em `base3d/`? Suba também o `VER` do `montar.py`. `empacota.py PASTA` refaz o `base3d/` a partir da pasta do modelo (fora do repositório).
+- **Ganchos** no `cidade.html`: `BASE3D` (`quadro` antes de desenhar, `nomes` depois), `AREA_CTX.voaPara`, `AREA_CTX.pview`, `AREA_CTX.base`. O three embutido passou a exportar `Box3`, `Sphere`, `Frustum`, `TextureLoader`, `OctahedronGeometry`.
+- **Sombra**: perto da Base, o mapa de sombras cobre só 520 m em volta dela (fica nítido); longe, volta a cobrir a cidade.
+- **Materiais**: o `onBeforeCompile` do mapa é um acessório (`fxPatch`); quem embrulha um material deve usar `m.__obc`, senão o remendo entra duas vezes.
+- **Área na mesa**: o grupo `v11-base` entra pela função `malhas()`; paredes vêm das peças simples escondidas (`userData.escondidas`).
+- Teste: `t92`.
