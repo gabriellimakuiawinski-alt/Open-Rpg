@@ -31,6 +31,11 @@ def aplicar(b):
     # mapa enorme com pedaços nítidos (mesa-nitido.js): de longe só o mapa de baixo; de perto, só os pedaços da tela
     b.rep("const mrect=m=>{const im=", "const mrect=m=>{const nt=window.NITIDO&&NITIDO.de(m);if(nt)return{x:m.x,y:m.y,w:nt[2],h:nt[3]};const im=")
     b.rep("const r=mrect(m),im=(LIB.get(m.i)||{}).img;if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;if(im&&",
-          "const r=mrect(m);if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;const nt=window.NITIDO&&NITIDO.de(m);if(nt&&!NITIDO.mostra(m,v.z*Q))return;const im=(LIB.get(m.i)||{}).img;if(nt&&!NITIDO.pronto(im))return;if(im&&")
+          "const r=mrect(m);if(r.x>VX1||r.y>VY1||r.x+r.w<VX0||r.y+r.h<VY0)return;const nt=window.NITIDO&&NITIDO.de(m);if(nt&&!NITIDO.mostra(m,v.z*Q))return;const R=LIB.get(m.i),im=(R||{}).img;let bi=null;if(im&&im.complete&&im.width){bi=window.NITIDO?NITIDO.imagem(R,im,r.w*v.z*Q):mip(im,r.w*v.z*Q);if(!bi&&nt)return}else if(nt)return;if(bi&&")
+    b.rep("im.complete&&im.width)x.drawImage(mip(im,r.w*v.z*Q),r.x,r.y,r.w,r.h);else{x.fillStyle='#242941'", "im.complete&&im.width)x.drawImage(bi,r.x,r.y,r.w,r.h);else{x.fillStyle='#242941'")
+    b.rep("if(b){const u=URL.createObjectURL(b);if(await poe(u))", "if(b){r._b=b;const u=URL.createObjectURL(b);if(await poe(u))")
+    b.rep("if(r.th||!r.img||!r.img.width)return;", "if(r.th||!r.img||!r.img.width)return;if(window.NITIDO&&NITIDO.mini(r))return;")
     b.rep("S.maps.every(m=>{const im=", "S.maps.every(m=>{if(window.NITIDO&&NITIDO.de(m))return true;const im=")
     b.rep("fica=!!(azA&&s&&s.az&&s.az.g===azA.g);", "fica=!!(azA&&s&&s.az&&s.az.g===azA.g&&s.gs===S.gs);")
+    # escuro: luz fora da área pintada não é desenhada
+    b.rep("lg.forEach(L=>{d2.save();if(L.la<360)", "const lx=-v.x/v.z,ly=-v.y/v.z,lX=lx+dcv.width/(v.z*k),lY=ly+dcv.height/(v.z*k);lg.forEach(L=>{if(L.cx+L.R<lx||L.cx-L.R>lX||L.cy+L.R<ly||L.cy-L.R>lY)return;d2.save();if(L.la<360)")

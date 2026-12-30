@@ -12,10 +12,12 @@ const COR=[['Lampião','#ffb84d'],['Vela','#ff8a3c'],['Fria','#9fd0ff'],['Verde'
 const rgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');const n=m?parseInt(m[1],16):0xffb84d;return[n>>16&255,n>>8&255,n&255]};
 
 /* luzes fixas no formato de lightsData() */
+/* a área de cada luz só é refeita quando parede, porta ou interior muda (antes era a cada mudança na mesa) */
+let pwv=-1,pcur=null,pk=0;const paredes=()=>{if(pwv!==WV||pcur!==S.cur){pwv=WV;pcur=S.cur;const t=JSON.stringify([S.cur,S.walls,S.ints]);let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);pk=h+'.'+t.length}return pk};
 LUZ.fixas=function(){
- const g=S.gs;
+ const g=S.gs,W=paredes();
  return list().map(o=>{
-  const R=Math.max(.5,+o.R||1)*g,key=[o.x,o.y,R,g,WV].join();
+  const R=Math.max(.5,+o.R||1)*g,key=[o.x,o.y,R,g,W].join();
   let c=LUZ.cache.get(o.id);
   if(!c||c.k!=key){c={k:key,p:vis(o.x,o.y,R,S.walls)};LUZ.cache.set(o.id,c)}
   return{cx:o.x,cy:o.y,R,la:o.t=='c'?(o.la>0&&o.la<360?o.la:60):360,ld:(o.d||0)*Math.PI/180,p:c.p,c:o.c||'#ffb84d',a:o.a==null?1:o.a,b:o.b}
@@ -23,20 +25,26 @@ LUZ.fixas=function(){
 };
 
 /* brilho colorido por cima da escuridão */
-LUZ.tint=function(x,v,Q,lg){
- const T=lg.filter(L=>L.c);if(!T.length)return;
- x.save();x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.globalCompositeOperation='screen';
+/* o brilho fica pronto numa tela à parte, em resolução menor (é tudo degradê); mover o mapa só arrasta essa tela */
+const TC=document.createElement('canvas'),TL={};
+function pinta(x,T){
  for(const L of T){
   const[r,g,b]=rgb(L.c),a=(L.a==null?1:L.a)*(L.b==null?1:L.b); /* b: força só do brilho colorido (mapa já iluminado usa pouco) */
   x.save();
   if(L.la<360){const h=L.la*Math.PI/360;x.beginPath();x.moveTo(L.cx,L.cy);x.arc(L.cx,L.cy,L.R*1.02,L.ld-h,L.ld+h);x.closePath();x.clip()}
-  x.beginPath();L.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.clip();
+  x.beginPath();L.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();
   const gr=x.createRadialGradient(L.cx,L.cy,L.R*.05,L.cx,L.cy,L.R);
   gr.addColorStop(0,`rgba(${r},${g},${b},${.6*a})`);gr.addColorStop(.55,`rgba(${r},${g},${b},${.28*a})`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
-  x.fillStyle=gr;x.fillRect(L.cx-L.R,L.cy-L.R,L.R*2,L.R*2);
+  x.fillStyle=gr;x.fill();
   x.restore()
  }
- x.restore()
+}
+LUZ.tint=function(x,v,Q,lg){
+ const T=lg.filter(L=>L.c);if(!T.length)return;
+ const sig=S.cur+'|'+paredes()+'|'+T.map(L=>[L.cx,L.cy,L.R,L.la,L.ld,L.c,L.a,L.b].join()).join(';');
+ camada(TL,TC,sig,.5,cv.clientWidth,cv.clientHeight,v,(s,ox,oy)=>{const g=TC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,TC.width,TC.height);g.setTransform(s,0,0,s,ox,oy);g.globalCompositeOperation='screen';
+  const X0=-ox/s,Y0=-oy/s,X1=X0+TC.width/s,Y1=Y0+TC.height/s;pinta(g,T.filter(L=>L.cx+L.R>X0&&L.cx-L.R<X1&&L.cy+L.R>Y0&&L.cy-L.R<Y1))});
+ x.save();x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.globalCompositeOperation='screen';x.drawImage(TC,TL.X,TL.Y,TC.width/TL.s,TC.height/TL.s);x.restore()
 };
 
 /* marcas do mestre */
