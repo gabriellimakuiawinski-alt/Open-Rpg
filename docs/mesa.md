@@ -85,3 +85,6 @@ Pasta do tabletop tem `p` (pai). Os chips mostram "Todos > pasta atual" (trilha)
 - **Guardadas no aparelho**: Cache Storage `orpg-imagens`, pela chave do caminho (`leImg`, `guardaImg`, `esqueceImg`, `podaImg`). Jogador nunca usa o original guardado de mapa cortado (`soLad`).
 - `puxaArqs(ids)` busca só o arquivo que falta (antes relia a biblioteca). Envio: 3 ao mesmo tempo, com nova tentativa (`sobe`); pedaços do mapa: 4 ao mesmo tempo. `cloudQ`: 50 ms na primeira mudança, 300 ms em sequência.
 - `mesa-leve.js` (`window.LEVES`): no aparelho do mestre, token com mais de 250 KB ganha cópia webp de até 768 px; o original fica. Também grava miniatura que falta. Teste t79.
+
+## Nitidez (30/12/2026, `nitQ` em `p05_desempenho.py`)
+O celular entra no modo Leve sozinho (`S.q='l'`), e a mesa era desenhada com 1 ponto por px de CSS e esticada: mapa detalhado virava borrão. Agora, **parada**, a tela usa os pontos reais do aparelho (até 3x e 8 milhões de pontos); **em movimento** (desenhos a menos de 140 ms um do outro) usa até 1,25x no Leve e 2x no Normal, e 180 ms depois do último desenho volta a ficar nítida. Névoa e escuridão seguem na resolução de antes (`QF`, `QD`). Luz fixa aceita `b` (0 a 1): força só do brilho colorido; mapa que já vem iluminado usa pouco, senão ganha um véu claro. Teste: `t90`.

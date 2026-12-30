@@ -1,7 +1,7 @@
 /* Luzes fixas coloridas (etapa 17)
    Só o mestre/admin põe. Agem como lampiões (todas as direções) ou lanternas (cone) paradas no mapa,
    com cor, alcance e intensidade, e só valem com a cena escura ligada. Respeitam as paredes (inclusive a borda dos interiores).
-   Cada luz: {id, x, y, R (quadrados), c (cor), a (intensidade), t ('l' lampião | 'c' lanterna), la (abertura do cone), d (direção em graus, 0 = direita)}.
+   Cada luz: {id, x, y, R (quadrados), c (cor), a (intensidade), b (opcional, 0 a 1: quanto do brilho colorido), t ('l' lampião | 'c' lanterna), la (abertura do cone), d (direção em graus, 0 = direita)}.
    Ficam em S.luzes e são salvas em cenas.luzes. Entram em lightsData() (escuridão) e ganham um brilho colorido por cima. */
 (function(){
 const LUZ=window.LUZ={sel:null,def:{c:'#ffb84d',R:6,a:.9,t:'l',la:60,d:0},cache:new Map};
@@ -18,7 +18,7 @@ LUZ.fixas=function(){
   const R=Math.max(.5,+o.R||1)*g,key=[o.x,o.y,R,g,WV].join();
   let c=LUZ.cache.get(o.id);
   if(!c||c.k!=key){c={k:key,p:vis(o.x,o.y,R,S.walls)};LUZ.cache.set(o.id,c)}
-  return{cx:o.x,cy:o.y,R,la:o.t=='c'?(o.la>0&&o.la<360?o.la:60):360,ld:(o.d||0)*Math.PI/180,p:c.p,c:o.c||'#ffb84d',a:o.a==null?1:o.a}
+  return{cx:o.x,cy:o.y,R,la:o.t=='c'?(o.la>0&&o.la<360?o.la:60):360,ld:(o.d||0)*Math.PI/180,p:c.p,c:o.c||'#ffb84d',a:o.a==null?1:o.a,b:o.b}
  })
 };
 
@@ -27,7 +27,7 @@ LUZ.tint=function(x,v,Q,lg){
  const T=lg.filter(L=>L.c);if(!T.length)return;
  x.save();x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.globalCompositeOperation='screen';
  for(const L of T){
-  const[r,g,b]=rgb(L.c),a=L.a==null?1:L.a;
+  const[r,g,b]=rgb(L.c),a=(L.a==null?1:L.a)*(L.b==null?1:L.b); /* b: força só do brilho colorido (mapa já iluminado usa pouco) */
   x.save();
   if(L.la<360){const h=L.la*Math.PI/360;x.beginPath();x.moveTo(L.cx,L.cy);x.arc(L.cx,L.cy,L.R*1.02,L.ld-h,L.ld+h);x.closePath();x.clip()}
   x.beginPath();L.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.clip();

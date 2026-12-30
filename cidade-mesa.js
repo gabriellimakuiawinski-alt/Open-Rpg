@@ -519,10 +519,10 @@ function luzes(a){const L=[];C.night.children.forEach(o=>{if(!o.isSprite)return;
 /* =============== tela =============== */
 /* Mapas desenhados à parte e guardados no site (tools/cidade/<nome>/). Um item por lugar; partes = andares (cada um vira uma cena). */
 const PRONTOS=[{id:'estadio',nome:'Acampamento do Estádio',x0:-2041.5,z0:-289,w:159,h:123,partes:[
-  {id:'estadio',rot:'Gramado',nome:'Acampamento do Estádio',pasta:'mapas/estadio/',v:1},
-  {id:'estadio-terreo',rot:'Térreo',nome:'Estádio · Térreo',pasta:'mapas/estadio-terreo/',v:1},
-  {id:'estadio-1',rot:'1º andar',nome:'Estádio · 1º andar',pasta:'mapas/estadio-1/',v:1},
-  {id:'estadio-2',rot:'2º andar',nome:'Estádio · 2º andar',pasta:'mapas/estadio-2/',v:1}]}];
+  {id:'estadio',rot:'Gramado',nome:'Acampamento do Estádio',pasta:'mapas/estadio/',v:2},
+  {id:'estadio-terreo',rot:'Térreo',nome:'Estádio · Térreo',pasta:'mapas/estadio-terreo/',v:2},
+  {id:'estadio-1',rot:'1º andar',nome:'Estádio · 1º andar',pasta:'mapas/estadio-1/',v:2},
+  {id:'estadio-2',rot:'2º andar',nome:'Estádio · 2º andar',pasta:'mapas/estadio-2/',v:2}]}];
 const lugarDe=s=>s.pronto&&PRONTOS.find(p=>p.partes.some(q=>q.id===s.pronto)),cenaDe=q=>(C.DATA.areasMesa||[]).find(s=>s.pronto===q.id);
 /* Lugares com andares (etapa 47): os mapas ficam na biblioteca privada da mesa, não no site. O mestre importa o pacote uma vez
    (andares-pacote.js) e o pino abre a escolha de prédio e andar. `predios`: centro de cada prédio no mapa. */
@@ -613,8 +613,8 @@ function abas(){if(!lugar||lugar.partes.length<2)return;$('#am-pe').insertAdjace
   $('#am-pe .am-abas').onclick=e=>{const b=e.target.closest('[data-pt]');if(b&&!b.classList.contains('on')&&!enviando)verPronto(lugar,+b.dataset.pt)}}
 let enviando=false;
 function pePronto(){const s=cenaDe(pronto);if(!s){peCriar();abas();return}
-  pe(`<p><b>${C.esc(s.nome)}</b> já está na mesa.</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-grade">Grade</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
-  $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);$('#am-grade').onclick=()=>{const g=$('#am-ver svg');g.style.display=g.style.display==='none'?'':'none'};abas()}
+  pe(`<p><b>${C.esc(s.nome)}</b> já está na mesa.</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button><button class="btn" id="am-grade">Grade</button><button class="btn" id="am-novo">Criar de novo</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
+  $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);$('#am-grade').onclick=()=>{const g=$('#am-ver svg');g.style.display=g.style.display==='none'?'':'none'};$('#am-novo').onclick=()=>{peCriar();abas()};abas()}
 function peCriar(){const ms=C.OR.mesas||[];
   pe(`<input class="inp" id="am-nome" maxlength="80" aria-label="Nome da cena" value="${C.esc(pronto?pronto.nome:nomePerto(area))}">${ms.length>1?`<select class="inp" id="am-mesa" aria-label="Mesa">${ms.map(m=>`<option value="${m.id}">${C.esc(m.nome)}</option>`).join('')}</select>`:''}<div class="am-l"><button class="btn" id="am-outra">${pronto?'Voltar':'Outra área'}</button><button class="btn" id="am-grade">Grade</button>${!pronto&&noLugar(area)?'<button class="btn" id="am-and">Abrir os andares</button>':''}<button class="btn acc" id="am-cria">${ms.length?'Criar cena na mesa':'Sem mesa nesta campanha'}</button></div>`);
   $('#am-outra').onclick=()=>{if(pronto)return fecha();document.body.classList.remove('am-ver');$('#am-ver').classList.remove('pronto');modo='esc';$('#am-ver .palco').textContent='';res=null;C.redesenha()};
@@ -637,7 +637,7 @@ async function cria(mesa,nome,an=()=>{}){
     ok(await db.from('cenas').insert({id:cena,mesa_id:mesa.id,nome,ordem:((u&&u[0]&&u[0].ordem)??-1)+1,escuro:!!C.st.noite,escuridao:.88,grade_px:R.grade||PPQ,grade_m:MPQ,grade_visivel:true,nevoa:[],nevoa_cor:'#000000',nevoa_opacidade:.6,paredes:R.paredes,interiores:[],luzes:R.luzes}));
     for(let i=0;i<n;i++)ok(await db.from('mapas_cena').insert({id:crypto.randomUUID(),cena_id:cena,arquivo_id:feitos[i].id,x:ps[i].x,y:ps[i].y,escala:1,travado:true,ordem:i}));
   }catch(e){await db.from('cenas').delete().eq('id',cena);for(const f of feitos){await db.storage.from('mesa-arquivos').remove([f.path]);await db.from('arquivos').delete().eq('id',f.id)}throw e}
-  const s={id:crypto.randomUUID(),nome,cena,mesa:mesa.id,x0:area.x0,z0:area.z0,w:area.w,h:area.h,...(R.pronto?{pronto:R.pronto.id}:{})};(C.DATA.areasMesa=C.DATA.areasMesa||[]).push(s);C.save();(C.OR.cenas=C.OR.cenas||[]).push({id:cena,nome,mesa:mesa.id,mesaNome:mesa.nome});lista();return s;
+  const s={id:crypto.randomUUID(),nome,cena,mesa:mesa.id,x0:area.x0,z0:area.z0,w:area.w,h:area.h,...(R.pronto?{pronto:R.pronto.id}:{})};C.DATA.areasMesa=[...(C.DATA.areasMesa||[]).filter(q=>!s.pronto||q.pronto!==s.pronto),s];C.save();(C.OR.cenas=C.OR.cenas||[]).push({id:cena,nome,mesa:mesa.id,mesaNome:mesa.nome});lista();return s;
 }
 function peFeito(s){pe(`<p><b>${C.esc(s.nome)}</b> está na mesa, com ${res.paredes.length-res.portas} paredes${res.portas?`, ${res.portas} ${res.portas>1?'portas':'porta'}`:''}${res.luzes.length?` e ${res.luzes.length} ${res.luzes.length>1?'luzes':'luz'}`:''}. Os jogadores ainda não veem.</p><div class="am-l"><button class="btn" id="am-fica">Continuar no mapa</button><button class="btn" id="am-so">Abrir a mesa</button><button class="btn acc" id="am-todos">Mostrar aos jogadores</button></div>`);
   $('#am-fica').onclick=fecha;$('#am-so').onclick=()=>vaiMesa(s,false);$('#am-todos').onclick=()=>vaiMesa(s,true);abas()}
