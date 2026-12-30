@@ -140,3 +140,6 @@ Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do S
 
 ### Etapa 46 — SFL exclusivo
 `schema_etapa46_sfl_exclusivo.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`). Políticas restritivas `so_sfl` em `cidade_mapa`, `cidade_jogador`, `cidade_grupo`, `cidade_cenarios` e `sfl_acoes`: só valem em campanha com `sistema='sfl'` (`c_sfl`). Nada é apagado ao trocar de sistema. **Recurso novo do SFL: tabela com `so_sfl` e página que confere o sistema.** Teste `m/perm26.sql` e t81.
+
+## Etapa 47 — andares (30/12/2026)
+`cenas.andar` (jsonb, até 20 mil caracteres) e `mesas.andares_modo` (`junto`|`cada`). `cenas_de_jogador()` diz o que o jogador vê e é usada por `cenas_que_vejo()`, `cena_visivel()` e pela política `cenas_ver`. `mover_token()` aceita cena visível (antes só a ativa). `mudar_andar(p_token,p_cena,p_x,p_y)`: mestre/admin para qualquer cena da mesma mesa; jogador só o próprio personagem, em cima da escada ou ponte, no modo `cada`, e chega onde a ligação manda. O gatilho `token_antes_de_salvar` continua proibindo o jogador de trocar `cena_id` direto. Desfazer: `schema_etapa47_andares_desfazer.sql`. Teste `m/perm27.sql`.

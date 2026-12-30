@@ -64,7 +64,7 @@ with sync_playwright() as p:
     z=pg.evaluate("()=>({a:__t.DATA.areasMesa,pub:JSON.stringify(__t.ORpublico(__t.DATA)).includes('areasMesa'),pr:document.querySelectorAll('#areaList [data-pr]').length})")
     chk('vira área da mesa, some da lista de prontos e não vai aos jogadores',z['a'][0].get('pronto')=='estadio' and not z['pub'] and z['pr']==0,z)
     pg.click('#am-fica');pg.wait_for_timeout(1500)
-    chk('pino vira o da mesa',pg.evaluate("()=>!document.querySelector('.am-pino.pronto')&&document.querySelectorAll('.am-pino').length===1"))
+    chk('pino vira o da mesa',pg.evaluate("()=>!document.querySelector('.am-pino.pronto')&&document.querySelectorAll('.am-pino:not(.andares)').length===1"))
     pg.evaluate("()=>document.querySelector('#areaList [data-ab=x]').click()")
     try: pg.wait_for_function("()=>!!document.querySelector('.am-pino.pronto')&&!!document.querySelector('#areaList [data-pr]')",timeout=60000)  # o pino só volta no próximo quadro do mapa 3D, lento no CI
     except Exception: pass

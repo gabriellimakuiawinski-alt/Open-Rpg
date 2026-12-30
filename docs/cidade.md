@@ -89,3 +89,6 @@ Alguns lugares já têm o mapa desenhado à parte e guardado no site. O primeiro
 - **Lugar novo**: desenhe em `tools/cidade/<lugar>/`, gere os arquivos e acrescente um item em `PRONTOS` (`cidade-mesa.js`). Mudou as imagens? Suba o `v` do item.
 - **Estádio**: `CHROME=/usr/bin/google-chrome python3 tools/cidade/estadio/gerar.py` (~5 min). O desenho é o `estadio.js`, com a mesma planta do modelo 3D (`createStadium`); usa o `CidadeMesa.kit` (texturas, materiais e desenho por pedaços). `ESTADIO({ppq:18})` faz um rascunho rápido e `corte:[x,z,l,a]` só um trecho.
 - Teste: `t87`.
+
+## Lugar com andares (30/12/2026, etapa 47): Base dos Sobreviventes
+Lista `ANDARES` do `cidade-mesa.js`. De longe, um pino "Base dos Sobreviventes"; de perto, um por prédio. Tocar abre a escolha de prédio e andar ("Abrir na mesa" / "Mostrar aos jogadores"). Se os andares ainda não estão na mesa, pede o pacote `.zip` (só uma vez; as imagens vão para a biblioteca privada, nunca para o site). Escolher uma área em cima da Base também oferece "Abrir os andares". O pacote é feito por `tools/cidade/base/` (paredes, portas e luzes saem das próprias imagens). Falta: o pátio e os telhados como cena do mesmo grupo. Teste `t90`.
