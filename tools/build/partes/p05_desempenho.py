@@ -40,3 +40,13 @@ def aplicar(b):
         "else f.fill(P)})});\nif(S.fg.length){const L=CAM.f;x.save();x.globalAlpha=pv?1:S.fa;if(Math.abs(v.z*Q/L.s-1)<1e-6){x.setTransform(1,0,0,1,0,0);x.drawImage(fcv,Math.round((L.X*v.z+v.x)*Q),Math.round((L.Y*v.z+v.y)*Q))}else{x.setTransform(v.z*Q,0,0,v.z*Q,v.x*Q,v.y*Q);x.drawImage(fcv,L.X,L.Y,fcv.width/L.s,fcv.height/L.s)}x.restore()}")
 
     b.rep("S.q=COARSE||(navigator.hardwareConcurrency||4)<=4?'l':'n';", "S.q=COARSE||window.LEVE||(navigator.hardwareConcurrency||4)<=4?'l':'n';")
+
+    # ---- nitidez (30/12/2026): no modo Leve a tela era desenhada a 1 ponto por px de CSS e esticada (borrão em celular de tela densa).
+    # Parado: pontos reais da tela (até 3x, 8 milhões de pontos). Em movimento: leve. Névoa e escuridão seguem na resolução de antes. ----
+    b.rep("let rq=0;function draw(){",
+        "const NIT={u:-1e9,t:0,f:0};function nitQ(cw,ch){const d=window.devicePixelRatio||1,leve=S.q!='n',cheio=Math.max(1,Math.min(d,3,Math.sqrt(8e6/Math.max(1,cw*ch)))),mov=Math.min(cheio,leve?1.25:2),n=performance.now(),g=n-NIT.u;NIT.u=n;"
+        "clearTimeout(NIT.t);if(cheio<=mov||NIT.f||g>140){NIT.f=0;return cheio}NIT.t=setTimeout(()=>{NIT.f=1;draw()},180);return mov}\n"
+        "let rq=0;function draw(){")
+    b.rep("Q=S.q=='n'?Math.min(window.devicePixelRatio||1,2):1,QF=S.q=='n'?Q:Q*.5,QD=Q*.5;",
+        "Q=nitQ(cw,ch),QB=S.q=='n'?Math.min(window.devicePixelRatio||1,2):1,QF=S.q=='n'?QB:QB*.5,QD=QB*.5;")
+    b.rep("Leve usa menos memória e processador. Se a imagem ficar borrada, use Normal.", "Leve usa menos memória e processador: a imagem fica mais simples enquanto você arrasta e nítida quando para.")
