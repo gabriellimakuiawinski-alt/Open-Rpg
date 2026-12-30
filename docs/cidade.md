@@ -89,3 +89,14 @@ Alguns lugares já têm o mapa desenhado à parte e guardado no site. O primeiro
 - **Lugar novo**: desenhe em `tools/cidade/<lugar>/`, gere os arquivos e acrescente um item em `PRONTOS` (`cidade-mesa.js`). Mudou as imagens? Suba o `v` do item.
 - **Estádio**: `CHROME=/usr/bin/google-chrome python3 tools/cidade/estadio/gerar.py` (~5 min). O desenho é o `estadio.js`, com a mesma planta do modelo 3D (`createStadium`); usa o `CidadeMesa.kit` (texturas, materiais e desenho por pedaços). `ESTADIO({ppq:18})` faz um rascunho rápido e `corte:[x,z,l,a]` só um trecho.
 - Teste: `t87`.
+
+## Base dos Sobreviventes em detalhe (30/12/2026, `cidade-base.js` + `base3d/`)
+A cidade continua nascendo com a Base simples (v9). Quando a câmera chega perto (900 m; 620 m no celular), o `cidade-base.js` baixa e monta a versão detalhada (3 prédios, muro de sucata, pátio, telhados, luzes) e esconde as peças simples; ao se afastar, volta a simples. Sem SQL.
+- **Volta à simples** também no modo de facções/perigo, no subsolo e para o jogador que ainda não explorou o bairro.
+- **Por dentro** (só modo mestre): Painel > "A Base por dentro" abre um dos 28 andares (2 a 4 MB cada, baixado só ao abrir) com botões por cômodo. Nomes de cômodo sem nome de personagem: **este repositório é público**. Quem mora onde fica no cofre do SFL.
+- **Fonte** em `tools/cidade/base/` (`entrada.js` liga ao mapa; os outros são o modelo). Editou? `python3 tools/cidade/base/montar.py` e suba o `?v=` do `cidade-base.js` no `cidade.html`. Mudou algo em `base3d/`? Suba também o `VER` do `montar.py`. `empacota.py PASTA` refaz o `base3d/` a partir da pasta do modelo (fora do repositório).
+- **Ganchos** no `cidade.html`: `BASE3D` (`quadro` antes de desenhar, `nomes` depois), `AREA_CTX.voaPara`, `AREA_CTX.pview`, `AREA_CTX.base`. O three embutido passou a exportar `Box3`, `Sphere`, `Frustum`, `TextureLoader`, `OctahedronGeometry`.
+- **Sombra**: perto da Base, o mapa de sombras cobre só 520 m em volta dela (fica nítido); longe, volta a cobrir a cidade.
+- **Materiais**: o `onBeforeCompile` do mapa é um acessório (`fxPatch`); quem embrulha um material deve usar `m.__obc`, senão o remendo entra duas vezes.
+- **Área na mesa**: o grupo `v11-base` entra pela função `malhas()`; paredes vêm das peças simples escondidas (`userData.escondidas`).
+- Teste: `t89`.
