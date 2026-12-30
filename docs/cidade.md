@@ -99,4 +99,4 @@ A cidade continua nascendo com a Base simples (v9). Quando a câmera chega perto
 - **Sombra**: perto da Base, o mapa de sombras cobre só 520 m em volta dela (fica nítido); longe, volta a cobrir a cidade.
 - **Materiais**: o `onBeforeCompile` do mapa é um acessório (`fxPatch`); quem embrulha um material deve usar `m.__obc`, senão o remendo entra duas vezes.
 - **Área na mesa**: o grupo `v11-base` entra pela função `malhas()`; paredes vêm das peças simples escondidas (`userData.escondidas`).
-- Teste: `t89`.
+- Teste: `t90`.

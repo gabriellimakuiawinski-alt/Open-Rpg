@@ -1,55 +1,67 @@
-# t89 (30/12/2026): mapa da cidade — Base dos Sobreviventes em detalhe (cidade-base.js + base3d/).
-# De longe fica a Base simples; de perto entra a detalhada e a simples some; mestre abre um andar por dentro e volta;
-# "área na mesa" desenha a Base nova; jogador não vê o seletor de andares; nenhum nome de personagem nos arquivos públicos.
-import json,os,sys,re,threading,http.server,functools
-from playwright.sync_api import sync_playwright
-HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.abspath(os.path.join(HERE,"..","..",".."))
-STUB=open(os.path.join(HERE,'t65.py'),encoding='utf-8').read().split('STUB=r"""',1)[1].split('"""',1)[0]
-SHOT='/tmp/open-rpg-shots/';os.makedirs(SHOT,exist_ok=True);ok=[];bad=[]
-def chk(n,c,x=""):(ok if c else bad).append(n+(" -> "+str(x)[:300] if (not c and x!="") else ""))
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self,*a):pass
-sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=ROOT));threading.Thread(target=sv.serve_forever,daemon=True).start();U='http://127.0.0.1:%d'%sv.server_port
-an=json.load(open(ROOT+'/base3d/andares.json',encoding='utf-8'))
-chk('28 andares, cada um com seus 3 arquivos',len(an)==28 and all(os.path.exists(f'{ROOT}/base3d/in/{a["id"]}{s}') for a in an for s in('.bin','_dia.webp','_noite.webp')))
-chk('cômodos sem "Quarto de Fulano"',not re.search(r'(Quarto|Gabinete|Loja|Sala|Oficina|Consultório|Escritório) d[eoa] [A-Z]',' '.join(s[k] for a in an for s in a['salas'] for k in(1,2))))
+# Laço (30/12/2026): selecionar vários tokens, mover juntos, ações em conjunto e permissões do jogador.
+from lib import *
+d=seed()
+def scr(pg,x,y): return pg.evaluate(f"(()=>{{const r=cv.getBoundingClientRect(),v=S.v;return[r.left+v.x+{x}*v.z,r.top+v.y+{y}*v.z]}})()")
+def risca(pg,P):
+    a=scr(pg,*P[0]);pg.mouse.move(*a);pg.mouse.down()
+    for q_ in P[1:]: pg.mouse.move(*scr(pg,*q_),steps=6)
+    pg.mouse.up();pg.wait_for_timeout(80)
+N="LACO.ids().map(i=>S.tok.find(t=>t.id==i).n).sort()"
+pos="Object.fromEntries(S.tok.map(t=>[t.n,[t.x,t.y]]))"
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    def abre(role,store=None):
-        ctx=b.new_context(viewport={"width":390,"height":780},bypass_csp=True,service_workers='block');ctx.add_init_script("window.__ROLE="+json.dumps(role))
-        if store:ctx.add_init_script("localStorage.setItem('__store',"+json.dumps(json.dumps(store))+")")
-        def rt(r):
-            u=r.request.url
-            if 'comum.js' in u:r.fulfill(body=STUB,content_type='application/javascript')
-            elif '/cidade.html' in u:
-                h=open(ROOT+'/cidade.html',encoding='utf-8').read();i=h.rfind('</script>');r.fulfill(body=h[:i]+";window.__t={get B(){return BASE3D},C:AREA_CTX,get DATA(){return DATA}};window.cam=(x,z,o)=>{const T=__t.C;T.controls.target.set(x,0,z);T.camera.position.set(x+o[0],o[1],z+o[2]);T.redesenha()};"+h[i:],content_type='text/html; charset=utf-8')
-            elif u.startswith(U):r.continue_()
-            else:r.abort()
-        ctx.route('**/*',rt);pg=ctx.new_page();pg.errs=[];pg.on('pageerror',lambda e:pg.errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and pg.errs.append(m.text[:300]))
-        pg.goto(U+'/cidade.html?camp=c1');pg.wait_for_function("()=>!document.getElementById('loading')&&window.__t&&__t.B",timeout=300000);pg.wait_for_timeout(1200);return ctx,pg
-    ctx,pg=abre('mestre')
-    if not pg.evaluate("()=>__t.C.masterNow()"):pg.evaluate("()=>document.querySelector('#segModo [data-v=mestre]').click()")
-    chk('de longe não baixa nada',pg.evaluate("()=>__t.B.estado")==0)
-    pg.evaluate("()=>cam(-952,212,[0,260,250])");pg.wait_for_function("()=>__t.B.ativa",timeout=240000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t89_perto.png')
-    r=pg.evaluate("()=>{const g=__t.B.modelo.novo;return {vis:g.visible,filhos:g.children.length,sumiu:__t.C.instMeshes.reduce((n,m)=>n+(m.userData.escondidas?m.userData.escondidas.size:0),0),dh:Math.abs(__t.C.H(-1050,172.5)-15.21)}}")
-    chk('de perto entra a detalhada e a simples some',r['vis'] and r['filhos']>50 and r['sumiu']>1000,r);chk('terreno na mesma altura do modelo',r['dh']<.05,r)
-    pg.evaluate("()=>{const s=document.getElementById('bd-sel');s.value='p2a0';s.dispatchEvent(new Event('change'))}");pg.wait_for_function("()=>__t.B.dentro",timeout=240000);pg.wait_for_timeout(2500);pg.screenshot(path=SHOT+'t89_dentro.png')
-    r=pg.evaluate("()=>({id:__t.B.dentro.id,n:__t.B.dentro.grupo.children.length,b:document.querySelectorAll('#bd-com button').length,v:!!document.getElementById('bd-sai').offsetParent})")
-    chk('mestre abre o pronto-socorro por dentro',r['id']=='p2a0' and r['n']>5 and r['b']>=6 and r['v'],r)
-    pg.click('#bd-sai');pg.wait_for_timeout(1800);chk('volta para fora',pg.evaluate("()=>!__t.B.dentro&&__t.C.controls.target.y===0&&!document.body.classList.contains('bd-dentro')"))
-    pg.evaluate("()=>document.getElementById('btnArea').click()");pg.wait_for_timeout(1500)
-    pg.evaluate("()=>{__t.C.controls.target.x=-952;__t.C.controls.target.z=262;document.querySelector('#am-tam [data-t=p]').click()}");pg.wait_for_timeout(2500)
-    pg.click('#am-vai');pg.wait_for_function("()=>document.querySelector('#am-ver.pronto #am-cria')",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t89_area.png')
-    r=pg.evaluate("()=>{const R=CidadeMesa.res;window.__img=R.canvas.toDataURL('image/jpeg',.8);return {p:R.paredes.length,d:R.portas,l:R.luzes.length}}")
-    import base64;open(SHOT+'t89_mapa.jpg','wb').write(base64.b64decode(pg.evaluate("()=>__img").split(',')[1]))
-    chk('área na mesa: paredes do muro, portão e luzes',r['p']>=5 and r['d']==1 and r['l']>0,r)
-    pg.evaluate("()=>document.querySelector('#am-ver .am-l button, #am-fica')?.click()")
-    chk('sem erro de script (mestre)',not pg.errs,pg.errs)
-    pg.evaluate('()=>__t.C.save()');pg.wait_for_timeout(2500);store=pg.evaluate('()=>window.__STORE');ctx.close()
-    ctx,pg=abre('jogador',store);pg.evaluate("()=>{__t.DATA.distritos[5].descoberto=false;cam(-952,212,[0,260,250])}");pg.wait_for_timeout(3000)
-    r=pg.evaluate("()=>({e:__t.B.estado,s:!!document.getElementById('bd-sel').offsetParent,o:document.getElementById('bd-sel').options.length})")
-    chk('jogador: bairro não explorado fica com a Base simples, sem seletor de andares',r['e']==0 and not r['s'] and r['o']<=1,r)
-    pg.evaluate("()=>{__t.DATA.distritos[5].descoberto=true;__t.C.redesenha()}");pg.wait_for_function("()=>__t.B.ativa",timeout=240000);chk('jogador: bairro explorado mostra a Base detalhada',True);chk('sem erro de script (jogador)',not pg.errs,pg.errs);b.close()
-print("PASSOU:",len(ok));[print("  ok  ",x) for x in ok]
-print("FALHOU:",len(bad));[print("  XX  ",x) for x in bad]
-sys.exit(1 if bad else 0)
+    b=p.chromium.launch()
+    pm=abre(b,'M',d);ev=pm.evaluate;pm.wait_for_timeout(600);ev("dkx=false;dock();S.v={x:40,y:130,z:1};draw()")
+    chk("botão Laço logo abaixo de Mover",ev("document.querySelector('#tb [data-t=sel]').nextElementSibling.dataset.t")=='laco')
+    pm.keyboard.press('s');chk("tecla S liga o laço",ev("tool")=='laco' and 'laço' in pm.inner_text('#opt').lower())
+    risca(pm,[(60,60),(400,60),(400,200),(60,200)])
+    chk("laço pega só quem está dentro",ev(N)==['Chefe Secreto','Goblin'],ev(N))
+    risca(pm,[(480,60),(600,60),(600,200),(480,200)])
+    chk("novo laço troca a seleção",ev(N)==['Lacaio Travado'],ev(N))
+    pm.mouse.click(*scr(pm,125,125));pm.wait_for_timeout(60)
+    chk("toque junta um token",ev(N)==['Goblin','Lacaio Travado'],ev(N))
+    pm.mouse.click(*scr(pm,125,125));pm.wait_for_timeout(60)
+    chk("outro toque tira",ev(N)==['Lacaio Travado'])
+    pm.keyboard.down('Shift');risca(pm,[(60,60),(400,60),(400,200),(60,200)]);pm.keyboard.up('Shift')
+    chk("Shift junta com o que já estava",len(ev(N))==3,ev(N))
+    ev("LACO.limpa()");risca(pm,[(60,60),(400,60),(400,200),(60,200)]);p0=ev(pos)
+    risca(pm,[(125,125),(205,185)]);p1=ev(pos)
+    chk("arrastar um leva todos os selecionados",all(p1[n]==[p0[n][0]+80,p0[n][1]+60] for n in ('Goblin','Chefe Secreto')),[p0,p1])
+    chk("quem está fora não se mexe",p1['Heroi']==p0['Heroi'] and p1['Lacaio Travado']==p0['Lacaio Travado'])
+    pm.wait_for_timeout(1000);chk("posição gravada",q("select to_jsonb(count(*)) from public.tokens where (nome='Goblin' and x=180 and y=160) or (nome='Chefe Secreto' and x=380 and y=160)")==2)
+    ev("undo()");chk("desfazer volta os dois juntos",ev(pos)['Goblin']==p0['Goblin'] and ev(pos)['Chefe Secreto']==p0['Chefe Secreto'],ev(pos))
+    chk("a seleção continua depois de desfazer",len(ev(N))==2)
+    # segundo dedo no meio do gesto: vira zoom, sem mudar a seleção nem travar
+    ev("""(()=>{const f=(t,id,x,y)=>(t=='pointerdown'?cv:window).dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:x,clientY:y,bubbles:true,pointerType:'touch'}));
+      f('pointerdown',11,500,400);f('pointermove',11,560,420);f('pointerdown',12,700,500);f('pointermove',12,760,560);f('pointerup',12,760,560);f('pointerup',11,560,420)})()""")
+    chk("dois dedos dão zoom e mantêm a seleção",ev("S.v.z")!=1 and len(ev(N))==2)
+    ev("S.v={x:40,y:130,z:1};draw()")
+    pm.click('#opt [data-lc=hid]');pm.wait_for_timeout(900)
+    chk("esconder todos",q("select to_jsonb(count(*)) from public.tokens where nome in ('Goblin','Chefe Secreto') and oculto")==2)
+    pm.click('#opt [data-lc=hid]');pm.wait_for_timeout(900)
+    chk("mostrar todos",q("select to_jsonb(count(*)) from public.tokens where nome in ('Goblin','Chefe Secreto') and not oculto")==2)
+    pm.click('#opt [data-lc=g]');chk("agrupar",ev("new Set(S.tok.filter(t=>t.g).map(t=>t.g)).size==1&&S.tok.filter(t=>t.g).length==2"))
+    ev("LACO.limpa()");pm.mouse.click(*scr(pm,125,125));pm.wait_for_timeout(60);chk("grupo entra inteiro",len(ev(N))==2)
+    pm.click('#opt [data-lc=g]');chk("desagrupar",ev("S.tok.filter(t=>t.g).length")==0)
+    pm.mouse.click(*scr(pm,300,450));pm.wait_for_timeout(60);chk("toque no vazio limpa",ev(N)==[])
+    pm.wait_for_timeout(900)
+    # jogador
+    pj=abre(b,'J',d);je=pj.evaluate;pj.wait_for_timeout(900);je("dkx=false;dock();S.v={x:40,y:130,z:1};setTool('laco')")
+    risca(pj,[(40,40),(860,40),(860,260),(40,260)]);nj=je(N)
+    chk("jogador não pega o token travado",'Lacaio Travado' not in nj and 'Heroi' in nj and len(nj)>=2,nj)
+    chk("jogador não tem esconder, travar nem agrupar",pj.locator('#opt [data-lc=hid],#opt [data-lc=lk],#opt [data-lc=g]').count()==0)
+    h0=je(pos)['Heroi'];risca(pj,[(125,125),(155,165)]);pj.wait_for_timeout(1000)
+    chk("jogador move os selecionados e grava",q("select jsonb_build_array(x,y) from public.tokens where nome='Heroi'")==[h0[0]+30,h0[1]+40])
+    # excluir (mestre)
+    ev("S.v={x:40,y:130,z:1};draw()");pm.wait_for_timeout(600);risca(pm,[(40,40),(460,40),(460,260),(40,260)]);n=len(ev(N));t=ev("S.tok.length")
+    pm.keyboard.press('Delete');pm.wait_for_timeout(1200)
+    chk("Delete exclui os selecionados",n==2 and ev("S.tok.length")==t-2 and q("select to_jsonb(count(*)) from public.tokens where nome in ('Goblin','Chefe Secreto')")==0,[n,t])
+    pm.click('#opt [data-lc=ok]');chk("Concluir volta a Mover",ev("tool")=='sel' and ev(N)==[])
+    for pg in (pm,pj): chk("sem erros ("+pg.user+")",not [x for x in pg.errs if 'ERR_' not in x and 'Failed to load' not in x],pg.errs[:4])
+    for w,h in ((390,844),(360,640),(844,390),(740,360),(1366,650)):
+        pm.set_viewport_size(dict(width=w,height=h));ev("setTool('laco');S.v={x:-420,y:120,z:1};draw()");pm.wait_for_timeout(500)
+        risca(pm,[(450,60),(740,60),(740,190),(450,190)]);pm.wait_for_timeout(500);pm.screenshot(path=f'/tmp/t89_{w}.png')
+        f=ev("[...document.querySelectorAll('#tb button')].filter(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.height&&!(r.top>=0&&r.bottom<=innerHeight&&(b.contains(e)||(innerWidth<701&&e&&e.closest('#opt,#dk'))))}).map(b=>b.title)")
+        chk(f"todos os botões da barra ao alcance ({w}x{h})",f==[],f)
+        chk(f"painel do laço ao alcance ({w}x{h})",ev("[...document.querySelectorAll('#opt button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"))
+    b.close()
+report()
