@@ -69,3 +69,4 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - **Cai pra Treta! (27/12/2026)**: `u/treta.test.js` (regras e catálogo), `m/perm25.sql` (travas), t80 (ficha, armas, morrendo, mestre, loja e mesa). `mkdb.sh` roda a etapa 45.
 - **Zumbi aleatório (30/12/2026)**: t88 (pacote, sorteio sem repetir, toque, arrastar, subpasta, escondido, jogador sem acesso).
 - **Andares (30/12/2026)**: t91 (mesa: pacote, painel, escada, ponte, modos, trazer, escurecer), t90 (mapa da cidade: pinos, pacote, escolha do andar) e `m/perm27.sql`. `mkdb.sh` roda a etapa 47.
+- **Laço (30/12/2026)**: t89 (seleção, mover junto, zoom no meio, esconder, travar, agrupar, excluir, desfazer, jogador).
