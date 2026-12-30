@@ -66,7 +66,7 @@ with sync_playwright() as p:
     avisa(pj,pk);pj.wait_for_timeout(900)
     poe(pj,'Heroi',225,125)
     chk("na escada aparecem subir e descer",pj.is_visible('#azl') and 'Subir: 2º andar' in pj.inner_text('#azl') and 'Descer: Térreo' in pj.inner_text('#azl'),pj.inner_text('#azl'))
-    pj.screenshot(path='/tmp/open-rpg-shots/t89_escada.png')
+    pj.screenshot(path='/tmp/open-rpg-shots/t91_escada.png')
     pj.locator('#azl button',has_text='Subir').click();espera(pj,"scene(S.cur)&&scene(S.cur).az.o=='p0a2'");pj.wait_for_timeout(500)
     chk("sobe e a tela vai junto",tok('Heroi')=={'c':'p0a2','x':225,'y':205} and pj.evaluate("S.scenes.length")==1,tok('Heroi'))
     chk("os outros continuam no andar deles",pk.evaluate("scene(S.cur).az.o")=='p0a1')
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     # mestre leva o K pela ponte
     ev("(()=>{const t=S.tok.find(t=>t.n=='HK');t.x=625;t.y=125;sel=t;ui();save()})()");pm.wait_for_timeout(900)
     chk("ponte na barra do mestre",'Atravessar: Prédio 2, 1º andar' in pm.inner_text('#azl'),pm.inner_text('#azl'))
-    pm.screenshot(path='/tmp/open-rpg-shots/t89_mestre.png')
+    pm.screenshot(path='/tmp/open-rpg-shots/t91_mestre.png')
     pm.locator('#azl button',has_text='Atravessar').click();pm.wait_for_timeout(800)
     chk("atravessa",tok('HK')['c']=='p1a1',tok('HK'))
     r=pgx.run(U['K'],f"select to_jsonb(t) from public.tokens t where id='{ids(4,9)}'")['data']
