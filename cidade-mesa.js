@@ -539,7 +539,8 @@ body.am-esc #side,body.am-esc #info,body.am-esc #v8quick,body.am-esc #hint,body.
 #am-ver .inp{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}
 #am-ver .esp{position:absolute;inset:0 0 25% 0;display:grid;place-content:center;text-align:center;font-size:16px;pointer-events:none}#am-ver .esp i{display:block;width:220px;height:4px;margin:12px auto 0;background:#ffffff22}#am-ver .esp i b{display:block;height:100%;width:0;background:#f2b64a;transition:width .2s}
 body.am-ver #am-ver:not(.pronto){background:rgba(8,9,12,.45)}body.am-ver #am-barra,body.am-ver #am-mira{display:none}
-.am-pino{position:absolute;left:0;top:0;z-index:3;cursor:pointer;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#15120a;background:#f2b64a;border:0;padding:5px 9px;border-radius:3px;white-space:nowrap}
+.am-pino{position:absolute;left:0;top:0;z-index:3;pointer-events:auto;touch-action:manipulation;cursor:pointer;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#15120a;background:#f2b64a;border:0;padding:5px 9px;border-radius:3px;white-space:nowrap}
+.am-pino:after{content:"";position:absolute;inset:-11px -6px}
 #labels .am-pino.pronto{background:#15120aee;color:#f2b64a;box-shadow:inset 0 0 0 1.5px #f2b64a}
 body.limpo .am-pino,body:not(.master) .am-pino{display:none!important}`;
 function tela(){
