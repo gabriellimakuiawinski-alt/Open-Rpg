@@ -66,7 +66,8 @@ function selecao(now){
 /* ---------- laço ---------- */
 /* só anima quando há algo para animar: parado = 0% de processador */
 let last=performance.now(),rodando=0,sujo=0,ult=0;
-const temSel=()=>!(typeof VIEW!=='undefined'&&VIEW)&&((typeof sel!=='undefined'&&sel)||(typeof selM!=='undefined'&&selM));
+/* token (e mapa sem fundo) tem o contorno do desenho, feito no próprio mapa (mesa-contorno.js): o anel fica só para mapa com fundo */
+const temSel=()=>!(typeof VIEW!=='undefined'&&VIEW)&&!(typeof sel!=='undefined'&&sel)&&typeof selM!=='undefined'&&selM&&!(window.CONTORNO&&CONTORNO.temMapa(selM));
 /* poeira ambiente só enquanto alguém mexe na mesa: parada há 1 minuto, congela (era animação sem fim) */
 let mexeu=performance.now();
 const poeira=()=>!LEVE()&&!window.LEVE&&!document.hidden&&performance.now()-mexeu<60000;

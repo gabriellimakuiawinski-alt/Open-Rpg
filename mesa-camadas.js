@@ -42,9 +42,7 @@ NUCLEO.botao('grp',{titulo:'Grupos e camadas',soMestre:1,svg:'<rect x="3" y="3" 
 const refaz=()=>{try{if(typeof window.opts=='function')window.opts()}catch(e){}};
 // marcas: contorno tracejado nos tokens agrupados (só mestre/admin, fora da prévia)
 NUCLEO.camada('marcas',(x,v)=>{if(typeof GER=='undefined'||!GER||(typeof VIEW!='undefined'&&VIEW))return;
-  const g=S.gs||50;x.lineWidth=2/v.z;
-  for(const t of S.tok){if(!t.g)continue;const w=(t.z||1)*g;x.setLineDash([6/v.z,4/v.z]);x.strokeStyle=t.g===G?'#ffd23f':'#9fd0ff';x.strokeRect(t.x-3/v.z,t.y-3/v.z,w+6/v.z,w+6/v.z)}
-  x.setLineDash([])});
+  for(const t of S.tok){if(!t.g)continue;if(t===sel)continue;CONTORNO.traca(x,v,t,{cor:t.g===G?'#ffd23f':'#9fd0ff',traco:[6,4]})}});
 // arrastar um token do grupo leva os outros
 NUCLEO.aoMoverToken((t,dx,dy)=>{if(!t||!t.g)return;const ger=typeof GER!='undefined'&&GER;
   for(const u of S.tok){if(u===t||u.g!==t.g)continue;if(!ger&&(typeof canMove!='function'||!canMove(u)))continue;u.x+=dx;u.y+=dy}});
