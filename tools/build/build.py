@@ -44,7 +44,7 @@ MODULOS = [
     ("sistemas.js", 11), ("sfl-dados.js", 4), ("sfl-regras.js", 5), ("sfl-motor.js", 2), ("mesa-sfl.js", 4), ("treta.js", 2), ("mesa-treta.js", 1), ("mesa-fx.js", 11), ("mesa-musica.js", 12), ("mesa-dados.js", 10),
     ("mesa-presenca.js", 2), ("mesa-area.js", 1), ("mesa-camera.js", 2), ("mesa-historico.js", 1),
     ("mesa-ficha.js", 3), ("mesa-notas.js", 11), ("mesa-interior.js", 5), ("mesa-luzes.js", 5),
-    ("mesa-exportar.js", 10), ("mesa-restaurar.js", 1), ("mesa-ambiente.js", 3), ("mesa-cinema.js", 2), ("mesa-toque.js", 1), ("mesa-camadas.js", 3), ("tutorial.js", 1), ("mesa-janelas.js", 1), ("mesa-ladrilhos.js", 5), ("mesa-leve.js", 1), ("mesa-voz.js", 1), ("mesa-documentos.js", 1), ("mesa-cutscene.js", 2), ("mesa-hud.js", 1), ("mesa-zumbi.js", 2), ("andares-pacote.js", 2), ("mesa-nitido.js", 2), ("mesa-andares.js", 2), ("mesa-laco.js", 1),
+    ("mesa-exportar.js", 10), ("mesa-restaurar.js", 1), ("mesa-ambiente.js", 3), ("mesa-cinema.js", 2), ("mesa-toque.js", 1), ("mesa-camadas.js", 3), ("tutorial.js", 1), ("mesa-janelas.js", 1), ("mesa-ladrilhos.js", 6), ("mesa-leve.js", 1), ("mesa-voz.js", 1), ("mesa-documentos.js", 1), ("mesa-cutscene.js", 2), ("mesa-hud.js", 1), ("mesa-zumbi.js", 2), ("andares-pacote.js", 2), ("mesa-nitido.js", 3), ("mesa-andares.js", 2), ("mesa-laco.js", 1),
 ]
 
 

@@ -16,18 +16,18 @@ function de(m){if(m.s!==1)return null;const s=scene(S.cur),a=s&&s.az;if(!a||!Arr
 /* solta a memória dos pedaços que ficaram para trás */
 function solta(){if(quente.size<=MAX)return;const agora=performance.now();for(const[i,t]of[...quente].sort((a,b)=>a[1]-b[1])){if(quente.size<=MAX||agora-t<1500)break;quente.delete(i);const r=LIB.get(i);if(r&&r._lc){try{MIPC.delete(r._lc)}catch(e){}r._lc.width=r._lc.height=1;r._lc=r._lok=r._lvai=null}else if(r){try{MIPC.delete(r.img)}catch(e){}}}}
 /* ---------- imagens de mapa abertas fora da linha principal ---------- */
-const BM=new Map,FILA=new Map;let abrindo=0;/* BM: id -> {L:[imagem por nível: 0 inteira, 1 metade...],t} */
+const BM=new Map,FILA=new Map;let abrindo=0,ultimo=0;/* BM: id -> {L:[imagem por nível: 0 inteira, 1 metade...],t} */
 const blobDe=r=>r._b||r.b||null,temBM=typeof createImageBitmap=='function';
 function poda(){let n=0;BM.forEach(e=>e.L.forEach(b=>{if(b)n+=b.width*b.height}));if(n<=TETO)return;const agora=performance.now();
   for(const[i,e]of[...BM].sort((a,b)=>a[1].t-b[1].t)){for(let k=0;k<e.L.length&&n>TETO;k++){const b=e.L[k];if(!b||(agora-e.t<900&&k===e.n))continue;n-=b.width*b.height;try{b.close()}catch(x){}e.L[k]=null}if(n<=TETO)return}}
-async function abreFila(){if(abrindo>=(FRACO?1:2)||!FILA.size)return;const[k,q]=[...FILA].pop();FILA.delete(k);if(performance.now()-q.t>1200){const v=BM.get(q.r.id);if(v)v.vai.delete(q.n);return abreFila()}/* já saiu da tela */
+async function abreFila(){if(abrindo>=(FRACO?1:2)||!FILA.size)return;const[k,q]=[...FILA].pop();FILA.delete(k);if(q.t<ultimo-60){const v=BM.get(q.r.id);if(v)v.vai.delete(q.n);return abreFila()}/* já saiu da tela */
   abrindo++;const e=BM.get(q.r.id);try{const s=1<<q.n,b=await createImageBitmap(blobDe(q.r),q.n?{resizeWidth:Math.max(1,q.W/s|0),resizeHeight:Math.max(1,q.H/s|0),resizeQuality:'medium'}:{});if(BM.get(q.r.id)===e){e.L[q.n]=b;poda();draw()}else b.close()}
   catch(x){q.r._bmf=1;draw()}finally{abrindo--;if(e)e.vai.delete(q.n);abreFila()}}
 /* devolve o que desenhar agora: imagem, ou null (ainda abrindo) */
 function imagem(r,im,w){const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
   if(!temBM||r._bmf||!(im instanceof HTMLImageElement)||!blobDe(r)||W*H<15e5)return mip(im,w);
   let e=BM.get(r.id);if(!e||e.im!==im){e={L:[],vai:new Set,t:0,n:0,im};BM.set(r.id,e)}
-  let n=0;while(n<4&&(W>>(n+1))>=w*.98)n++;e.t=performance.now();e.n=n;if(e.L[n])return e.L[n];
+  let n=0;while(n<4&&(W>>(n+1))>=w*.98)n++;ultimo=e.t=performance.now();e.n=n;if(e.L[n])return e.L[n];
   if(e.vai.has(n)){const q=FILA.get(r.id+n);if(q)q.t=e.t}else{e.vai.add(n);FILA.set(r.id+n,{r,n,W,H,t:e.t});setTimeout(abreFila,0)}
   for(let k=n-1;k>=0;k--)if(e.L[k])return e.L[k];for(let k=n+1;k<5;k++)if(e.L[k])return e.L[k];return null}
 /* miniatura da biblioteca sem abrir a imagem inteira na tela */
@@ -38,5 +38,5 @@ const NITIDO=window.NITIDO={de,imagem,BM,mini:r=>temBM&&r.k=='map'&&blobDe(r)&&r
   mostra(m,z){if(z<.27)return false;const novo=!quente.has(m.i);quente.set(m.i,performance.now());if(novo){solta();if(!GER&&window.LAD)setTimeout(LAD.puxar,0)}return true},
   /* o jogador só monta o pedaço que já foi pedido pela tela */
   frio(id){const k=S.scenes.length+'|'+WV+'|'+S.cur;if(k!==frK){frK=k;FR=new Set;S.scenes.forEach(s=>s.az&&Array.isArray(s.az.nit)&&s.maps.forEach(m=>m.s===1&&s.az.nit.some(p=>p[0]===m.x&&p[1]===m.y)&&FR.add(m.i)))}return FR.has(id)&&!quente.has(id)},
-  AREA:FRACO?5e6:16e6,quente};
+  AREA:FRACO?1.5e6:4e6,quente};
 })();
