@@ -44,17 +44,23 @@ LAD.marca=function(s,m,k){
 LAD.cortarQ=function(r){if(LAD.off||!GER||!okTipo(r)||r.lad||LAD.fila.includes(r)||r._lfal)return;LAD.fila.push(r);setTimeout(LAD.roda,50)};
 LAD.roda=async function(){if(LAD.ocupado)return;LAD.ocupado=true;try{while(LAD.fila.length&&!LAD.off){const r=LAD.fila.shift();if(!r.lad&&LIB.get(r.id)===r)await cortar(r)}}finally{LAD.ocupado=false}};
 const blobDe=c=>new Promise(ok=>c.toBlob(b=>{if(b&&b.type=='image/webp')return ok(b);c.toBlob(p=>ok(p),'image/png')},'image/webp',.86));
+/* corta fora da linha principal (30/12/2026): antes a mesa do mestre engasgava enquanto um mapa grande era cortado */
+const CORTA=`onmessage=async e=>{try{const{b,T}=e.data;if(b){self.bm=await createImageBitmap(b);postMessage({ok:1});return}const{x,y,w,h}=e.data,c=new OffscreenCanvas(w,h);c.getContext('2d').drawImage(bm,x,y,w,h,0,0,w,h);let o=await c.convertToBlob({type:'image/webp',quality:.86});postMessage({o})}catch(x){postMessage({erro:String(x)})}}`;
+async function cortador(blob){if(!blob||typeof OffscreenCanvas=='undefined')return null;let w=null,u=null;try{u=URL.createObjectURL(new Blob([CORTA],{type:'text/javascript'}));w=new Worker(u);
+  const pede=m=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('demorou')),60000);w.onmessage=e=>{clearTimeout(t);e.data.erro?no(new Error(e.data.erro)):ok(e.data)};w.onerror=e=>{clearTimeout(t);no(new Error('worker'))};w.postMessage(m)});
+  await pede({b:blob});return{pede:async(x,y,w1,h1)=>(await pede({x,y,w:w1,h:h1})).o,fim:()=>w.terminate()}}catch(e){if(w)w.terminate();return null}finally{if(u)URL.revokeObjectURL(u)}}
 async function cortar(r){
  await imgReady(r);const im=r.img,W=im&&(im.naturalWidth||im.width),H=im&&(im.naturalHeight||im.height);
  if(!W||!H||W>40000||H>40000){r._lfal=1;return}
  const C=Math.ceil(W/T),R=Math.ceil(H/T),N=C*R,c=document.createElement('canvas'),g=c.getContext('2d');
  const nome=r.n||'mapa',calado=S.scenes.some(s=>s.az&&s.maps.some(m=>m.i==r.id));let feitos=0;/* andar: corta sem avisar, senão cada troca enche a tela */
+ const K=await cortador(r._b||r.b);
  try{
   /* 4 envios ao mesmo tempo (antes um por vez: mapa grande levava minutos) */
   const vai=new Set;let erro=null;
   for(let cy=0;cy<R&&!erro;cy++)for(let cx=0;cx<C&&!erro;cx++){
-   const w=Math.min(T,W-cx*T),h=Math.min(T,H-cy*T);c.width=w;c.height=h;g.clearRect(0,0,w,h);g.drawImage(im,cx*T,cy*T,w,h,0,0,w,h);
-   const b=await blobDe(c);if(!b)throw new Error('sem imagem');
+   const w=Math.min(T,W-cx*T),h=Math.min(T,H-cy*T);let b=null;if(K)try{b=await K.pede(cx*T,cy*T,w,h)}catch(e){}
+   if(!b){c.width=w;c.height=h;g.clearRect(0,0,w,h);g.drawImage(im,cx*T,cy*T,w,h,0,0,w,h);b=await blobDe(c)}if(!b)throw new Error('sem imagem');
    const P=(async()=>{const u=await sobe(caminho(r,cy*C+cx),b,b.type);if(u.error&&!/exist|duplicate/i.test(u.error.message||''))throw u.error;
     feitos++;if(N>4&&!calado&&feitos%8==0)toast('Protegendo "'+nome+'" da espiada: '+feitos+'/'+N)})().catch(e=>{erro=erro||e}).then(()=>vai.delete(P));
    vai.add(P);if(vai.size>=4)await Promise.race(vai)}
@@ -64,7 +70,7 @@ async function cortar(r){
   if(/row-level|security|policy|not allowed|unauthori/i.test((e&&e.message)||'')){LAD.off=true;if(!LAD.avisou){LAD.avisou=true;console.warn('Névoa no servidor desligada: rode schema_etapa30_nevoa_servidor.sql',e)}}
   else if(e&&e.name=='SecurityError')console.warn('Não deu para cortar o mapa (imagem bloqueada pelo navegador)',e);
   else toast('Não consegui proteger "'+nome+'": '+((e&&e.message)||e));
-  return}
+  return}finally{if(K)K.fim()}
  /* 1) mapas da cena já com a lista de abertos; 2) só então o arquivo passa a ser "cortado" */
  r.lad=T;r.lw=W;r.lh=H;await cloudFlush();
  const{error}=await sb.from('arquivos').update({ladrilho:T,largura:W,altura:H,miniatura:null}).eq('id',r.id);
@@ -81,7 +87,7 @@ LAD.apagar=async function(r){if(!r||!r.lad||!r.lw)return;const{N}=grade(r),ps=[]
 /* ---------- jogador: montar o mapa com os pedaços abertos ---------- */
 LAD.tela=function(r){
  if(r._lc)return r._lc;if(!r.lad||!r.lw||!r.lh)return null;
- const k=Math.min(1,Math.sqrt(AREA/(r.lw*r.lh)),LADO/Math.max(r.lw,r.lh)),c=document.createElement('canvas');
+ const lim=window.NITIDO&&NITIDO.quente.has(r.id)?NITIDO.AREA:AREA,k=Math.min(1,Math.sqrt(lim/(r.lw*r.lh)),LADO/Math.max(r.lw,r.lh)),c=document.createElement('canvas');
  c.width=Math.max(1,Math.round(r.lw*k));c.height=Math.max(1,Math.round(r.lh*k));c.lw=r.lw;c.lh=r.lh;c.k=k;c.complete=true;
  r._lc=c;r._lok=new Set;r._lvai=new Set;setTimeout(LAD.puxar,0);return c};
 const quer=r=>{const{N}=grade(r),q=new Set;
@@ -98,7 +104,9 @@ LAD.puxar=function(){if(GER||!MESA)return;if(puxando){dePuxar=1;return puxando}
    const poe=async(i,b)=>{const u=URL.createObjectURL(b),im=new Image;
     try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
      const cx=i%C,cy=Math.floor(i/C),k=c.k,g=c.getContext('2d'),w=Math.min(r.lad,r.lw-cx*r.lad),h=Math.min(r.lad,r.lh-cy*r.lad);g.drawImage(im,Math.floor(cx*r.lad*k),Math.floor(cy*r.lad*k),Math.ceil(w*k),Math.ceil(h*k));
-     tem.add(i);try{MIPC.delete(c)}catch(e){}draw()}finally{URL.revokeObjectURL(u);vem.delete(i)}};
+     tem.add(i);
+     /* atualiza só o quadradinho nas cópias reduzidas; refazer todas a cada pedaço travava o jogador */
+     const L=MIPC.get(c);if(L)for(let n=1;n<L.length;n++){const p=L[n],ax=p.width/r.lw,ay=p.height/r.lh,q=p.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(im,cx*r.lad*ax,cy*r.lad*ay,w*ax,h*ay)}draw()}finally{URL.revokeObjectURL(u);vem.delete(i)}};
    /* falhou (rede): tenta de novo daqui a pouco, no máximo 6 vezes */
    const depois=()=>{if(r._lt||(r._ln=(r._ln||0)+1)>6)return;r._lt=setTimeout(()=>{r._lt=0;LAD.puxar()},1500*r._ln)};
    for(let j=0;j<falta.length;j+=150){let ch=falta.slice(j,j+150);ch.forEach(i=>vem.add(i));
