@@ -6,14 +6,14 @@ async function exporta(){
   toast('Preparando o arquivo…');
   try{
     const m=MESA.id,qs=t=>sb.from(t).select('*').eq('mesa_id',m);
-    const[ce,ar,pa,pl,nt]=await Promise.all([qs('cenas'),qs('arquivos'),qs('pastas'),qs('playlists'),sb.from('notas').select('texto').eq('mesa_id',m).maybeSingle()]);
-    for(const r of[ce,ar,pa,pl])if(r.error)throw r.error;
+    const[ce,ar,pa,pl,nt,an]=await Promise.all([qs('cenas'),qs('arquivos'),qs('pastas'),qs('playlists'),sb.from('notas').select('texto').eq('mesa_id',m).maybeSingle(),qs('mesa_anotacoes')]);
+    for(const r of[ce,ar,pa,pl,an])if(r.error)throw r.error;
     const ids=ce.data.map(c=>c.id);
     const[tk,mp]=await Promise.all([ids.length?sb.from('tokens').select('*').in('cena_id',ids):{data:[]},ids.length?sb.from('mapas_cena').select('*').in('cena_id',ids):{data:[]}]);
     if(tk.error)throw tk.error;if(mp.error)throw mp.error;
     baixar('mesa_'+MESA.nome+'_'+new Date().toISOString().slice(0,10),{formato:'open-rpg',versao:1,tipo:'mesa',exportado_em:new Date().toISOString(),
       mesa:{nome:MESA.nome},cenas:ce.data.map(c=>({...c,tokens:tk.data.filter(t=>t.cena_id==c.id),mapas:mp.data.filter(t=>t.cena_id==c.id)})),
-      pastas:pa.data,playlists:pl.data,arquivos:ar.data.map(({miniatura,...r})=>r),notas:(nt.data&&nt.data.texto)||'',
+      pastas:pa.data,playlists:pl.data,arquivos:ar.data.map(({miniatura,...r})=>r),anotacoes:an.data,notas:(nt.data&&nt.data.texto)||'',
       aviso:'Os arquivos (mapas, imagens, músicas) não vão dentro deste arquivo: só a lista deles.'});
     toast('Mesa exportada.')
   }catch(e){toast('Não consegui exportar: '+(e.message||e))}}
