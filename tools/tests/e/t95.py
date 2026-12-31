@@ -38,6 +38,8 @@ with sync_playwright() as p:
     chk('um pino por mapa',t);pg.evaluate("()=>CidadeMesa.andares(CidadeMesa.ANDARES.find(q=>q.id==='anarquicos-sfl2'),4)");pg.wait_for_timeout(1500);chk('o pino abre a escolha dos mapas','Base dos Anárquicos' in pg.inner_text('#am-pe'));pg.evaluate("()=>document.getElementById('am-fica').click()")
     chk('o subsolo não é baixado antes da hora',not any('anarquicos-sub' in u for u in pg.baixou))
     pg.evaluate("()=>__t.sub(true)");pg.wait_for_function("()=>__t.A.sub",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t95_sub.png')
+    try:pg.wait_for_function("()=>!__t.A.ativa",timeout=60000)
+    except Exception:pass
     chk('subsolo novo, com 39 cômodos, e a superfície some',pg.evaluate("()=>__t.A.sub.porao.n===39&&!__t.A.ativa&&__t.A.sub.grupo.children[0].layers.mask===2"))
     pg.evaluate("()=>{__t.sub(false);cam(0,1500,[0,600,300])}")
     try:pg.wait_for_function("()=>!__t.A.ativa",timeout=60000)

@@ -832,7 +832,7 @@ function lotes(){Lotes.limite=leve?3:1.5;Lotes.longe=leve?60:26;Lotes.sombraMin=
 
 function quadro(now,dn,dnl){
   const t=now/1000,h=renderer.domElement.height;
-  if(sub&&C.V9.subOn){sub.luzes.anima(t,h*1.207,calmo);sub.vida.anima(calmo?2:t,true,h*1.207);lotes();camera.updateMatrixWorld();const g=sub.grupo;Lotes.ajusta(camera,innerHeight,g);return}
+  if(sub&&C.V9.subOn){if(ativa)liga(false);sub.luzes.anima(t,h*1.207,calmo);sub.vida.anima(calmo?2:t,true,h*1.207);lotes();camera.updateMatrixWorld();const g=sub.grupo;Lotes.ajusta(camera,innerHeight,g);return}
   const d=camera.position.distanceTo(ORG),quer=pode()&&d<(ativa?LONGE:PERTO);
   if(estado===0&&quer&&(!falhou||now-falhou>20000)){carrega();return}
   if(estado!==2)return;
