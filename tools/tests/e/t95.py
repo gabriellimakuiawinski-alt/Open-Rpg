@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>cam(1812,-285,[0,650,180])")
     try:pg.wait_for_function("()=>[...document.querySelectorAll('.am-pino.andares')].filter(e=>e.style.display!=='none').map(e=>e.textContent).join()==='Pátio,Fábrica 1,Catedral,Fábrica 3,Subsolo'",timeout=90000);t=True
     except Exception:t=False
-    chk('um pino por mapa',t);pg.evaluate("()=>CidadeMesa.andares(CidadeMesa.ANDARES[1],4)");pg.wait_for_timeout(1500);chk('o pino abre a escolha dos mapas','Base dos Anárquicos' in pg.inner_text('#am-pe'));pg.evaluate("()=>document.getElementById('am-fica').click()")
+    chk('um pino por mapa',t);pg.evaluate("()=>CidadeMesa.andares(CidadeMesa.ANDARES.find(q=>q.id==='anarquicos-sfl2'),4)");pg.wait_for_timeout(1500);chk('o pino abre a escolha dos mapas','Base dos Anárquicos' in pg.inner_text('#am-pe'));pg.evaluate("()=>document.getElementById('am-fica').click()")
     chk('o subsolo não é baixado antes da hora',not any('anarquicos-sub' in u for u in pg.baixou))
     pg.evaluate("()=>__t.sub(true)");pg.wait_for_function("()=>__t.A.sub",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t95_sub.png')
     chk('subsolo novo, com 39 cômodos, e a superfície some',pg.evaluate("()=>__t.A.sub.porao.n===39&&!__t.A.ativa&&__t.A.sub.grupo.children[0].layers.mask===2"))
