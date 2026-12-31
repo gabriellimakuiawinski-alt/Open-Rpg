@@ -75,8 +75,8 @@ NUCLEO.camada('marcas',(x,v)=>{
   if(typeof VIEW!='undefined'&&VIEW)return;
   if(ato&&(!drag||drag.k!='laco'))fecha();/* o segundo dedo virou zoom no meio do gesto */
   if(tool!='laco'){SEL.clear();return}
-  const g=S.gs;x.lineWidth=2.5/v.z;x.strokeStyle='#ffd23f';x.fillStyle='#ffd23f26';
-  for(const t of lista()){const w=(t.z||1)*g,f=3/v.z;x.fillRect(t.x-f,t.y-f,w+2*f,w+2*f);x.strokeRect(t.x-f,t.y-f,w+2*f,w+2*f)}
+  x.lineWidth=2.5/v.z;x.strokeStyle='#ffd23f';x.fillStyle='#ffd23f26';
+  for(const t of lista())CONTORNO.traca(x,v,t,{cor:'#ffd23f',fundo:'#ffd23f26',larg:2.5});
   if(ato&&ato.k=='laco'&&ato.mv){x.beginPath();ato.p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fill();x.stroke()}});
 
 NUCLEO.botao('laco',{titulo:'Laço (S)',svg:'<path d="M12 4c5 0 9 2.500 9 6s-4 6-9 6-9-2.500-9-6 4-6 9-6z" stroke-dasharray="3.500 3"/><path d="M7 15c-2 1-2 3.500 0 4s2.500 2 1 3"/>'.replace(/500/g,'5')});

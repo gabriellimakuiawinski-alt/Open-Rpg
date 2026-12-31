@@ -2,7 +2,7 @@
    window.TOQUE.token(p,tipo) / .mapa(p,tipo) devolvem o que está debaixo do ponto (coordenadas do mapa; tipo = pointerType).
    - Um molde pequeno (até 160 px) da transparência de cada imagem, feito no primeiro toque e guardado enquanto a imagem existir.
    - Buraco fechado dentro do desenho (vão entre o braço e o corpo) conta como desenho: vale o contorno de fora.
-   - Acompanha o giro e a imagem de caído. Imagem que ainda não chegou ou que não dá para ler: vale o quadrado, como antes.
+   - Acompanha o giro, o espelho e a imagem de caído. Imagem que ainda não chegou ou que não dá para ler: vale o quadrado, como antes.
    - Primeiro procura quem está exatamente debaixo do dedo; só depois dá uma folga em volta do contorno (maior no toque e em token pequeno). */
 (function(){
   'use strict';
@@ -39,7 +39,7 @@
     const b=t.z*S.gs,k=Math.min(b/im.width,b/im.height),L=im.width*k,A=im.height*k,g=-((t.r||0)+(t.dn&&!t.di?90:0))*Math.PI/180;
     const dx=p.x-t.x-b/2,dy=p.y-t.y-b/2,c=Math.cos(g),s=Math.sin(g);
     if(f)f=Math.max(f,(40/S.v.z-b)/2);
-    return bate(m,dx*c-dy*s+L/2,dx*s+dy*c+A/2,L,A,f)}
+    return bate(m,(t.esp?-1:1)*(dx*c-dy*s)+L/2,dx*s+dy*c+A/2,L,A,f)}
   function noMapa(o,p,f){
     const r=mrect(o),im=(LIB.get(o.i)||{}).img;
     /* canvas = mapa montado aos pedaços (muda com o tempo): fica o retângulo */
