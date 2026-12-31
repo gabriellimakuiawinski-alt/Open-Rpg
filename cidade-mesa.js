@@ -384,7 +384,7 @@ function monta(a){
       if(h<45){const y2=C.roadY(.1+(nl++)*.0007),b0=LI.pos.length/3;for(const [k,o] of [[-1,2.5],[1,2.5],[-1,2.85],[1,2.85]]){const p=v(k,o);LI.pos.push(p.x,y2(p.x,p.z),p.z);LI.uv.push(s>0?1-(k+1)/2:(k+1)/2,o);LI.at.push(q.w*.92,0,6)}LI.idx.push(b0,b0+2,b0+1,b0+1,b0+2,b0+3)}}
     for(const o of [TR,LI])if(o.idx.length){const g=new T.BufferGeometry(),n=new Float32Array(o.pos.length);for(let i=1;i<n.length;i+=3)n[i]=1;g.setAttribute('position',new T.Float32BufferAttribute(o.pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('aUv',new T.Float32BufferAttribute(o.uv,2));g.setAttribute('aRua',new T.Float32BufferAttribute(o.at,3));g.setIndex(o.idx);const m=new T.Mesh(g,o.mt);m.receiveShadow=true;m.frustumCulled=false;m.renderOrder=o.ord;m.name='semAltura';cena.add(m);desc.push(g)}}
   // veículos da área: os blocos simples saem e entra o desenho
-  const carros=C.vehicleSites.filter(v=>v.type&&dentro(v.x,v.z,6)&&!(C.base&&C.base.ativa&&C.base.noMuro(v.x,v.z)));
+  const carros=C.vehicleSites.filter(v=>v.type&&dentro(v.x,v.z,6)&&![C.base,C.ana].some(b=>b&&b.ativa&&b.noMuro(v.x,v.z)));
   const noCarro=(x,y,z)=>{for(const v of carros){const dx=x-v.x,dz=z-v.z;if(dx*dx+dz*dz>64)continue;const c=Math.cos(v.a),s=Math.sin(v.a),u=dx*c-dz*s,t=dx*s+dz*c;if(Math.abs(u)<v.wide*.85&&Math.abs(t)<v.long*.56&&y<v.y+3.6)return true}return false};
   const porMat=new Map(),planos=[],caixasP=[];
   const m4=new T.Matrix4(),p3=new T.Vector3(),q4=new T.Quaternion(),s3=new T.Vector3(),eu=new T.Euler(0,0,0,'YXZ');
@@ -415,7 +415,7 @@ function monta(a){
     let m;if(o.isInstancedMesh){m=new T.InstancedMesh(g,mt||o.material,1);m.count=o.count;m.instanceMatrix=o.instanceMatrix;m.instanceColor=o.instanceColor}else m=new T.Mesh(g,mt||o.material);
     m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorldNeedsUpdate=true;m.castShadow=true;m.receiveShadow=true;m.renderOrder=o.renderOrder;m.frustumCulled=false;cena.add(m);return m};
   C.scene.children.forEach(o=>{if(o===C.night||C.instMeshes.includes(o))return;
-    if(o.name==='v11-torre-praca')return;if(o.name==='v11-base'){for(const q of C.base?C.base.malhas():[]){const m=copia(q);if(m&&q.userData.lote)m.count=q.userData.lote}return}
+    if(o.name==='v11-torre-praca')return;if(o.name==='v11-base'||o.name==='v11-anarquicos'){const b=o.name==='v11-base'?C.base:C.ana;for(const q of b?b.malhas():[]){const m=copia(q);if(m&&q.userData.lote)m.count=q.userData.lote}return}
     if(o===C.extra||o===C.railObjs||(o.name||'').startsWith('v11-'))o.traverse(q=>{if(q.isMesh&&!C.instMeshes.includes(q))copia(q,o===C.railObjs?M.trilhoFerro:null)});
     else if(o.name==='pisos')copia(o,M.piso);
     else if(o.isMesh&&!o.isInstancedMesh&&o.userData.d!==undefined&&o.geometry.attributes.color&&o.geometry.attributes.uv)copia(o)});
@@ -526,7 +526,8 @@ const PRONTOS=[{id:'estadio',nome:'Acampamento do Estádio',x0:-2041.5,z0:-289,w
 const lugarDe=s=>s.pronto&&PRONTOS.find(p=>p.partes.some(q=>q.id===s.pronto)),cenaDe=q=>(C.DATA.areasMesa||[]).find(s=>s.pronto===q.id);
 /* Lugares com andares (etapa 47): os mapas ficam na biblioteca privada da mesa, não no site. O mestre importa o pacote uma vez
    (andares-pacote.js) e o pino abre a escolha de prédio e andar. `predios`: centro de cada prédio no mapa. */
-const ANDARES=[{id:'base-sfl2',nome:'Base dos Sobreviventes',x0:-1152,z0:84.5,w:400,h:236,predios:[[-1050,172.5],[-952,172.5],[-854,172.5],[-952,240,'Pátio']]}];
+const ANDARES=[{id:'base-sfl2',nome:'Base dos Sobreviventes',x0:-1152,z0:84.5,w:400,h:236,predios:[[-1050,172.5],[-952,172.5],[-854,172.5],[-952,240,'Pátio']]},
+  {id:'anarquicos-sfl2',nome:'Base dos Anárquicos',x0:1737,z0:-575,w:224,h:507,predios:[[1849,-108,'Pátio'],[1834,-466,'Fábrica 1',30],[1857,-336,'Catedral',52],[1837,-201,'Fábrica 3',30],[1775,-262,'Subsolo']]}];
 const noLugar=a=>a&&ANDARES.find(q=>{const x=a.x0+a.w/2,z=a.z0+a.h/2;return x>q.x0&&x<q.x0+q.w&&z>q.z0&&z<q.z0+q.h});
 let AND=[],andPredio=0,andSel=null;
 async function leAndares(){const ms=C.OR.mesas||[];if(!ms.length)return;const r=await C.OR.db.from('cenas').select('id,nome,mesa_id,andar').in('mesa_id',ms.map(m=>m.id));if(!r.error)AND=(r.data||[]).filter(c=>c.andar&&c.andar.g)}
@@ -545,7 +546,7 @@ body.am-esc #side,body.am-esc #info,body.am-esc #v8quick,body.am-esc #hint,body.
 #am-ver .inp{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}
 #am-ver .esp{position:absolute;inset:0 0 25% 0;display:grid;place-content:center;text-align:center;font-size:16px;pointer-events:none}#am-ver .esp i{display:block;width:220px;height:4px;margin:12px auto 0;background:#ffffff22}#am-ver .esp i b{display:block;height:100%;width:0;background:#f2b64a;transition:width .2s}
 body.am-ver #am-ver:not(.pronto){background:rgba(8,9,12,.45)}body.am-ver #am-barra,body.am-ver #am-mira{display:none}
-#am-ver .am-p{display:flex;gap:6px;margin-bottom:8px}#am-ver .am-p .btn{flex:1;min-height:42px;font-size:14px}#am-ver .btn.on{background:#f2b64a;border-color:#f2b64a;color:#15120a}
+#am-ver .am-p{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#am-ver .am-p .btn{flex:1;min-height:42px;font-size:14px}#am-ver .btn.on{background:#f2b64a;border-color:#f2b64a;color:#15120a}
 #am-ver .am-a{display:grid;gap:4px;max-height:min(46vh,420px);overflow:auto;margin-bottom:10px;touch-action:pan-y}#am-ver .am-a .btn{display:flex;gap:10px;align-items:center;text-align:left;min-height:42px;width:100%;font-size:14px}#am-ver .am-a b{flex:none;width:2em;text-align:right}
 .am-pino{position:absolute;left:0;top:0;z-index:3;pointer-events:auto;touch-action:manipulation;cursor:pointer;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#15120a;background:#f2b64a;border:0;padding:5px 9px;border-radius:3px;white-space:nowrap}
 .am-pino:after{content:"";position:absolute;inset:-11px -6px}
@@ -644,7 +645,7 @@ function peFeito(s){pe(`<p><b>${C.esc(s.nome)}</b> está na mesa, com ${res.pare
 async function vaiMesa(s,todos){if(todos){const r=await C.OR.db.rpc('ativar_cena',{p_cena:s.cena});if(r.error){C.toast('Não consegui abrir a cena: '+r.error.message);return}}location.href='mesa.html?mesa='+encodeURIComponent(s.mesa)}
 function lista(){const el=$('#areaList'),L=C.DATA.areasMesa||[];if(!el)return;el.innerHTML=ANDARES.map(q=>`<div class="it" data-and="${q.id}"><span style="flex:1">${C.esc(q.nome)}<br><small>Prédios e andares</small></span><button class="btn acc" data-ab="and">Ver</button></div>`).join('')+PRONTOS.filter(faltam).map(p=>`<div class="it" data-pr="${C.esc(p.id)}"><span style="flex:1">${C.esc(p.nome)}<br><small>${p.partes.length>1?`${p.partes.length} mapas prontos`:'Mapa pronto'}</small></span><button class="btn acc" data-ab="pr">Ver</button></div>`).join('')+L.map(s=>`<div class="it" data-ar="${C.esc(s.id)}"><span style="flex:1">${C.esc(s.nome)}</span><button class="btn" data-ab="ir">Abrir</button><button class="btn danger" data-ab="x" aria-label="Tirar da lista">×</button></div>`).join('');chave=''}
 let chave='',pin=[];
-function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]).filter(s=>!lugarDe(s)),...PRONTOS,...ANDARES.flatMap(q=>[{...q,and:q,longe:700},...q.predios.map(([x,z,n],i)=>({id:q.id+i,nome:n||'Prédio '+(i+1),and:q,i,x0:x,z0:z,w:0,h:0,perto:700,alto:n?8:34}))])]:[],k=L.map(s=>s.id+s.nome+(s.partes?s.partes.length-faltam(s):'')).join();
+function pinos(){if(modo==='esc'){const k=escala(),[w,h]=TAM[tam],m=$('#am-mira');m.style.width=w/k+'px';m.style.height=h/k+'px'}const L=C&&C.masterNow()?[...(C.DATA.areasMesa||[]).filter(s=>!lugarDe(s)),...PRONTOS,...ANDARES.flatMap(q=>[{...q,and:q,longe:700},...q.predios.map(([x,z,n,y],i)=>({id:q.id+i,nome:n||'Prédio '+(i+1),and:q,i,x0:x,z0:z,w:0,h:0,perto:700,alto:y||(n?8:34)}))])]:[],k=L.map(s=>s.id+s.nome+(s.partes?s.partes.length-faltam(s):'')).join();
   if(k!==chave){chave=k;pin.forEach(p=>p.el.remove());pin=L.map(s=>{const el=document.createElement('button');el.className='am-pino'+(s.partes&&faltam(s)===s.partes.length?' pronto':'')+(s.and?' andares':'');el.textContent=s.nome;el.onclick=()=>s.and?andares(s.and,s.i):s.partes?verPronto(s):pergunta(s);$('#labels').appendChild(el);return {el,s}})}
   if(!pin.length)return;const v=new T.Vector3(),d=C.camera.position.distanceTo(C.controls.target);
   for(const {el,s} of pin){const x=s.x0+s.w/2,z=s.z0+s.h/2;v.set(x,Math.max(0,C.H(x,z))+(s.alto||6),z).project(C.camera);const on=d<(s.perto||3200)&&d>=(s.longe||0)&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;el.style.display=on?'':'none';if(on)el.style.transform=`translate(${(v.x+1)/2*innerWidth}px,${(1-v.y)/2*innerHeight}px) translate(-50%,-50%)`}}
@@ -661,12 +662,12 @@ async function andares(q,predio){
 function desenhaAndares(q){
   const L=AND.filter(c=>c.andar.g===q.id),ms=C.OR.mesas||[];
   if(!L.length){
-    pe(`<p><b>${C.esc(q.nome)}</b></p><p>${ms.length?'Os mapas dos andares ainda não estão na mesa. Escolha o pacote de andares (.zip): é só uma vez, e eles ficam guardados na biblioteca da campanha.':'Esta campanha ainda não tem mesa.'}</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button>${ms.length?'<button class="btn acc" id="am-pac">Escolher o pacote</button>':''}</div><input type="file" id="am-zip" accept=".zip,application/zip" hidden>`);
+    pe(`<p><b>${C.esc(q.nome)}</b></p><p>${ms.length?'Os mapas deste lugar ainda não estão na mesa. Escolha o pacote de mapas (.zip): é só uma vez, e eles ficam guardados na biblioteca da campanha.':'Esta campanha ainda não tem mesa.'}</p><div class="am-l"><button class="btn" id="am-fica">Voltar</button>${ms.length?'<button class="btn acc" id="am-pac">Escolher o pacote</button>':''}</div><input type="file" id="am-zip" accept=".zip,application/zip" hidden>`);
     $('#am-fica').onclick=fecha;if($('#am-pac'))$('#am-pac').onclick=()=>$('#am-zip').click();
     $('#am-zip').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=$('#am-pac'),v=$('#am-fica');b.disabled=v.disabled=true;
       try{if(!window.PacoteAndares)await new Promise((k,x)=>{const s=document.createElement('script');s.src='andares-pacote.js?v=2';s.onload=k;s.onerror=()=>x(new Error('sem conexão'));document.head.appendChild(s)});
         const P=await PacoteAndares.le(f);if(P.id!==q.id)throw new Error('este pacote é de outro lugar');
-        await PacoteAndares.importa(P,{db:C.OR.db,mesa:ms[0].id,uid:C.OR.uid,aviso:t=>{b.textContent=t}});await leAndares();desenhaAndares(q);C.toast(P.andares.length+' andares prontos. Os jogadores ainda não veem.')}
+        await PacoteAndares.importa(P,{db:C.OR.db,mesa:ms[0].id,uid:C.OR.uid,aviso:t=>{b.textContent=t}});await leAndares();desenhaAndares(q);C.toast(P.andares.length+' mapas prontos. Os jogadores ainda não veem.')}
       catch(x){console.error(x);b.disabled=v.disabled=false;b.textContent='Escolher de novo';C.toast(x.message||String(x))}};
     return}
   const P=[...new Map(L.map(c=>[c.andar.p,c.andar.pn])).entries()].sort((a,b)=>a[0]-b[0]);if(!P.some(p=>p[0]===andPredio))andPredio=P[0][0];

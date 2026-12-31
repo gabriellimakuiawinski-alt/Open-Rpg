@@ -106,3 +106,11 @@ A cidade continua nascendo com a Base simples (v9). Quando a câmera chega perto
 - **Materiais**: o `onBeforeCompile` do mapa é um acessório (`fxPatch`); quem embrulha um material deve usar `m.__obc`, senão o remendo entra duas vezes.
 - **Área na mesa**: o grupo `v11-base` entra pela função `malhas()`; paredes vêm das peças simples escondidas (`userData.escondidas`).
 - Teste: `t92`.
+
+## Base dos Anárquicos em detalhe (31/12/2026, `cidade-anarquicos.js` + `cidade-anarquicos-sub.js`)
+Mesmo jeito da Base dos Sobreviventes: de longe fica a simples (v9); a 950 m (640 m no celular) a detalhada é montada no aparelho (não baixa malha, só duas fontes de `base-anarquicos/`) e esconde a simples. Três fábricas ocas com cômodos, muralha, quintal. Sem SQL.
+- **Subsolo**: o "Subsolo dos Anárquicos" abre o subsolo novo (39 cômodos). O arquivo `-sub.js` só é baixado por quem pode ver (mestre, ou jogador com o local revelado). `v9BuildSub` agora faz só os túneis que saem da base. Não ponha nome de personagem nem segredo nestes arquivos: **o repositório é público**.
+- **Fonte** em `tools/cidade/anarquicos/` (`entrada.js` liga ao mapa). Editou? Suba o `VER` do `montar.py`, rode-o e suba o `?v=` do `cidade.html`. A ordem dos sorteios (`R()`) define onde cai cada móvel: mudar um módulo muda os seguintes, e o mapa 2D deixa de bater.
+- **Mapas 2D** (`ANDARES`, `anarquicos-sfl2`): Pátio, Fábrica 1, Catedral, Fábrica 3 e Subsolo, com paredes, portas, luzes e passagens. Feitos do mesmo modelo no Blender, com os objetos da skill `mapas-rpg-realista`: numa cópia da pasta `scripts/` da skill, junte `tools/cidade/anarquicos/mapas/` e rode `expa.py` (modelo) → `final.py` (render, ~4 h) → `dados.py` → `pacote.py saida.zip`. As imagens e o pacote ficam fora do repositório (o subsolo é segredo do mestre).
+- Gancho no `cidade.html`: `ANA3D` (igual ao `BASE3D`) e `AREA_CTX.ana`. O three embutido passou a exportar `Path`.
+- Teste: `t95`.
