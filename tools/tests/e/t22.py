@@ -7,7 +7,7 @@ def pos(pg,tid):
 with sync_playwright() as p:
     b=p.chromium.launch()
     pg=abre(b,'M',d);ev=pg.evaluate
-    ev("S.v={x:0,y:0,z:1};draw()");pg.wait_for_timeout(100)
+    pg.wait_for_timeout(700);ev("FITQ=false;S.v={x:0,y:0,z:1};draw()");pg.wait_for_timeout(100)  # o enquadramento automático chega um pouco depois
     r0=ev(f"(S.tok.find(t=>t.id=='{d['tGob']}').r)||0")
     x,y=pos(pg,d['tGob']);pg.mouse.move(x,y);pg.mouse.down();pg.mouse.move(x+30,y+30,steps=3)
     pg.mouse.wheel(0,-100);pg.wait_for_timeout(100);pg.mouse.wheel(0,-100);pg.wait_for_timeout(100)

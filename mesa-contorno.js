@@ -1,7 +1,7 @@
 /* mesa-contorno.js — seleção que segue o desenho, alças laterais e espelhar (31/12/2026). window.CONTORNO.
    - A seleção de um token contorna a imagem sem fundo (acompanha giro, caído e espelho). Imagem com fundo: o retângulo dela.
    - Alças dos dois lados mudam o tamanho; o lado oposto fica parado. Passou para o outro lado: o token vira espelhado e volta a crescer.
-   - Bolinha de cima gira. Espelhado fica em t.esp (vai sozinho para `dados` do token no banco).
+   - Botão de baixo espelha no lugar, com o mesmo tamanho. Bolinha de cima gira. Espelhado fica em t.esp (vai sozinho para `dados` do token no banco).
    CONTORNO.traca(x,v,o,{cor,larg,fundo,traco}) contorna um token (ou mapa sem fundo) com outra cor: usado pelo laço e pelos grupos.
    O contorno é calculado uma vez por imagem, no primeiro uso (até 768 px, com precisão menor que um ponto). */
 (function(){
@@ -67,8 +67,8 @@
   const mundo=(G,x,y,g)=>{const c=Math.cos(g),s=Math.sin(g);return{x:G.cx+x*c-y*s,y:G.cy+x*s+y*c}};
   const RAIO=COARSE?15:11,VAO=COARSE?30:24;
   function alcas(t,G){
-    G=G||geo(t);const d=VAO/S.v.z,m=(G.y0+G.y1)/2,topo=deitado(t)?G.x0:G.y0;
-    return{e:mundo(G,G.x0-d,m,G.g),d:mundo(G,G.x1+d,m,G.g),rot:mundo(G,0,topo-d,(t.r||0)*Math.PI/180)}}
+    G=G||geo(t);const d=VAO/S.v.z,m=(G.y0+G.y1)/2,topo=deitado(t)?G.x0:G.y0,pe=deitado(t)?G.x1:G.y1,gr=(t.r||0)*Math.PI/180,barras=t.bar||t.sv?Math.max(0,G.b/2+24-pe):0;/* as barras de vida ficam embaixo do quadrado */
+    return{e:mundo(G,G.x0-d,m,G.g),d:mundo(G,G.x1+d,m,G.g),rot:mundo(G,0,topo-d,gr),esp:mundo(G,0,pe+d+barras,gr)}}
 
   /* ---------- desenho ---------- */
   function linha(x,z,p,o){/* p em px do molde; o.e = quanto vale 1 px do molde no mapa */
@@ -88,7 +88,7 @@
     }finally{x.restore()}}
   /* mapa: só imagem inteira e sem fundo; o resto continua com o retângulo de sempre */
   function formaMapa(o){if(window.NITIDO&&NITIDO.de(o))return null;const im=(LIB.get(o.i)||{}).img;if(!pronta(im)||!(im instanceof HTMLImageElement))return null;const f=forma(im);return f&&!f.cheio?f:null}
-  const ICO={e:'M-5 -5V5M5 0H-2M1 -3L-2 0L1 3',d:'M5 -5V5M-5 0H2M-1 -3L2 0L-1 3',rot:'M4.2 -2.6A5 5 0 1 0 5 1M4.8 -6V-2.2H1'},IP={};
+  const ICO={e:'M-5 -5V5M5 0H-2M1 -3L-2 0L1 3',d:'M5 -5V5M-5 0H2M-1 -3L2 0L-1 3',esp:'M0 -6V6M-2.5 -4V4L-6.5 4ZM2.5 -4V4L6.5 4Z',rot:'M4.2 -2.6A5 5 0 1 0 5 1M4.8 -6V-2.2H1'},IP={};
   function desenha(x,v,t){
     traca(x,v,t);
     if(!canEditTok(t)||tool!='sel'||(drag&&drag.k=='tok'&&drag.mv))return;
@@ -96,14 +96,14 @@
     for(const k in H){x.save();x.translate(H[k].x,H[k].y);x.scale(1/v.z,1/v.z);
       const on=drag&&(drag.k=='rot'?k=='rot':drag.k=='rs'&&drag.al&&drag.al.k==k);
       x.beginPath();x.arc(0,0,RAIO,0,7);x.fillStyle=on?COR:'#3b4056';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(0,0,0,.5)';x.stroke();
-      if(k!='rot')x.rotate(G.g);x.scale(RAIO/11,RAIO/11);x.lineWidth=1.8;x.lineCap=x.lineJoin='round';x.strokeStyle='#fff';x.stroke(IP[k]=IP[k]||new Path2D(ICO[k]));x.restore()}}
+      x.rotate(k=='e'||k=='d'?G.g:k=='esp'?(t.r||0)*Math.PI/180:0);x.scale(RAIO/11,RAIO/11);x.lineWidth=1.8;x.lineCap=x.lineJoin='round';x.strokeStyle='#fff';x.stroke(IP[k]=IP[k]||new Path2D(ICO[k]));x.restore()}}
 
   /* ---------- toque nas alças ---------- */
   /* devolve o drag pronto, ou null se o ponto não está numa alça */
   function pega(t,p,tipo){
     const G=geo(t),H=alcas(t,G),R=(tipo=='touch'?24:15)/S.v.z;let k=null,m=R;
     for(const n in H){const d=Math.hypot(p.x-H[n].x,p.y-H[n].y);if(d<m){m=d;k=n}}
-    if(!k)return null;if(k=='rot')return{k:'rot'};
+    if(!k)return null;if(k=='rot'||k=='esp')return{k};
     const lado=k=='d'?1:-1,W=G.x1-G.x0,a=mundo(G,lado>0?G.x0:G.x1,(G.y0+G.y1)/2,G.g),c=Math.cos(G.g),s=Math.sin(G.g);
     /* tudo por unidade de tamanho (z): largura do desenho e quanto o meio dele foge do meio da imagem */
     return{k:'rs',o:t,al:{k,lado,a,c,s,esp:!!t.esp,w:W/t.z,mx:(G.x0+G.x1)/2/t.z,my:(G.y0+G.y1)/2/t.z,folga:((p.x-a.x)*c+(p.y-a.y)*s)*lado-W}}}
@@ -116,5 +116,10 @@
     const mx=(virou?-a.mx:a.mx)*z,my=a.my*z,q=a.lado*(virou?-1:1)*a.w*z/2-mx,b=z*S.gs;
     t.x=a.a.x+q*a.c+my*a.s-b/2;t.y=a.a.y+q*a.s-my*a.c-b/2;return true}
 
-  window.CONTORNO={desenha,traca,pega,arrasta,alcas,geo,forma,temMapa:o=>!!formaMapa(o)};
+  /* espelha com o mesmo tamanho e o desenho no mesmo lugar */
+  function espelha(t){
+    const G=geo(t),m=G.x0+G.x1;if(t.esp)delete t.esp;else t.esp=1;
+    if(canMove(t)){t.x+=m*Math.cos(G.g);t.y+=m*Math.sin(G.g)}}
+
+  window.CONTORNO={espelha,desenha,traca,pega,arrasta,alcas,geo,forma,temMapa:o=>!!formaMapa(o)};
 })();

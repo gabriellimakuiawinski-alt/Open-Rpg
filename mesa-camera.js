@@ -71,6 +71,7 @@ function painel(){
 <b style="font-size:18px">Atalhos do teclado</b><small style="color:#9aa0bd">Toque numa ação e aperte a tecla nova. Vale só neste aparelho.</small>
 ${ATALHOS.acoes().filter(x=>!SO_GER.has(x.a)||(typeof GER!=='undefined'&&GER)).map(x=>`<button data-at="${x.a}" style="display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:${esperando==x.a?'#bb99ff33':'#343954'};border-radius:10px;color:#fff;border:0;font:inherit"><span>${x.n}</span><b>${esperando==x.a?'aperte uma tecla…':x.k?nomeTecla(x.k):'—'}</b></button>`).join('')}
 ${fx.length?`<small style="color:#9aa0bd">Teclas usadas por efeitos sonoros: ${fx.map(nomeTecla).join(', ')} (apertar uma delas toca o efeito e também faz o atalho).</small>`:''}
+<small style="color:#9aa0bd">Fixos: Ctrl+C copia o token, Ctrl+X recorta, Ctrl+V cola (também cola imagens).</small>
 <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px"><button data-padrao="1">Voltar ao padrão</button><button data-fechar="1">Fechar</button></div></div>`}
 addEventListener('keydown',e=>{
   if(esperando){e.preventDefault();e.stopPropagation();const k=e.key.toLowerCase();
