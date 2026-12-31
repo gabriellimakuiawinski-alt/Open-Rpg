@@ -115,4 +115,14 @@ Mesmo jeito da Base dos Sobreviventes: de longe fica a simples (v9); a 950 m (64
 - **Fonte** em `tools/cidade/anarquicos/` (`entrada.js` liga ao mapa). Editou? Suba o `VER` do `montar.py`, rode-o e suba o `?v=` do `cidade.html`. A ordem dos sorteios (`R()`) define onde cai cada móvel: mudar um módulo muda os seguintes, e o mapa 2D deixa de bater.
 - **Mapas 2D** (`ANDARES`, `anarquicos-sfl2`): Pátio, Fábrica 1, Catedral, Fábrica 3 e Subsolo, com paredes, portas, luzes e passagens. Feitos do mesmo modelo no Blender, com os objetos da skill `mapas-rpg-realista`: numa cópia da pasta `scripts/` da skill, junte `tools/cidade/anarquicos/mapas/` e rode `expa.py` (modelo) → `final.py` (render, ~4 h) → `dados.py` → `pacote.py saida.zip`. As imagens e o pacote ficam fora do repositório (o subsolo é segredo do mestre).
 - Gancho no `cidade.html`: `ANA3D` (igual ao `BASE3D`) e `AREA_CTX.ana`. O three embutido passou a exportar `Path`.
+- Teste: `t96`.
+
+## Pacote v14 — Centro Velho refeito (31/12/2026, `tools/cidade/centro/`)
+O bairro de dentro da muralha (d=0) é outro: ruas e quarteirões novos, 16 modelos de casa, 4 tipos de ruína, 30 edifícios únicos, base dos Tribais, praça, muralha com passadiço. Sem SQL. Bloco entre `/*V14-INICIO*/` e `/*V14-FIM*/`: **edite os arquivos da pasta e rode `python3 tools/cidade/centro/montar.py`**.
+- **Arquivos**: `plano.js` (lugares únicos `LUG` = x, z, raio; ruas principais; corte em quarteirões; sub-bairros `SUB`), `casas.js` (modelos `TIP`, ruínas `RUI`, casa tomada pelos Tribais), `unicos.js` (`U.<id>`), `vida.js` (muralha, praça, pátios, ruas, fumaça, chão, fachadas novas 6 a 8, ordem de montagem), `locais.js` (26 locais `cv_*` e a migração `centroV14`).
+- **Toda linha de corte vira rua**: nenhuma rua fica solta e toda casa nasce encostada numa calçada (o t95 confere). Mudar `LUG` ou o `rng0` muda o bairro inteiro.
+- **O resto da cidade não muda de lugar**: o `genHistorico` antigo continua rodando em modo fantasma (`V14.MODO.fantasma`: `pushA` e `face` descartam o que é d=0 dentro da muralha) só para gastar os mesmos sorteios. O V14 usa sorteio próprio (`V14R`, `V14DR`). Não apague o código antigo do centro sem aceitar que a cidade toda mude.
+- **Relevo**: `V14.rel` soma o morro do castelo e o buraco ao `H()`, só depois de o resto da cidade nascer. O chão ali tem o dobro de divisões.
+- **Peso** (tela de celular): +0,6 s de carga, +86 MB de memória, +45% de triângulos na vista da cidade inteira, mesmas chamadas de desenho.
+- **Migração**: locais novos nascem não descobertos; `tri_aldeia` só muda de lugar e de texto se o mestre não mexeu.
 - Teste: `t95`.

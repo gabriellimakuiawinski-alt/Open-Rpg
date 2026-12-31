@@ -1,52 +1,47 @@
-# t95 (31/12/2026): mapa da cidade — base dos Anárquicos em detalhe (cidade-anarquicos.js), subsolo só para quem pode, pinos dos mapas 2D.
-import json,os,sys,re,threading,http.server,functools
+# t95 (31/12/2026): Centro Velho refeito (V14, tools/cidade/centro/).
+# Ruas todas ligadas ao portão, toda casa encostada numa rua, variedade de modelos, edifícios únicos, base dos Tribais,
+# locais novos escondidos do jogador até o mestre descobrir e migração que respeita o que o mestre mexeu.
+import json,os,sys
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.abspath(os.path.join(HERE,"..","..",".."))
 STUB=open(os.path.join(HERE,'t65.py'),encoding='utf-8').read().split('STUB=r"""',1)[1].split('"""',1)[0]
-SHOT='/tmp/open-rpg-shots/';os.makedirs(SHOT,exist_ok=True);ok=[];bad=[]
-def chk(n,c,x=""):(ok if c else bad).append(n+(" -> "+str(x)[:300] if (not c and x!="") else ""))
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self,*a):pass
-sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=ROOT));threading.Thread(target=sv.serve_forever,daemon=True).start();U='http://127.0.0.1:%d'%sv.server_port
-import subprocess
-antes={f:open(f'{ROOT}/{f}',encoding='utf-8').read() for f in('cidade-anarquicos.js','cidade-anarquicos-sub.js')};subprocess.run([sys.executable,ROOT+'/tools/cidade/anarquicos/montar.py'],check=True)
-chk('arquivos gerados em dia',all(open(f'{ROOT}/{f}',encoding='utf-8').read()==t for f,t in antes.items()))
-chk('sem nome de personagem nem da facção secreta',not re.search(r'Katrin|Kaur|Vektor|Lena',' '.join(antes.values())))
+ok=[];bad=[]
+def chk(n,c,x=""):(ok if c else bad).append(n+(" -> "+str(x)[:400] if (not c and x!="") else ""))
+DBG=";window.__t={V14,HC,ORpublico,migrateCity,DEFAULT_DATA,H,scene,get DATA(){return DATA}};"
+JS="""()=>{const V=__t.V14,G=V.FG,N=V.FNX,HC=__t.HC,st=[],vis=new Uint8Array(G.length);let tot=0,lig=0;
+  for(let i=0;i<G.length;i++)if(G[i]&1)tot++;
+  const k0=V.fk(HC[0],HC[1]-60);if(G[k0]&1){st.push(k0);vis[k0]=1}
+  while(st.length){const k=st.pop();lig++;for(const d of [1,-1,N,-N]){const q=k+d;if(q>=0&&q<G.length&&!vis[q]&&(G[q]&1)){vis[q]=1;st.push(q)}}}
+  let solta=0;for(const [x,z,,,w,dp,a] of V.TETOS){let r=false;for(let v=dp/2;v<dp/2+9&&!r;v+=1)for(const u of [-w*.3,0,w*.3]){const k=V.fk(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));if(k>=0&&G[k]&1){r=true;break}}if(!r)solta++}
+  const d=__t.DATA,pub=__t.ORpublico(d),velho=JSON.parse(JSON.stringify(__t.DEFAULT_DATA));velho.locais.push({id:'tri_aldeia',nome:'x',tipo:'comunidade',px:700,py:201,desc:'meu texto'});__t.migrateCity(velho);const al=velho.locais.find(l=>l.id==='tri_aldeia');
+  const um=__t.migrateCity(JSON.parse(JSON.stringify(d))).locais.length===d.locais.length;
+  return {s:V.STAT,lig:lig/tot,solta,casas:V.TETOS.length,cv:d.locais.filter(l=>l.id.startsWith('cv_')).length,desc:d.locais.filter(l=>l.id.startsWith('cv_')&&l.descoberto).length,pub:pub.locais.filter(l=>l.id.startsWith('cv_')).length,al:[al.px,al.py,al.desc],um,
+    fumo:!!__t.scene.getObjectByName('v14-fumaca'),poco:__t.H(V.LUG.cratera[0],V.LUG.cratera[1])-__t.H(V.LUG.cratera[0]+60,V.LUG.cratera[1])}}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    def abre(role,store=None):
-        ctx=b.new_context(viewport={"width":390,"height":780},bypass_csp=True,service_workers='block');ctx.add_init_script("window.__ROLE="+json.dumps(role))
-        if store:ctx.add_init_script("localStorage.setItem('__store',"+json.dumps(json.dumps(store))+")")
-        def rt(r):
-            u=r.request.url
-            if 'comum.js' in u:r.fulfill(body=STUB,content_type='application/javascript')
-            elif '/cidade.html' in u:
-                h=open(ROOT+'/cidade.html',encoding='utf-8').read();i=h.rfind('</script>');r.fulfill(body=h[:i]+";window.__t={get A(){return ANA3D},C:AREA_CTX,get DATA(){return DATA},sub:v9Subsolo};window.cam=(x,z,o)=>{const T=__t.C;T.controls.target.set(x,0,z);T.camera.position.set(x+o[0],o[1],z+o[2]);T.redesenha()};"+h[i:],content_type='text/html; charset=utf-8')
-            elif u.startswith(U):r.continue_()
-            else:r.abort()
-        ctx.route('**/*',rt);pg=ctx.new_page();pg.errs=[];pg.baixou=[];pg.on('request',lambda q:pg.baixou.append(q.url));pg.on('pageerror',lambda e:pg.errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and pg.errs.append(m.text[:300]))
-        pg.goto(U+'/cidade.html?camp=c1');pg.wait_for_function("()=>!document.getElementById('loading')&&window.__t&&__t.A",timeout=300000);pg.wait_for_timeout(1200);return ctx,pg
-    ctx,pg=abre('mestre')
-    if not pg.evaluate("()=>__t.C.masterNow()"):pg.evaluate("()=>document.querySelector('#segModo [data-v=mestre]').click()")
-    chk('de longe não monta nada',pg.evaluate("()=>__t.A.estado")==0)
-    pg.evaluate("()=>cam(1849,-300,[150,300,330])");pg.wait_for_function("()=>__t.A.ativa",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t95_perto.png')
-    r=pg.evaluate("()=>({v:__t.A.modelo.novo.visible,p:__t.A.modelo.pecas,s:__t.A.modelo.K.miolo.salas.length,h:Math.abs(__t.C.H(1849-91,-321.5-150)-4.4-.196)})")
-    chk('de perto entra a nova e a simples some',r['v'] and r['p']>1000 and r['s']==30,r);chk('terreno na altura do modelo',r['h']<.05,r)
-    pg.evaluate("()=>cam(1812,-285,[0,650,180])")
-    try:pg.wait_for_function("()=>[...document.querySelectorAll('.am-pino.andares')].filter(e=>e.style.display!=='none').map(e=>e.textContent).join()==='Pátio,Fábrica 1,Catedral,Fábrica 3,Subsolo'",timeout=90000);t=True
-    except Exception:t=False
-    chk('um pino por mapa',t);pg.evaluate("()=>CidadeMesa.andares(CidadeMesa.ANDARES.find(q=>q.id==='anarquicos-sfl2'),4)");pg.wait_for_timeout(1500);chk('o pino abre a escolha dos mapas','Base dos Anárquicos' in pg.inner_text('#am-pe'));pg.evaluate("()=>document.getElementById('am-fica').click()")
-    chk('o subsolo não é baixado antes da hora',not any('anarquicos-sub' in u for u in pg.baixou))
-    pg.evaluate("()=>__t.sub(true)");pg.wait_for_function("()=>__t.A.sub",timeout=400000);pg.wait_for_timeout(1500);pg.screenshot(path=SHOT+'t95_sub.png')
-    try:pg.wait_for_function("()=>!__t.A.ativa",timeout=60000)
-    except Exception:pass
-    chk('subsolo novo, com 39 cômodos, e a superfície some',pg.evaluate("()=>__t.A.sub.porao.n===39&&!__t.A.ativa&&__t.A.sub.grupo.children[0].layers.mask===2"))
-    pg.evaluate("()=>{__t.sub(false);cam(0,1500,[0,600,300])}")
-    try:pg.wait_for_function("()=>!__t.A.ativa",timeout=60000)
-    except Exception:pass
-    r=pg.evaluate("()=>[__t.A.ativa,__t.C.instMeshes.filter(m=>m.userData.escondidas).length]");chk('longe, a simples volta',r==[False,0],r);chk('sem erro de script (mestre)',not pg.errs,pg.errs);pg.evaluate('()=>__t.C.save()');pg.wait_for_timeout(2500);store=pg.evaluate('()=>window.__STORE');ctx.close()
-    ctx,pg=abre('jogador',store);pg.evaluate("()=>{__t.DATA.distritos[3].descoberto=false;cam(1849,-300,[150,300,330])}");pg.wait_for_timeout(3000);pg.evaluate("()=>__t.sub(true)");pg.wait_for_timeout(1500)
-    chk('jogador: bairro não explorado fica simples e o subsolo não abre nem baixa',pg.evaluate("()=>__t.A.estado===0&&!__t.C.V9.subOn&&!__t.A.sub") and not any('anarquicos-sub' in u for u in pg.baixou));chk('sem erro de script (jogador)',not pg.errs,pg.errs);b.close()
+    ctx=b.new_context(viewport={"width":1000,"height":700},bypass_csp=True);ctx.add_init_script("window.__ROLE='mestre'")
+    def rt(r):
+        u=r.request.url
+        if 'comum.js' in u:r.fulfill(body=STUB,content_type='application/javascript')
+        elif u.split('?')[0].endswith('/cidade.html'):
+            h=open(ROOT+'/cidade.html',encoding='utf-8').read();i=h.rfind('</script>');r.fulfill(body=h[:i]+DBG+h[i:],content_type='text/html; charset=utf-8')
+        elif u.startswith('file://'):r.continue_()
+        else:r.abort()
+    ctx.route('**/*',rt);pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('file://'+ROOT+'/cidade.html?camp=c1');pg.wait_for_function("()=>!document.getElementById('loading')",timeout=300000);pg.wait_for_timeout(1500)
+    r=pg.evaluate(JS);s=r['s']
+    chk("abre sem erro de script",not errs,errs)
+    chk("todas as ruas ligadas ao portão",r['lig']>.995,r['lig'])
+    chk("nenhuma casa longe da rua",r['solta']==0,(r['solta'],r['casas']))
+    chk("casas e ruínas suficientes",s['casas']>1200 and s['ruinas']>250,s)
+    m=s['modelos'];chk("16 modelos de casa em uso, nenhum domina (<=20%)",len(m)>=16 and max(m.values())<=.2*s['casas'],m)
+    chk("edifícios únicos (>=29) e becos (>=80)",s['unicos']>=29 and s['becos']>=80,s)
+    chk("base dos Tribais e casas tomadas por eles",s['tribais']>=60,s)
+    chk("26 locais novos, nascem não descobertos",r['cv']==26 and r['desc']==0,(r['cv'],r['desc']))
+    chk("versão dos jogadores sem os locais não descobertos",r['pub']==0,r['pub'])
+    chk("migração não mexe no que o mestre mudou e não repete",r['al']==[700,201,'meu texto'] and r['um'],r)
+    chk("fumaça das fogueiras e buraco no chão",r['fumo'] and r['poco']<-6,r)
+    b.close()
 print("PASSOU:",len(ok));[print("  ok  ",x) for x in ok]
 print("FALHOU:",len(bad));[print("  XX  ",x) for x in bad]
 sys.exit(1 if bad else 0)
