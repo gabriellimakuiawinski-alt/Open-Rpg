@@ -37,6 +37,13 @@ with sync_playwright() as p:
         ev(f"()=>{{__t.controls.target.set(-952,0,172);__t.camera.position.set(-952,{h},172+{h}*.5)}}")
         try:pg.wait_for_function("q=>{const v="+vis[4:]+";return v.join()===q}",arg=quer,timeout=90000)
         except Exception:pass
+    # laboratório: um prédio só, com subsolo
+    ev("()=>{const L=CidadeMesa.ANDARES[1];__B.cenas.push({id:'ls',nome:'x',mesa_id:'m1',andar:{g:L.id,p:0,pn:'Laboratório',n:-1,t:'subsolo: criogenia',lig:[]}},{id:'l1',nome:'y',mesa_id:'m1',andar:{g:L.id,p:0,pn:'Laboratório',n:1,t:'1º andar: recepção',lig:[]}});CidadeMesa.andares(L)}");pg.wait_for_selector('#am-so',timeout=60000)
+    chk('laboratório mostra S1 e 1º, sem botão de prédio',ev("()=>[...document.querySelectorAll('#am-ver .am-a b')].map(e=>e.textContent).join()")=='1º,S1' and not ev("()=>!!document.querySelector('#am-ver .am-p')"));pg.screenshot(path=SHOT+'t93_lab.png');pg.click('#am-fica')
+    ev("()=>{__t.controls.target.set(-252,0,3365);__t.camera.position.set(-252,420,3560)}")
+    try:pg.wait_for_function("()=>[...document.querySelectorAll('.am-pino.andares')].some(e=>e.textContent==='Laboratório'&&e.style.display!=='none')",timeout=90000);q=True
+    except Exception:q=False
+    chk('pino do laboratório aparece de perto',q);pg.screenshot(path=SHOT+'t93_lab_pino.png');ev("()=>{__B.cenas.length=0}")
     cam(1100,'Base dos Sobreviventes');chk('de longe, um pino do lugar',ev(vis)==['Base dos Sobreviventes'],ev(vis));pg.screenshot(path=SHOT+'t93_longe.png')
     cam(600,'Prédio 1,Prédio 2,Prédio 3,Pátio');chk('de perto, um pino por prédio e o do pátio',ev(vis)==['Prédio 1','Prédio 2','Prédio 3','Pátio'],ev(vis));pg.screenshot(path=SHOT+'t93_perto.png')
     toca="()=>{const e=[...document.querySelectorAll('.am-pino.andares')].find(e=>e.textContent==='Prédio 2'),r=e.getBoundingClientRect(),q=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(q!==e)return false;e.click();return true}"
