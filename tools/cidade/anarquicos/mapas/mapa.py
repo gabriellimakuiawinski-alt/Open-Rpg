@@ -194,6 +194,11 @@ def chao(J,x0,z0,x1,z1):
     n=Ruido(7,f=.12);m=Ruido(9,f=.5);g=np.clip(n(V[:,0],V[:,2])*1.3+.5,0,1)[:,None];C=np.array([.12,.085,.055])*(1-g)+np.array([.068,.066,.032])*g;C=C*(1+.35*m(V[:,0],V[:,2])[:,None]);junta('chao','terra',[(V,np.tile([[0,1,0.]],(len(V),1)),np.stack([V[:,0],-V[:,2]],1)/3.2,C,F)])
 def fundo(niv,x0,z0,x1,z1):
     """piso das fábricas por baixo da laje do modelo"""
+    if niv=='sub':
+        C=Cena();C.tag='pi'
+        for a,b,c,d,co in((-44,-209,-35,-205.9,'#575247'),(35,26.5,50,34.5,'#4a3524')):C.b((a+c)/2,-5.96,(b+d)/2,c-a,.235,d-b,co,'laje' if co[1]=='5' else 'madeira_gasta',r=.004)
+        for (t,m),l in C.d.items():rend.obj('fu',m,l)
+        return
     if niv[0]!='f':return
     fb=PL.FAB[int(niv[1])];C=Cena();C.tag='pi';a,b,c,d=max(x0-3,fb[0]-fb[2]/2-.6),max(z0-3,fb[1]-fb[3]/2-.6),min(x1+3,fb[0]+fb[2]/2+.6),min(z1+3,fb[1]+fb[3]/2+.6)
     if niv=='f1' and z1>24:C.b(8,-.3,29.8,27.5,.355,12.5,'#575247','laje',r=.01)

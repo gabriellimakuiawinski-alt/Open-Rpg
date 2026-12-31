@@ -256,5 +256,6 @@ window.montarPorao=function(K){
   /* ---------- subidas ---------- */
   {const Q=solto(39,Y,-205);for(const a of [-1,1])for(const b of [-1,1])Q.v([a*2.3,0,b*2.3],[a*2.3,H+3.4,b*2.3],.24,pk(FER));Q.b(0,.05,0,4.4,.2,4.4,0x5a5e62);for(let i=0;i<10;i++)Q.b(-2+i*.44,.26,2.2,.24,.03,.1,i%2?AMAR:ESC);pilhaC(Q,0,0,2,3,1.4);luz(Q,0,3.4,1,'q',10,.9,2)}
   {const Q=solto(-12,Y,126);for(const a of [-1,1])for(const b of [-1,1])Q.v([a*1.9,0,b*1.9],[a*1.9,H+3.4,b*1.9],.22,pk(FER));Q.b(0,.05,0,3.6,.2,3.6,0x5a5e62);luz(Q,0,3.2,0,'q',9,.9,2)}
+  piso(-44,-209,-35,-206);
   return {S,C,P,Y,H,RET,n:S.length};
 };
