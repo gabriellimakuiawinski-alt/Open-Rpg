@@ -10,6 +10,7 @@ import { WebStandardStreamableHTTPServerTransport } from 'npm:@modelcontextproto
 import { INSTRUCOES, registrarFerramentas } from './ferramentas.ts'
 import { registrarEscrita } from './escrita.ts'
 import { registrarFichas } from './fichas.ts'
+import { registrarAnotacoes } from './anotacoes.ts'
 
 const BASE = Deno.env.get('SUPABASE_URL') ?? 'https://riltokltdqpccckpqmal.supabase.co'
 // Chave publishable: a mesma pública do site (comum.js). Quem protege os dados é o RLS.
@@ -65,6 +66,7 @@ Deno.serve(async (req: Request) => {
   registrarFerramentas(servidor, db, data.user.id)
   registrarEscrita(servidor, db, data.user.id)
   registrarFichas(servidor, db, data.user.id)
+  registrarAnotacoes(servidor, db)
   const transporte = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   await servidor.connect(transporte)
   const resposta = await transporte.handleRequest(req)

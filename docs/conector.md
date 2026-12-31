@@ -34,3 +34,10 @@ Arquivos em `supabase/functions/mcp/`: `util.ts` (ajudantes), `ferramentas.ts` (
 
 ## Etapa 34
 `criar_pasta` aceita `pasta_pai`; `listar_pastas` devolve `pai_id`; nova `ligar_mesa_a_campanha` (34 ferramentas). A função precisa de redeploy a cada mudança em `supabase/functions/mcp`.
+
+## Anotações do mestre (31/12/2026, etapa 48)
+`anotacoes.ts` (37 ferramentas no total; agora são 6 arquivos no deploy):
+- `listar_anotacoes` (mesa ou cena, `busca` opcional): alvo (token com nome, ou local em quadrados `col, lin, larg, alt`), título e texto.
+- `salvar_anotacoes` (até 50): cada uma com um alvo só: `token_id` (atualiza se o token já tem), `cena_id`+`col`+`lin` (local) ou `anotacao_id`. `acrescentar` põe o texto no fim. Confere o formato de todas antes de gravar a primeira.
+- `remover_anotacoes`: apaga (sem desfazer).
+Só o mestre da mesa: para outra conta o RLS devolve vazio e recusa gravar. Aparece na mesa aberta pelo tempo real.

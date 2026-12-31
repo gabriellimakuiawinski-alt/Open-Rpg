@@ -7,8 +7,8 @@
      Fica salvo neste aparelho (localStorage 'atalhos'). O tabletop lê ATALHOS.mapa() no lugar das teclas fixas. */
 (function(){
 if(typeof S==='undefined')return;
-const ACOES=[['sel','Mover','v'],['laco','Laço','s'],['fog','Névoa','f'],['rul','Régua e áreas','r'],['wall','Luz e paredes','w'],['int','Interiores','i'],['lz','Luzes fixas','l'],['centro','Centralizar no token','c'],['ajustar','Ajustar à tela','0']];
-const FERR=new Set(['sel','laco','fog','rul','wall','int','lz']),SO_GER=new Set(['fog','wall','int','lz']);
+const ACOES=[['sel','Mover','v'],['laco','Laço','s'],['fog','Névoa','f'],['rul','Régua e áreas','r'],['wall','Luz e paredes','w'],['int','Interiores','i'],['lz','Luzes fixas','l'],['anot','Anotações do mestre','n'],['centro','Centralizar no token','c'],['ajustar','Ajustar à tela','0']];
+const FERR=new Set(['sel','laco','fog','rul','wall','int','lz','anot']),SO_GER=new Set(['fog','wall','int','lz','anot']);
 const RESERV=new Set(['escape','enter','delete','backspace','tab',' ','shift','control','alt','meta']);
 let teclas={};
 function carrega(){teclas={};for(const[a,,k]of ACOES)teclas[a]=k;try{const s=JSON.parse(localStorage.getItem('atalhos')||'{}');for(const a in s)if(teclas[a]!==undefined&&typeof s[a]=='string'&&s[a].length<=12)teclas[a]=s[a].toLowerCase()}catch(e){}}

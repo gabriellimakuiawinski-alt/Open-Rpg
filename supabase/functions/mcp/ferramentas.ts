@@ -16,7 +16,8 @@ export const INSTRUCOES =
   'Ordem típica: listar_campanhas, listar_mesas, listar_cenas, ler_cena. ' +
   'Antes de gravar algo que os jogadores vão ver (ativar_cena, token visível, item ou dinheiro numa ficha), ' +
   'diga ao mestre o que vai fazer; em lote grande (muitos tokens, muitas fichas) confirme antes. ' +
-  'Esta conta nunca apaga cena, arquivo, ficha ou campanha por aqui: só tira token, mapa da cena e item do inventário.'
+  'Esta conta nunca apaga cena, arquivo, ficha ou campanha por aqui: só tira token, mapa da cena, item do inventário e anotação do mestre. ' +
+  'As anotações do mestre (listar_anotacoes, salvar_anotacoes) são segredo dele: ficam presas a um token, objeto ou local, e os jogadores não veem.'
 
 export function registrarFerramentas(servidor: Servidor, db: Banco, usuarioId: string) {
   const so_leitura = { readOnlyHint: true, openWorldHint: false }
@@ -70,7 +71,8 @@ export function registrarFerramentas(servidor: Servidor, db: Banco, usuarioId: s
     title: 'Ler uma cena',
     description:
       'Detalhes de uma cena: configuração, mapas colocados (com o nome do arquivo) e tokens (posição, tamanho, se está oculto ou travado, ficha ligada). ' +
-      'Paredes, interiores, luzes e névoa vêm só como contagem para não pesar.',
+      'Paredes, interiores, luzes e névoa vêm só como contagem para não pesar. ' +
+      'As anotações do mestre ficam em listar_anotacoes.',
     inputSchema: { cena_id: uuid },
     annotations: so_leitura,
   }, seguro(async ({ cena_id }: { cena_id: string }) => {
