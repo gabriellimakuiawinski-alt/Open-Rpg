@@ -90,5 +90,5 @@ st.textContent=`@media(max-height:740px){#tb{display:grid;grid-template-columns:
 @media(max-height:480px) and (min-width:701px){#tb{top:72px;transform:none;padding:4px}#tb button{width:36px;height:36px;min-height:0}#opt{top:72px;transform:none;max-height:calc(100vh - 150px)}#opt,#mp{right:100px}}
 @media(max-height:380px) and (min-width:701px){#tb{top:66px;grid-template-columns:1fr 1fr 1fr}#tb button{width:32px;height:32px}#opt,#mp{right:132px}}`;
 document.head.append(st);
-window.LACO={ids:()=>lista().map(t=>t.id),limpa(){SEL.clear();draw();refaz()}};
+window.LACO={ids:()=>lista().map(t=>t.id),limpa(){SEL.clear();draw();refaz()},marca(L){SEL=new Set(L);draw();refaz()}};
 })();
