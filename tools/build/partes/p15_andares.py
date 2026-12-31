@@ -39,3 +39,8 @@ def aplicar(b):
     b.rep("fica=!!(azA&&s&&s.az&&s.az.g===azA.g);", "fica=!!(azA&&s&&s.az&&s.az.g===azA.g&&s.gs===S.gs);")
     # escuro: luz fora da área pintada não é desenhada
     b.rep("lg.forEach(L=>{d2.save();if(L.la<360)", "const lx=-v.x/v.z,ly=-v.y/v.z,lX=lx+dcv.width/(v.z*k),lY=ly+dcv.height/(v.z*k);lg.forEach(L=>{if(L.cx+L.R<lx||L.cx-L.R>lX||L.cy+L.R<ly||L.cy-L.R>lY)return;d2.save();if(L.la<360)")
+    # jogador: de perto, os pedaços inteiros da tela por cima do mapa reduzido (LAD.nitido)
+    b.rep("if(bi&&im.complete&&im.width)x.drawImage(bi,r.x,r.y,r.w,r.h);else{", "if(bi&&im.complete&&im.width){x.drawImage(bi,r.x,r.y,r.w,r.h);if(im.lw&&window.LAD)LAD.nitido(x,R,im,r,[VX0,VY0,VX1,VY1],v.z*Q)}else{")
+    # aparelho lento: a espera para voltar à qualidade cheia acompanha o ritmo dele (antes, quadro lento virava quadro cheio e piorava)
+    b.rep("g=n-NIT.u;NIT.u=n;clearTimeout(NIT.t);if(cheio<=mov||NIT.f||g>140){NIT.f=0;return cheio}NIT.t=setTimeout(()=>{NIT.f=1;draw()},180);return mov}",
+          "g=n-NIT.u,L=NIT.L=g<700?(NIT.L||0)*.6+g*.4:0,esp=Math.max(140,Math.min(600,L*2));NIT.u=n;clearTimeout(NIT.t);if(cheio<=mov||NIT.f||g>esp){NIT.f=0;return cheio}NIT.t=setTimeout(()=>{NIT.f=1;draw()},esp+40);return mov}")

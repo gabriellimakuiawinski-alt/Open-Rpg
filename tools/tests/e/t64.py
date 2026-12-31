@@ -43,6 +43,8 @@ with sync_playwright() as p:
     chk("revelar mais grava os pedaços novos",bits(abA)==[0,4],abA)
     emit(pj,'mapas_cena','UPDATE',d['mc']);pj.wait_for_timeout(1200)
     chk("jogador recebe o pedaço revelado ao vivo",ej(f"[...LIB.get('{mapa}')._lok].sort().join()")=='0,4',ej(f"[...LIB.get('{mapa}')._lok].join()"))
+    ej(f"(()=>{{LIB.get('{mapa}')._lc.k=.05;S.v={{x:0,y:0,z:.3}};draw()}})()");pj.wait_for_timeout(1200)
+    chk("de perto entram pedaços inteiros, e só os abertos",ej("[...LAD.NIT].filter(e=>e[1].b).map(e=>e[0].split('/').pop()).sort().join()") in('0','0,4'),ej("[...LAD.NIT.keys()].join()"))
     pj.screenshot(path="/tmp/open-rpg-shots/t64_jogador.png");pg.screenshot(path="/tmp/open-rpg-shots/t64_mestre.png")
     chk("sem erro no console do jogador",not [e for e in pj.errs if 'net::ERR' not in e],pj.errs)
     chk("sem erro no console do mestre",not [e for e in pg.errs if 'net::ERR' not in e],pg.errs)
