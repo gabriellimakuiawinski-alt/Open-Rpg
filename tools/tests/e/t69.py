@@ -72,7 +72,7 @@ with sync_playwright() as p:
         sh:T.poiDist(D.locais.find(l=>l.id==='shopping'))===i, vis:[...document.querySelectorAll('#detailViews [data-shot]')].filter(b=>b.style.display!=='none').length}}"""
     errs,g,_,st3=abre(b,'mestre',store,js=G)
     chk('mestre: "Descobrir todos" marca os locais do bairro',g['all'],g)
-    chk('mestre vê todos os atalhos',g['vis']==11,g)
+    chk('mestre vê todos os atalhos',g['vis']==15,g)
     if g['sh']:chk('local liberado entra na versão pública','shopping' in [l['id'] for l in st3['cidade_jogador']['dados']['locais']])
     # mapa antigo (sem a marcação): visitados viram descobertos, o resto some do jogador
     old=json.loads(json.dumps(store));d=old['cidade_mapa']['dados'];d.pop('locDescV10',None)
