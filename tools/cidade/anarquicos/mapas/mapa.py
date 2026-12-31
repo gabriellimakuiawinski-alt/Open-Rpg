@@ -116,7 +116,7 @@ def artes(niv,n,J,f,x0,z0,x1,z1):
     Y=-5.7 if niv=='sub' else .14
     for q,a in enumerate(J['artes']):
         if niv[0]=='f' and a['u']=='telhado':continue
-        g=J['geos'][a['g']];v=f(g['p']).reshape(-1,3).copy();nn=f(g['n']).reshape(-1,3);u=f(g['uv']).reshape(-1,2);F=f(g['ix'],'u4').reshape(-1,3);c=v[F].mean(1);d=(c[:,0]>x0-6)&(c[:,0]<x1+6)&(c[:,2]>z0-6)&(c[:,2]<z1+6)
+        g=J['geos'][a['g']];v=f(g['p']).reshape(-1,3).copy();nn=f(g['n']).reshape(-1,3);u=f(g['uv']).reshape(-1,2);F=f(g['ix'],'u4').reshape(-1,3);c=v[F].mean(1);lo=v[F].min(1);hi=v[F].max(1);d=(hi[:,0]>x0-1)&(lo[:,0]<x1+1)&(hi[:,2]>z0-1)&(lo[:,2]<z1+1)
         if niv!='patio':
             d&=c[:,1]<Y+2.6
             if niv[0]=='f':fb=PL.FAB[int(niv[1])];d&=(np.maximum(np.abs(c[:,0]-fb[0])-fb[2]/2,np.abs(c[:,2]-fb[1])-fb[3]/2)<-.9)
