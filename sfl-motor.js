@@ -200,9 +200,10 @@
     if (!s.marco && f.attrs.some(a => n0(a.v) > 4)) L.push('Na criação, nenhum atributo passa de 4.');
     if (f.attrs.some(a => n0(a.v) > 5)) L.push('Atributo máximo é 5.');
     const O = Dv.O, C = Dv.C, pc = (s.perClasse || []).filter(Boolean);
-    if (O && C) { const todas = [...O.pericias, ...pc];
+    if (O && C) { const livres = (s.livres || []).map(x => x.n), todas = [...O.pericias, ...pc, ...livres];
       if (pc.length < 2) L.push('Escolha 2 perícias da classe.');
-      else if (new Set(todas).size < 4) L.push('As 4 perícias treinadas não podem repetir: troque a da classe que repete a da origem.');
+      else if (new Set(todas).size < todas.length) L.push('As perícias treinadas não podem repetir: troque a da classe ou a livre que repete outra.');
+      if (Dv.livrePend) L.push('Escolha ' + Dv.livrePend + (Dv.livrePend > 1 ? ' perícias livres.' : ' perícia livre.'));
       if (pc.some(p => !C.pericias.includes(p))) L.push('Perícia de classe fora da lista da classe.') }
     if ((s.armas || []).length < Dv.armasMax) L.push('Treine ' + Dv.armasMax + ' arma' + (Dv.armasMax > 1 ? 's especiais' : ' especial') + ' (' + (s.armas || []).length + '/' + Dv.armasMax + ').');
     if (!s.linha) L.push('Escolha a classe de infectado.');

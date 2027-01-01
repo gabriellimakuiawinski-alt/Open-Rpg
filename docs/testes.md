@@ -71,4 +71,5 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - **Andares (30/12/2026)**: t91 (mesa: pacote, painel, escada, ponte, modos, trazer, escurecer), t93 (mapa da cidade: pinos, pacote, escolha do andar) e `m/perm27.sql`. `mkdb.sh` roda a etapa 47.
 - **Pátio (30/12/2026)**: t94 (pacote novo sobre o antigo, porta ↔ pátio, grade diferente, pedaços nítidos).
 - **Laço (30/12/2026)**: t89 (seleção, mover junto, zoom no meio, esconder, travar, agrupar, excluir, desfazer, jogador).
+- **Perícias do SFL (31/12/2026)**: t100 (perícia livre, Técnico com 2, marcos 3 e 7, expert só no 7, ficha antiga intacta, remover devolve, jogador de celular); regras em `u/sfl-motor.test.js`.
 - **Contorno (31/12/2026)**: t99 (linha na borda do desenho, giro, alças com o lado oposto parado, espelhar e desvirar, banco e jogador, imagem com fundo, token travado).

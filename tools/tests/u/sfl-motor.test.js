@@ -124,6 +124,34 @@ nova.attrs.forEach(a => a.v = { cor: 4, ref: 3, men: 2, pre: 1 }[a.id]); nova.sf
 chk('criação: perícia repetida (Tiro da origem e da classe)', M.criacao(nova).some(x => /não podem repetir/.test(x)));
 chk('Militar precisa de 2 armas especiais', M.criacao(nova).some(x => /2 armas especiais/.test(x)));
 
+/* ---- perícias: livre, marcos 3 e 7, expert no 7 (livro V1.3) ---- */
+const tr = (f, n) => f.skills.find(k => k.n == n).t;
+const pl = ficha({ classe: 'combatente', origem: 'militar', perClasse: ['Contundente', 'Cortante'] });
+chk('1 perícia livre pendente', R.derivar(pl).livresMax == 1 && R.derivar(pl).livrePend == 1 && M.criacao(pl).some(x => /1 perícia livre/.test(x)));
+chk('livre não repete origem nem classe', !R.poeLivre(pl, 'Tiro') && !R.poeLivre(pl, 'Cortante'));
+chk('livre treina +3', R.poeLivre(pl, 'Medicina') && tr(pl, 'Medicina') == 3 && R.derivar(pl).livrePend == 0 && !M.criacao(pl).some(x => /livre|repetir/.test(x)));
+chk('5 perícias treinadas', pl.skills.filter(k => k.t >= 3).length == 5);
+chk('segunda livre só no Técnico', !R.poeLivre(pl, 'Vontade'));
+const tc = ficha({ classe: 'tecnico', origem: 'militar', perClasse: ['Técnica', 'Medicina'] });
+chk('Técnico: 2 livres e 6 treinadas', R.derivar(tc).livresMax == 2 && R.poeLivre(tc, 'Vontade') && R.poeLivre(tc, 'Parkour') && !R.poeLivre(tc, 'Furtividade') && tc.skills.filter(k => k.t >= 3).length == 6);
+tc.sfl.classe = 'voz'; R.aplicar(tc);
+chk('trocar de classe tira a livre que sobra', tc.sfl.livres.length == 1 && tr(tc, 'Parkour') == 0 && tr(tc, 'Vontade') == 3);
+R.tiraLivre(pl, 0); chk('remover a livre devolve o treino', tr(pl, 'Medicina') == 0 && R.derivar(pl).livrePend == 1);
+chk('marco 3 só no marco 3', R.derivar(pl).perPend.length == 0 && !R.poePerMarco(pl, 3, 'Tiro'));
+pl.sfl.marco = 3; chk('marco 3: uma perícia pendente', String(R.derivar(pl).perPend) == '3' && R.derivar(pl).escPend == 1);
+chk('marco 3 sobe um nível sem gastar a escolha', R.poePerMarco(pl, 3, 'Tiro') && tr(pl, 'Tiro') == 6 && R.derivar(pl).escPend == 1 && !R.derivar(pl).perPend.length);
+R.tiraPerMarco(pl, 3); chk('remover devolve', tr(pl, 'Tiro') == 3);
+chk('marco 3 treina do zero', R.poePerMarco(pl, 3, 'Parkour') && tr(pl, 'Parkour') == 3);
+R.tiraPerMarco(pl, 3); pl.skills.find(k => k.n == 'Tiro').t = 6;
+chk('expert antes do marco 7 é recusado', R.tetoPer(pl) == 6 && !R.poePerMarco(pl, 3, 'Tiro'));
+pl.sfl.marco = 7; chk('marco 7: expert liberado, duas pendentes', String(R.derivar(pl).perPend) == '3,7' && R.poePerMarco(pl, 7, 'Tiro') && tr(pl, 'Tiro') == 9);
+chk('NPC não tem o limite de expert', R.tetoPer({ _npc: true, sfl: { marco: 0 } }) == 9);
+const velha = ficha({ perClasse: ['Contundente', 'Cortante'], marco: 4 }); delete velha.sfl.livres; delete velha.sfl.perMarco; velha.skills.find(k => k.n == 'Tiro').t = 9; velha.skills.find(k => k.n == 'Persuasão').t = 3;
+const antesV = JSON.stringify(velha.skills); R.aplicar(velha);
+chk('ficha antiga: nada muda sozinho', JSON.stringify(velha.skills) == antesV);
+chk('ficha antiga: livre já treinada à mão só registra', R.poeLivre(velha, 'Persuasão') && tr(velha, 'Persuasão') == 3); R.tiraLivre(velha, 0);
+chk('…e remover não tira o treino que já existia', tr(velha, 'Persuasão') == 3);
+
 /* ---- condições e 0 PV ---- */
 const fer = ficha(); fer.sfl.cond = M.condJunta([], { k: 'sangra', v: 1 }); fer.sfl.cond = M.condJunta(fer.sfl.cond, { k: 'sangra', v: 2 });
 chk('sangramento: vale o maior', fer.sfl.cond.length == 1 && fer.sfl.cond[0].v == 2);
