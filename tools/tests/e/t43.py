@@ -10,7 +10,7 @@ with sync_playwright() as p:
     chk("sistema da ficha = sfl",pg.evaluate("sisDe(curF())")=='sfl')
     chk("abas do SFL",pg.locator('#tabs button').all_inner_texts()==['Ficha','Combate','Perícias','Inventário','Habilidades','Notas'],pg.locator('#tabs button').all_inner_texts())
     chk("atributos COR/REF/MEN/PRE",pg.evaluate("curF().attrs.map(a=>a.id).join()")=='cor,ref,men,pre')
-    chk("15 perícias",pg.evaluate("curF().skills.length")==15)
+    chk("16 perícias",pg.evaluate("curF().skills.length")==16)
     chk("4 barras (Vida, Fôlego, Medo, Infecção)",pg.evaluate("curF().stats.map(s=>s.id).join()")=='pv,pe,medo,inf')
     # classe e origem
     pg.select_option('[data-p="sfl.classe"]','combatente');pg.wait_for_timeout(400)
