@@ -64,7 +64,7 @@ Livro do Jogador V1.2 (cap. 9, p. 30–33). Cada classe: 2 perícias treinadas �
   4. **Inabalável:** 1 vez por sessão, por uma cena, ignora os efeitos do Medo e ganha +2 de armadura.
 
 ### 4.2 Batedor (Reflexo)
-- Perícias (2 entre): Furtividade, Parkour, Percepção, Arremesso, Sobrevivência.
+- Perícias (2 entre): Furtividade, Parkour, Pilotagem, Percepção, Arremesso, Sobrevivência.
 - Bônus: +2 Fôlego.
 - Inicial **Primeiro a se mexer:** vantagem na iniciativa.
 
@@ -182,7 +182,7 @@ O que o personagem fazia antes (livro V1.2, tabela 9.1: 30 origens; as 12 últim
 | 12 | Pescador do Báltico (Estônia) | Sobrevivência, Atletismo | Vantagem para nadar e achar comida na água | Medo +1 em espaços apertados |
 | 13 | Mineiro de Kola | Atletismo, Técnica | Aguenta escuridão e espaços apertados sem desvantagem | Medo +1 ao ouvir sons vindos de baixo da terra |
 | 14 | Radioamador | Técnica, Percepção | Vantagem para captar e entender transmissões | Desvantagem em Persuasão com estranhos |
-| 15 | Motorista ou piloto | Parkour, Técnica | Conhece rotas e veículos | Medo +1 sem rota de fuga |
+| 15 | Motorista ou piloto | Pilotagem, Técnica | Conhece rotas e veículos | Medo +1 sem rota de fuga |
 | 16 | Cozinheiro ou comerciante | Persuasão, Sobrevivência | Estica Suprimentos de comida: 1 vez por sessão | Desvantagem em Intimidação |
 | 17 | Bombeiro ou resgatista | Atletismo, Medicina | Carrega um aliado ferido sem desvantagem | Medo +1 ao deixar alguém sem resgate |
 | 18 | Jornalista | Investigação, Persuasão | Acha fontes e pistas com facilidade | Desvantagem em Furtividade, porque chama atenção |

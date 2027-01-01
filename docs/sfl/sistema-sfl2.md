@@ -39,7 +39,7 @@ Classes, trilhas e origens estão em `classes-sfl2.md` (v0.1). Melhoria de base 
 
 ## 4. Perícias
 - Níveis de treino: leigo +0, treinado +3, veterano +6, expert +9.
-- Lista (15): Atletismo, Furtividade, Parkour, Percepção, Investigação, Técnica (energia, rádio, mecânica), Medicina, Sobrevivência, Persuasão, Intimidação, Vontade e as 4 perícias de combate: **Contundente**, **Cortante**, **Arremesso** e **Tiro** (armas de fogo simples).
+- Lista (16, com Pilotagem desde o livro V1.3): Atletismo, Furtividade, Parkour, Pilotagem (Reflexo), Percepção, Investigação, Técnica (energia, rádio, mecânica), Medicina, Sobrevivência, Persuasão, Intimidação, Vontade e as 4 perícias de combate: **Contundente**, **Cortante**, **Arremesso** e **Tiro** (armas de fogo simples).
 - Armas especiais (arco, besta e armas de fogo complexas) não são perícias da lista: cada uma tem o seu treino próprio (seção 8).
 - [CONFIRMADO] (31/12/2026) Cada protagonista começa com 5 perícias treinadas: **2 da origem**, **2 da classe** e **1 livre** (qualquer uma ainda não treinada). O **Técnico tem 2 livres** (6 no total). Ver `classes-sfl2.md`. Se uma perícia se repetir, escolhe outra.
 

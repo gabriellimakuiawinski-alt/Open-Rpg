@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (typeof sb === 'undefined' || !window.SIS || !SIS.sfl || !SIS.sflm) return;
-  const R = SIS.sfl, M = SIS.sflm, n0 = SIS.n0;
+  const R = SIS.sfl, M = SIS.sflm, BS = SIS.sflb, n0 = SIS.n0;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sinal = v => (v >= 0 ? '+' : '') + v;
   const ativo = () => typeof SISM !== 'undefined' && SISM === 'sfl' && typeof MESA !== 'undefined' && MESA && MESA.campanha_id;
@@ -282,25 +282,19 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     publica(`<b>Rodada ${T().rodada}.</b> ${msg.join(' · ') || 'Sem efeitos contínuos.'}`); ui(); painel();
   }
 
-  async function consumoDia(){
-    if(!ehMestre())return;
-    const Tt=T(), msg=[];
-    const r=await sb.from('personagens').select('id,user_id,nome,npc,privada,dados').eq('campanha_id',CAMP.id);
-    if(r.error){aviso('Não consegui consultar as fichas: '+esc(r.error.message));return}
-    for(const p of r.data||[]){
-      if(p.npc || !p.dados || !p.dados.sfl)continue;
-      const f=ficha(p.id,p.dados), x=M.sobrevivenciaDia(f,Tt); if(!x)continue;
-      const q=await sb.rpc('sfl_ajustar',{p_ficha:p.id,p_efeitos:x.ef});
-      if(q.error)msg.push(esc(p.nome)+': '+esc(q.error.message));else{msg.push(esc(p.nome)+': '+esc(x.txt.join(', ')));await fresca(p.id)}
-    }
-    publica('<b>Suprimentos do dia '+Tt.dia+'</b>: '+(msg.join(' · ')||'Já processados.'));
-    avisa(); ui();
+  /* o dia fecha pelas regras do cap. 15 (sfl-base.js), as mesmas da página da base */
+  async function depoisDoDia(fichas){
+    for(const p of PERS.values())if(!p.npc&&p.dados&&p.dados.sfl)await fresca(p.id);
+    publica('<b>Suprimentos do dia '+T().dia+'</b>: '+(fichas.map(esc).join(' · ')||'Já processados.')); avisa(); painel(); ui();
   }
-  async function avancaDia(){
+  async function consumoDia(){
+    if(!ehMestre())return; await carregaCamp();
+    const c=CAMP.config&&CAMP.config.sfl?CAMP.config:{sfl:{}}; await depoisDoDia(await BS.consumo(sb,CAMP.id,c,!!c.sfl.faltouComida));
+  }
+  async function avancaDia(hora){
     if(!ehMestre())return;
-    const antes=T().dia;
-    await mudaCamp(c=>{c.dia=Math.max(1,n0(c.dia)||1)+1; c.base=M.baseAjustada(c.base||{energia:3,comida:3,uv:3,moral:3}); if(c.base.comida===0)c.base.moral=Math.max(0,n0(c.base.moral)-1)},'Novo dia. Processando comida e água.');
-    if(T().dia===antes+1)await consumoDia();
+    const r=await BS.avancaDia(sb,CAMP.id,hora); CAMP.config=r.config;
+    publica('<b>Dia '+r.dia+'.</b> Base: '+esc(r.base.txt.join('; '))+'.'); await depoisDoDia(r.fichas);
   }
   /* ---------- mestre: criar infectado (perfil sugerido, editável) ---------- */
   async function criaInfectado(tipo, nome, img) {
@@ -341,14 +335,15 @@ ${M.hpAprovada(f) ? `<div class="q" style="align-items:center"><span class="m" s
     if (te.length) h.push('<h5>Testes pedidos</h5>' + te.map(a => `<div class="q" style="align-items:center"><span class="m" style="flex:1">${esc(nomeFicha(a.alvo))}: ${esc((a.dados || {}).pericia)}${(a.dados || {}).dt ? ' (DT ' + a.dados.dt + ')' : DTS[a.id] && ehMestre() ? ' (DT escondida ' + DTS[a.id] + ')' : ''}</span>${meu(PERS.get(a.alvo)) || ehMestre() ? `<button data-sfl-te="${a.id}" style="width:auto">Rolar</button>` : ''}</div>`).join(''));
     const minhas = A.filter(a => a.autor == ME.id && (a.tipo == 'ataque' || a.tipo == 'poder'));
     if (minhas.length) h.push('<h5>Esperando reação</h5>' + minhas.map(a => `<div class="q" style="align-items:center"><span class="m" style="flex:1">${esc((a.dados || {}).nome)} → ${esc((a.dados || {}).alvoNome)}</span><button data-sfl-cancel="${a.id}" style="width:auto">Cancelar</button></div>`).join(''));
+    h.push(`<div class="q" style="align-items:center"><span class="m" style="flex:1">${ehMestre() ? 'Estoque, obras e veículos do grupo' : 'Como está a base do grupo'}</span><a href="base.html?camp=${encodeURIComponent(MESA.campanha_id)}" target="_blank" rel="noopener" style="color:inherit">Abrir a base</a></div>`);
     if (ehMestre()) {
-      const B = Tt.base, rep = Object.entries(Tt.rep), toks = S.tok.filter(t => t.pj && PERS.get(t.pj)), imgs = [...LIB.values()].filter(x => x.k == 'chr');
+      const BC = BS.normaliza(((CAMP.config || {}).sfl || {}).base), B = BC, rep = Object.entries(Tt.rep), toks = S.tok.filter(t => t.pj && PERS.get(t.pj)), imgs = [...LIB.values()].filter(x => x.k == 'chr');
       const perd = [...PERS.values()].filter(p => p.dados && p.dados.sfl && n0(((p.dados.stats || []).find(x => x.id == 'inf') || {}).cur) >= 10 && !p.dados.sfl.perdido);
       h.push(`<h5>Mestre</h5><div class="q" style="flex-wrap:wrap"><button data-sfl-m="cena" style="width:auto">Nova cena</button><button data-sfl-m="sessao" style="width:auto">Nova sessão</button><button data-sfl-m="rodada" style="width:auto">Próxima rodada</button></div>
 <div class="q" style="align-items:center"><span class="m" style="flex:1">Alerta ${Tt.alerta}</span><button data-sfl-m="al-" style="width:auto">−</button><button data-sfl-m="al+" style="width:auto">＋</button><button data-sfl-m="al0" style="width:auto">Zerar</button></div>
 <div class="q" style="align-items:center"><span class="m" style="flex:1">Dia ${Tt.dia}, ${String(Tt.hora).padStart(2, '0')}h</span><button data-sfl-m="h+" style="width:auto">+1 hora</button><button data-sfl-m="d+" style="width:auto">+1 dia</button><button data-sfl-m="consumo" style="width:auto">Conferir suprimentos do dia</button></div>
 <div class="q" style="flex-wrap:wrap"><button data-sfl-m="fechado" class="${Tt.fechado ? 'on' : ''}" style="width:auto">Lugar fechado</button><button data-sfl-m="escuro" class="${Tt.escuro ? 'on' : ''}" style="width:auto">Escuro</button><button data-sfl-m="uv" class="${Tt.uv ? 'on' : ''}" style="width:auto">Luz UV geral</button><button data-sfl-m="zonauv" style="width:auto">Zona UV no token selecionado</button><button data-sfl-m="limpauv" style="width:auto">Remover zona UV</button></div>
-<div class="m">Base: ${['energia', 'comida', 'uv', 'moral'].map(k => `${{ energia: 'Energia', comida: 'Comida', uv: 'Luz UV', moral: 'Moral' }[k]} <button data-sfl-b="${k}" data-d="-1" style="width:auto;padding:0 6px">−</button><b>${B[k]}</b><button data-sfl-b="${k}" data-d="1" style="width:auto;padding:0 6px">＋</button>`).join(' ')}${B.energia == 0 ? ' · Energia 0: a UV da base apaga' : ''}${B.comida == 0 ? ' · Comida 0: a Moral cai' : ''}</div>
+<div class="m">Base: ${['energia', 'comida', 'uv', 'moral'].map(k => `${{ energia: 'Energia', comida: 'Comida', uv: 'Luz UV', moral: 'Moral' }[k]} ${(k == 'energia' && BS.energiaAuto(B)) || (k == 'uv' && BS.uvAuto(B)) ? `<b>${B[k]}</b>` : `<button data-sfl-b="${k}" data-d="-1" style="width:auto;padding:0 6px">−</button><b>${B[k]}</b><button data-sfl-b="${k}" data-d="1" style="width:auto;padding:0 6px">＋</button>`}`).join(' ')}${B.energia == 0 ? ' · Energia 0: a UV da base apaga' : ''}${B.comida == 0 ? ' · Comida 0: a Moral cai' : ''}<br>Materiais ${B.mat} · Combustível ${B.comb} · € ${B.tes}</div>
 <div class="m">Reputação: ${rep.map(([k, v]) => `${esc(k)} <button data-sfl-rep="${esc(k)}" data-d="-1" style="width:auto;padding:0 6px">−</button><b>${sinal(n0(v))}</b><button data-sfl-rep="${esc(k)}" data-d="1" style="width:auto;padding:0 6px">＋</button>`).join(' · ') || 'nenhuma'} <button data-sfl-m="rep+" style="width:auto">＋ Facção</button></div>
 <h5>Pedir teste</h5><div class="q" style="flex-wrap:wrap"><select data-sfl-tp style="flex:1;min-width:0">${R.PERICIAS.map(x => `<option ${x[0] == FORM.tp ? 'selected' : ''}>${esc(x[0])}</option>`).join('')}</select><input type="number" data-sfl-tdt value="${FORM.tdt}" min="0" max="40" style="width:60px"><label class="m"><input type="checkbox" data-sfl-toc ${FORM.toc ? 'checked' : ''}> DT escondida</label></div>
 <div class="m">${[...new Map(toks.map(t => [t.pj, t])).values()].map(t => `<label><input type="checkbox" data-sfl-tf="${t.pj}" ${FORM.tf.has(t.pj) ? 'checked' : ''}> ${esc(t.n)}</label>`).join(' ') || 'Ligue tokens a fichas para pedir testes.'}</div><button data-sfl-m="teste" style="width:auto">Pedir (2 ou mais = teste em grupo)</button>
@@ -393,14 +388,14 @@ ${perd.map(p => `<div class="q" style="align-items:center"><span class="m" style
       if (d.sflTe) { const a = ACOES.find(x => x.id == d.sflTe); if (a) await rolarTeste(a); return }
       if (d.sflCancel) { const r = await sb.rpc('sfl_cancelar', { p_acao: d.sflCancel }); if (r.error) aviso(esc(r.error.message)); avisa(); await carregaAcoes(); return }
       if (d.sflFim) { await desfecho(d.f, d.sflFim); return }
-      if (d.sflB) { const k = d.sflB, v = +d.d; await mudaCamp(c => { c.base = c.base || {}; c.base[k] = Math.max(0, Math.min(5, (c.base[k] === undefined ? 3 : n0(c.base[k])) + v)); c.base=M.baseAjustada(c.base) }, null); return }
+      if (d.sflB) { const k = d.sflB, v = +d.d; await mudaCamp(c => { c.base = BS.normaliza(c.base); c.base[k] = Math.max(0, Math.min(5, c.base[k] + v)); BS.energiaUv(c.base) }, null); return }
       if (d.sflRep) { const k = d.sflRep, v = +d.d; await mudaCamp(c => { c.rep = c.rep || {}; c.rep[k] = Math.max(-3, Math.min(3, n0(c.rep[k]) + v)) }, `Reputação com ${esc(k)}: ${sinal(Math.max(-3, Math.min(3, n0(T().rep[k]) + v)))}.`); return }
       if (d.sflM) { const k = d.sflM;
         if (k == 'cena') return mudaCamp(c => { c.cena = n0(c.cena) + 1; c.rodada = 0; c.alerta = 0 }, '<b>Nova cena.</b> Usos de "uma vez por cena" voltam; Alerta 0.');
         if (k == 'sessao') return mudaCamp(c => { c.sessao = n0(c.sessao) + 1; c.cena = n0(c.cena) + 1; c.rodada = 0 }, '<b>Nova sessão.</b> Usos de "uma vez por sessão" voltam.');
         if (k == 'rodada') return proximaRodada();
         if (k == 'al+' || k == 'al-' || k == 'al0') return mudaCamp(c => { c.alerta = k == 'al0' ? 0 : Math.max(0, Math.min(5, n0(c.alerta) + (k == 'al+' ? 1 : -1))) }, null);
-        if (k == 'h+') return mudaCamp(c => { const h = (c.hora === undefined ? 8 : n0(c.hora)) + 1; c.hora = h % 24; if (h >= 24) c.dia = Math.max(1, n0(c.dia) || 1) + 1 }, null);
+        if (k == 'h+') { if (T().hora >= 23) return avancaDia(0); return mudaCamp(c => { c.hora = Math.min(23, (c.hora === undefined ? 8 : n0(c.hora)) + 1) }, null) }
         if (k == 'd+') return avancaDia(); if(k==='consumo')return consumoDia();
         if(k==='zonauv'){if(!t){aviso('Selecione o token no centro da zona.');return}const raio=Number(prompt('Raio em quadrados:', '4'));if(!Number.isFinite(raio)||raio<=0||raio>100)return;return mudaCamp(c=>c.zonaUV={cena:S.cur,x:Number(t.x),y:Number(t.y),r:raio*S.gs},'Zona UV definida no mapa.')}
         if(k==='limpauv')return mudaCamp(c=>delete c.zonaUV,'Zona UV removida.');

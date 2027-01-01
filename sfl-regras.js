@@ -8,7 +8,7 @@
   S.SISTEMAS.sfl = { n: 'Search For Light', d: 'Ficha automática: atributo dá os dados, perícia soma o treino, Vida, Fôlego, Medo e Infecção.', soCampanha: true };
 
   const ATR = [['cor', 'Corpo', 'COR'], ['ref', 'Reflexo', 'REF'], ['men', 'Mente', 'MEN'], ['pre', 'Presença', 'PRE']];
-  const PERICIAS = [['Atletismo', 'cor'], ['Furtividade', 'ref'], ['Parkour', 'ref'], ['Percepção', 'men'], ['Investigação', 'men'], ['Técnica', 'men'], ['Medicina', 'men'], ['Sobrevivência', 'men'],
+  const PERICIAS = [['Atletismo', 'cor'], ['Furtividade', 'ref'], ['Parkour', 'ref'], ['Pilotagem', 'ref'], ['Percepção', 'men'], ['Investigação', 'men'], ['Técnica', 'men'], ['Medicina', 'men'], ['Sobrevivência', 'men'],
     ['Persuasão', 'pre'], ['Intimidação', 'pre'], ['Vontade', 'pre'], ['Contundente', 'cor'], ['Cortante', 'cor'], ['Arremesso', 'ref'], ['Tiro', 'ref']];
   const TREINO = [[0, 'Leigo'], [3, 'Treinado +3'], [6, 'Veterano +6'], [9, 'Expert +9']];
   const FAIXAS = [[0, 'Controlado', 'sem efeitos'], [3, 'Inquieto', 'sintomas leves; poderes +2 no teste'], [6, 'Instável', 'role o dado de descontrole'], [9, 'Limiar', '9: descontrole d6. 10: transformação, com janela de intervenção']];
@@ -47,6 +47,13 @@
       if (f.attrs.length && !f.altSis) f.altSis = { attrs: f.attrs, skills: f.skills, stats: f.stats };
       f.attrs = ATR.map(([id, n]) => ({ id, n, v: 1 }));
     } else f.attrs = ATR.map(([id, n]) => f.attrs.find(a => a.id == id) || { id, n, v: 1 });
+    /* fichas de antes da Pilotagem (livro V1.3): entra só a perícia nova, o resto fica como está.
+       O Motorista ou piloto troca o Parkour da origem por Pilotagem, se não o escolheu de outro jeito. */
+    if (Array.isArray(f.skills) && !f.skills.some(k => k.n == 'Pilotagem') && PERICIAS.every(([n]) => n == 'Pilotagem' || f.skills.some(k => k.n == n))) {
+      const i = f.skills.findIndex(k => k.n == 'Parkour'), pk = f.skills[i];
+      f.skills.splice(i + 1, 0, { id: S.uid(), n: 'Pilotagem', a: 'ref', t: 0, o: 0 });
+      if (s.origem == 'motorista-ou-piloto' && n0(pk.t) == 3 && !jaTreinada(f, 'Parkour')) pk.t = 0;
+    }
     if (!Array.isArray(f.skills) || !PERICIAS.every(([n]) => f.skills.some(k => k.n == n))) f.skills = PERICIAS.map(([n, a]) => ({ id: S.uid(), n, a, t: 0, o: 0 }));
     const antes = Array.isArray(f.stats) ? f.stats : [];
     const mk = (id, n, c, ex) => antes.find(x => x.id == id) || Object.assign({ id, n, cur: 0, max: 0, c }, ex || {});

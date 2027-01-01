@@ -146,3 +146,6 @@ Requer etapas 3 e 22. Aplicar `schema_etapa40_documentos.sql` no SQL Editor do S
 
 ## Etapa 48 — anotações do mestre (31/12/2026)
 `schema_etapa48_anotacoes.sql` (compacto: `_celular.sql`; desfazer: `_desfazer.sql`, que APAGA as anotações). Tabela `mesa_anotacoes` (mesa_id, `token_id` **ou** `cena_id`+`x,y,w,h` em pixels do mapa, titulo, texto até 40 mil bytes). RLS: só `eh_mestre` (nem o admin). Uma por token (`unique (mesa_id, token_id)`). `token_id` não tem chave estrangeira de propósito (desfazer devolve o token com o mesmo id); o gatilho `mesa_anotacoes_travas` confere que cena e token são da mesma mesa. `limite_tamanho`, `limite_ritmo('600')` e tempo real ligados. **Rodar antes de publicar o site**: o canal da mesa do mestre assina a tabela. Requer etapas 22 e 47. Teste `m/perm28.sql`.
+
+## Etapa 49 (01/01/2027): veículos do SFL
+`schema_etapa49_sfl_veiculos.sql` cria só a função `sfl_veiculo(campanha, veículo, efeito)`: quem tem ficha de jogador na campanha muda Integridade, tanque, estágio da perseguição e volante de um veículo em `campanhas.config.sfl.veiculos`, com limites. Nunca toca na base. Re-executável, com `_desfazer`.

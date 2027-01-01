@@ -13,6 +13,7 @@
   const TABS = [['g', 'Ficha'], ['c', 'Combate'], ['p', 'Perícias'], ['i', 'Inventário'], ['h', 'Habilidades'], ['n', 'Notas']];
   const sel = (p, opts, v, ex = '') => `<select data-p="${p}" ${ex}>${opts.map(([k, l]) => `<option value="${esc(k)}" ${String(k) == String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   let VD = 0;   // vantagem (+1 dado) ou desvantagem (-1) para as próximas rolagens
+  const BS = SIS.sflb;
   const T_ = f => M.relogio(campDe(f));                    // cena, sessão, dia e rodada da campanha
   let OPC = {}, LAST = null, DTP = '';                       // opções do próximo ataque, último golpe (para o dano), DT das perícias
   const PRIV = new Map();                                    // segredo e última lembrança (tabela sfl_privado: só dono e mestre)
@@ -159,7 +160,7 @@ ${it.quebrada ? `<button class="mini" data-act="sfl-conserta" data-i="${i}" type
 <button class="btn-res" data-act="sfl-blq" type="button"><b>Bloqueio</b><small>${blq.dados}d20 ${sinal(blq.bonus)} · ${esc(M.bloqueio(f).rot)}</small></button>
 <button class="btn-res" data-act="sfl-ctr" type="button"><b>Contra-ataque</b><small>${RE.some(r => r.k == 'contra') ? 'com a arma pronta' : 'precisa de arma corpo a corpo pronta'}</small></button></div>
 <p class="m" style="font-size:12px;margin:8px 0 0">Não existe Defesa fixa: quem é atacado rola a reação (uma por rodada). Bloqueio e contra-ataque só contra corpo a corpo. Armadura vestida reduz <b>${D.armadura}</b> de dano${D.armaduraNome ? ' (' + esc(D.armaduraNome) + (D.armaduraTiro ? ', ' + D.armaduraTiro + ' contra tiro' : '') + ')' : ''}. Na mesa, o ataque vai direto para o alvo e ele escolhe a reação.</p></section>
-<section class="card"><h2>Ataques</h2><div class="itr"><span class="m">Próximo ataque:</span>${op('mira', 'Mirando')}${op('furtivo', 'Furtivo')}${op('correu', 'Depois de correr')}${op('rajada', 'Rajada')}${R.tem(f, 'Pancada pesada') ? op('pancada', 'Pancada pesada') : ''}</div>
+<section class="card"><h2>Ataques</h2><div class="itr" style="flex-wrap:wrap"><span class="m">Próximo ataque:</span>${op('mira', 'Mirando')}${op('furtivo', 'Furtivo')}${op('correu', 'Depois de correr')}${op('rajada', 'Rajada')}${R.tem(f, 'Pancada pesada') ? op('pancada', 'Pancada pesada') : ''}</div>
 ${linhaArma(f, R.PUNHOS(f), -1)}${armas.map(([it, i]) => linhaArma(f, it, i)).join('')}
 ${temRec ? `<button class="add" data-act="sfl-recup" type="button">Recuperar depois da luta (${s.recuperar.map(x => x.q + ' ' + esc(x.n)).join(', ')})</button>` : ''}
 <p class="m" style="font-size:12px;margin:8px 0 0">Crítico é tirar um número alto no dado que ficou; o ataque ainda precisa vencer a reação. No crítico que acerta, os dados de dano multiplicam e o efeito acontece. Arma corpo a corpo quebra com <b>1 em qualquer dado</b> num ataque que falhou. Cada tiro gasta 1 bala; rajada gasta 2. Recarregar: ação (lenta: ação e movimento; arco: livre; besta: a ação).</p></section>
@@ -170,6 +171,7 @@ ${vCond(f)}
 <div class="itr">${est ? `<span class="m">Perseguição:</span><button class="mini" data-act="sfl-pers" data-d="-1" type="button">−</button><b>${est}</b><button class="mini" data-act="sfl-pers" data-d="1" type="button">＋</button>${est == 6 ? '<button class="mini" data-act="sfl-pers" data-d="contato" type="button">Rompeu o contato</button>' : ''}<button class="mini" data-act="sfl-pers" data-d="0" type="button">Terminar</button>` : `<button class="mini" data-act="sfl-pers" data-d="ini" type="button">Começar perseguição</button>`}</div>
 <button class="add" data-act="sfl-pk" type="button">Teste de Parkour</button>
 <p class="m" style="font-size:12px;margin:8px 0 0">Parkour livre (sem perigo) não pede teste nem Fôlego. No parkour de risco a ficha rola Reflexo + Parkour e gasta o Fôlego do movimento. Em perseguição, superar um obstáculo que atrapalhe o perseguidor dá +1 estágio; qualquer obstáculo relevante superado dá +1 de Impulso (no máximo 1 por rodada). Falha importante ou queda zera o Impulso e tira 1 estágio. No estágio 6 você só escapa quando rompe o contato.</p></section>
+${vVolante(f)}
 <section class="card"><h2>Descanso e cena</h2><div class="g2b"><button class="add" data-act="sfl-desc" data-t="curto" type="button">Descanso curto (10 min)</button><button class="add" data-act="sfl-desc" data-t="longo" type="button">Descanso longo (noite)</button></div>
 <button class="add" data-act="sfl-fimcena" type="button">Fim de cena (fraquezas da classe de infectado)</button>
 <p class="m" style="font-size:12px;margin:6px 0 0">Curto: recupera todo o Fôlego e passa a enxaqueca. Longo em lugar seguro: 1d6 + Corpo de Vida, Medo −2 e Infecção −1${n0(s.adren) ? ', e tira o −' + s.adren + ' de Fôlego da adrenalina' : ''}.${s.origem == 'morador-de-rua' ? ' Morador de rua: lugar improvisado conta como seguro para o Medo (não para a Infecção).' : ''}</p></section>`;
@@ -454,16 +456,78 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
           (b2, f2) => { f2(); if (b2.dataset.k == 'fol') { gasta(f, 'pe', 1); toast('Falha por pouco: −1 Fôlego a mais.') } else { if (s.pers) { s.pers = Math.max(1, s.pers - 1); calc(f); touch(f); render() } toast('Falha por pouco: perdeu tempo.') } });
       });
   }
+  /* ---------- volante (livro V1.3, cap. 14). O veículo é da campanha: o mestre cria em base.html ---------- */
+  let VSEL = '';
+  function vVolante(f) {
+    const c = campDe(f); if (!c) return '<section class="card"><h2>Pilotagem e veículos</h2><p class="m">Ponha a ficha numa campanha para usar os veículos do grupo. O teste de Pilotagem está na aba Perícias.</p></section>';
+    const L = BS.veiculos(c), meuV = L.find(v => v.cond == f.id), v = L.find(x => x.id == VSEL) || meuV || L[0], at = (k, t, x) => `<button class="mini" data-act="sfl-vol" data-k="${k}" ${v ? `data-v="${esc(v.id)}"` : ''} type="button" ${x || ''}>${t}</button>`;
+    if (!v) return `<section class="card"><h2>Pilotagem e veículos</h2><p class="m">O grupo ainda não tem veículo. Quando achar um, o mestre cria na <a href="base.html?camp=${encodeURIComponent(c.id)}">página da base</a>.</p>${at('ler', 'Atualizar')}</section>`;
+    const t = BS.tipoV(v.tipo), dir = v.cond == f.id, par = BS.parado(v), outro = v.cond && !dir;
+    return `<section class="card"><h2>Pilotagem e veículos</h2>${L.length > 1 ? `<div class="itr" style="flex-wrap:wrap;row-gap:8px;margin-top:8px">${L.map(x => `<button class="mini ${x.id == v.id ? 'on' : ''}" data-act="sfl-vol" data-k="sel" data-v="${esc(x.id)}" type="button">${esc(x.n)}</button>`).join('')}</div>` : ''}
+<div class="selos"><div class="selo larga"><b>${esc(v.n)}</b><small>${esc(t.n)}</small></div><div class="selo larga"><b>${v.int}/${v.intMax}</b><small>Integridade</small></div><div class="selo"><b>${v.tq}/${v.tqMax}</b><small>Tanque</small></div><div class="selo"><b>${v.vel}</b><small>Velocidade</small></div>${v.est ? `<div class="selo larga"><b>${v.est} · ${esc(R.ESTAGIOS[v.est])}</b><small>Perseguição</small></div>` : ''}</div>
+<p class="m" style="font-size:13px;margin:8px 0">${esc(t.d)}${v.av ? ' Avarias: ' + esc(v.av) + '.' : ''} ${par ? '<b>' + par + '</b>' : dir ? '<b>Você está no volante.</b>' : outro ? 'No volante: <b>' + esc(v.condN || 'outra pessoa') + '</b>.' : 'Ninguém no volante.'}</p>
+${dir ? `<button class="add" data-act="sfl-vol" data-k="manobra" data-v="${esc(v.id)}" type="button" ${par ? 'disabled' : ''}>Teste de Pilotagem (${R.atr(f, 'ref')}d20 ${sinal(R.treinoDe(f, 'Pilotagem'))})</button>` : ''}
+${dir && v.est ? `<div class="itr" style="flex-wrap:wrap;row-gap:8px;margin-top:8px"><span class="m">Perseguição:</span>${at('est-', '−')}<b>${v.est}</b>${at('est+', '＋')}${at('est0', v.est == 6 ? 'Rompeu o contato' : 'Terminar')}</div>` : ''}
+<div class="itr" style="flex-wrap:wrap;row-gap:8px;margin-top:8px">${dir ? at('larga', 'Sair do volante') : at('pega', 'Assumir o volante', outro && !mestre(f) ? 'disabled' : '')}${dir && !v.est ? at('ini', 'Começar perseguição') : ''}${dir ? at('gasta', 'Gastar 1 de combustível', v.tq < 1 ? 'disabled' : '') : ''}${at('galao', 'Pôr 1 galão', v.tq >= v.tqMax ? 'disabled' : '')}${at('conserta', 'Consertar', v.int >= v.intMax ? 'disabled' : '')}${at('ler', 'Atualizar')}</div>
+<p class="m" style="font-size:12px;margin:8px 0 0">Dirigir sem perigo não pede teste. Manobra de risco gasta a ação do piloto e o movimento; passageiros agem normalmente, com desvantagem para atirar. Gaste 1 de combustível por travessia longa ou cena de perseguição. Consertar: 1 hora, 2 Peças, 1 Sucata e Técnica DT 15. <a href="base.html?camp=${encodeURIComponent(c.id)}">Ver a base e os veículos</a></p></section>`;
+  }
+  async function lerCamp(f) { const r = await db.from('campanhas').select('config').eq('id', f._camp).maybeSingle(), c = campDe(f); if (r.data && c) c.config = r.data.config || {} }
+  async function mexeV(f, id, ef) {
+    const r = await db.rpc('sfl_veiculo', { p_camp: f._camp, p_veic: id, p_ef: ef }); if (r.error) { toast('Não consegui mudar o veículo: ' + esc(r.error.message)); await lerCamp(f); render(); return null }
+    const L = (((campDe(f) || {}).config || {}).sfl || {}).veiculos || [], i = L.findIndex(x => x.id == id), nv = typeof r.data == 'string' ? JSON.parse(r.data) : r.data; if (i >= 0) L[i] = nv; return BS.veiculo(nv);
+  }
+  async function volante(f, k, id) {
+    if (k == 'sel') { VSEL = id; render(); return }
+    if (k == 'ler') { await lerCamp(f); render(); return }
+    await lerCamp(f); const v = BS.veiculos(campDe(f)).find(x => x.id == id); if (!v) { render(); toast('Esse veículo não existe mais.'); return } VSEL = id;
+    const mx = async (ef, t) => { const n = await mexeV(f, id, ef); if (n) { render(); if (t) toast(t) } return n };
+    if (k == 'pega') return mx({ cond: f.id }, `${esc(v.n)}: você está no volante.`);
+    if (k == 'larga') return mx({ cond: '' }, 'Você saiu do volante.');
+    if (k == 'ini') return mx({ est: 3 }, 'Perseguição: começa em Perto (3).');
+    if (k == 'est0') return mx({ est: 0 }, 'A perseguição terminou. Lembre de gastar 1 de combustível pela cena.');
+    if (k == 'est+' || k == 'est-') return mx({ est: Math.max(1, Math.min(6, v.est + (k == 'est+' ? 1 : -1))) });
+    if (k == 'gasta') return mx({ tq: -1 }, 'Combustível −1.');
+    if (k == 'galao') { const mat = { 'Combustível (galão pequeno)': 1 }; if (R.faltaMat(f, mat).length) { toast('Você não tem um galão de combustível no inventário.'); return }
+      if (await mexeV(f, id, { tq: 1 })) { R.gastaMat(f, mat); calc(f); touch(f); render(); toast('Tanque +1: gastou 1 galão.') } return }
+    if (k == 'conserta') { const mat = { 'Peças': 2, 'Sucata': 1 }, falta = R.faltaMat(f, mat); if (falta.length) { toast('Faltam ' + esc(falta.join(', ')) + '. O conserto pede 2 Peças e 1 Sucata.'); return }
+      const c = cDT(f, 'Técnica'), r = rola(f, 'Técnica (consertar ' + v.n + ')', c.at, c.b, 0, 'DT 15'), g = BS.bonusReparo(campDe(f));
+      if (r.total < 15) { R.gastaMat(f, mat, 0.5); calc(f); touch(f); render(); toast(`Técnica ${r.total}: não conseguiu (DT 15) e perdeu metade dos materiais.`); return }
+      const q = M.rolar('1d6').soma + g; if (await mexeV(f, id, { int: q })) { R.gastaMat(f, mat); calc(f); touch(f); render(); toast(`Técnica ${r.total}: <b>+${q} de Integridade</b>${g ? ' (garagem +2)' : ''}. Levou 1 hora.`) } return }
+    if (k == 'manobra') pilotar(f, v);
+  }
+  function pilotar(f, v) {
+    const s_ = (id, L) => `<select id="${id}">${L.map(([a, b]) => `<option value="${a}">${esc(b)}</option>`).join('')}</select>`;
+    const o = janela('Teste de Pilotagem', `<p class="m" style="margin:0">${esc(v.n)}: Reflexo ${R.atr(f, 'ref')}d20, Pilotagem ${sinal(R.treinoDe(f, 'Pilotagem'))}${v.est ? '. Perseguição no estágio ' + v.est : ''}.</p>
+<div class="itr" style="flex-wrap:wrap;row-gap:8px;margin-top:8px"><label class="sm">Lugar ${s_('vter', BS.TERRENOS)}</label><label class="sm"><input type="checkbox" id="vaj"> Um passageiro ajudou (vantagem)</label></div>
+${v.est ? `<div class="itr" style="flex-wrap:wrap;row-gap:8px;margin-top:8px"><label class="sm">Você ${s_('vpap', [['f', 'foge'], ['p', 'persegue']])}</label><label class="sm">Resultado do rival <input type="number" id="vriv" style="width:70px" placeholder="—"></label><label class="sm">DT do rival <input type="number" id="vrdt" style="width:70px" placeholder="—"></label></div><p class="m" style="font-size:12px;margin:0">O mestre diz o resultado do rival. Deixe em branco para acertar a distância depois.</p>` : ''}
+<div class="itr" style="flex-wrap:wrap;row-gap:8px;margin-top:8px"><label class="sm">Outra DT <input type="number" id="vdt" value="15" min="0" max="40" style="width:70px"></label></div>`,
+      (v.est ? botao('livre', 'Trecho livre', 'sem obstáculo: compara os resultados; o veículo mais rápido tem vantagem', false) : '') + botao('x', 'Usar a DT acima', 'manobra que o mestre descreveu', false) + BS.MANOBRAS.map((m, i) => botao(String(i), m[0], 'DT ' + m[1], false)).join(''),
+      async (b, fecha) => {
+        const g = id => o.querySelector('#' + id), k = b.dataset.k, livre = k == 'livre', m = BS.MANOBRAS[+k], dt = livre ? 0 : k == 'x' ? n0(g('vdt').value) : m[1];
+        const ter = g('vter').value || (m && m[2]) || '', aj = BS.ajusteV(v, ter), ajuda = g('vaj').checked, foge = !g('vpap') || g('vpap').value == 'f', tR = g('vriv') && g('vriv').value !== '' ? n0(g('vriv').value) : null, dR = g('vrdt') && g('vrdt').value !== '' ? n0(g('vrdt').value) : dt;
+        let rapido = false; if (livre) rapido = await pergunta({ titulo: 'Trecho livre', texto: 'O seu veículo (velocidade ' + v.vel + ') é mais rápido que o do rival?', sim: 'É mais rápido', nao: 'Não é', perigo: false });
+        fecha(); const vd = Math.sign((aj > 0 || ajuda || rapido ? 1 : 0) + (aj < 0 ? -1 : 0));
+        const r = rola(f, 'Pilotagem: ' + (livre ? 'trecho livre' : m ? m[0] : 'manobra'), R.atr(f, 'ref'), R.treinoDe(f, 'Pilotagem'), vd, livre ? '' : 'DT ' + dt);
+        const res = livre ? { k: 0, t: 'Trecho livre.' } : BS.manobra(r.total, dt), ef = {}; let t2 = `Pilotagem ${r.total}${livre ? '' : ' (DT ' + dt + ')'}: ${res.t}`;
+        if (v.est && tR !== null) { const d = livre ? BS.disputa(v.est, foge, r.total, tR) : BS.disputa(v.est, foge, r.total - dt, tR - dR); ef.est = d.est; t2 += ` Distância: <b>${d.est} · ${esc(R.ESTAGIOS[d.est])}</b>${d.est == 6 ? ' (falta romper o contato)' : ''}.` }
+        if (res.d && await pergunta({ titulo: res.k == 3 ? 'Complicação grave' : 'A manobra falhou', texto: `${t2.replace(/<[^>]*>/g, '')}\nHouve colisão? O veículo perde ${res.d} de Integridade.`, sim: 'Bateu', nao: 'Não bateu', perigo: false })) {
+          const dn = M.rolar(res.d).soma; ef.int = -dn; t2 += ` Colisão: <b>−${dn} de Integridade</b>.`;
+          if (res.k == 3) { const oc = BS.danoOcup(v, dn); if (oc > 0) { M.aplicaDano(f, oc, T_(f)); touch(f); t2 += ` Cada ocupante sofre <b>${oc} de dano</b> (o seu já foi descontado).` } }
+          if (v.int - dn <= 0) t2 += ' <b>O veículo parou de funcionar.</b>'; }
+        if (Object.keys(ef).length) await mexeV(f, v.id, ef); calc(f); render(); toast(t2);
+      });
+  }
   function descanso(f, tipo) {
     const s = f.sfl, st = id => f.stats.find(x => x.id == id);
     if (tipo == 'curto') { const fo = st('pe'); fo.cur = n0(fo.max); s.enx = null; if(s.usos)delete s.usos.enxaqueca; calc(f); touch(f); render(); toast('Descanso curto: Fôlego cheio e a enxaqueca passa.'); return }
-    janela('Descanso longo', '<p class="m" style="margin:0">Uma noite. O mestre decide se o lugar é seguro.</p>', botao('seg', 'Lugar seguro', '1d6 + Corpo de Vida, Medo −2, Infecção −1', false) +
+    const bb = f._camp ? BS.bonusDescanso(campDe(f)) : { enf: 0, medo: 0 };
+    janela('Descanso longo', '<p class="m" style="margin:0">Uma noite. O mestre decide se o lugar é seguro.</p>', (bb.enf || bb.medo ? botao('base', 'Na base', 'Lugar seguro' + (bb.enf ? ', mais ' + (bb.enf > 1 ? '1d4' : '2') + ' de Vida (enfermaria)' : '') + (bb.medo ? ', Medo −3 (alojamento)' : ''), false) : '') + botao('seg', 'Lugar seguro', '1d6 + Corpo de Vida, Medo −2, Infecção −1', false) +
       botao('imp', 'Lugar improvisado', s.origem == 'morador-de-rua' ? 'Morador de rua: Medo −2, Infecção não baixa' : 'Vida e Fôlego, sem baixar Medo nem Infecção', false), (b, fecha) => { fecha();
-      const seguro = b.dataset.k == 'seg', medoOk = seguro || s.origem == 'morador-de-rua';
-      const cura = 1 + Math.floor(Math.random() * 6) + R.atr(f, 'cor'); s.adren = 0; s.impulso = 0; s.pers = 0; s.enx = null; if(s.usos)delete s.usos.enxaqueca; calc(f);
+      const naBase = b.dataset.k == 'base', seguro = naBase || b.dataset.k == 'seg', medoOk = seguro || s.origem == 'morador-de-rua';
+      const cura = 1 + Math.floor(Math.random() * 6) + R.atr(f, 'cor') + (naBase && bb.enf ? bb.enf > 1 ? 1 + Math.floor(Math.random() * 4) : 2 : 0), mMedo = 2 + (naBase ? bb.medo : 0); s.adren = 0; s.impulso = 0; s.pers = 0; s.enx = null; if(s.usos)delete s.usos.enxaqueca; calc(f);
       const pv = st('pv'), m = st('medo'), inf = st('inf'), fo = st('pe');
-      pv.cur = Math.min(n0(pv.max), n0(pv.cur) + cura); if (medoOk) m.cur = Math.max(0, n0(m.cur) - 2); if (seguro) inf.cur = Math.max(0, n0(inf.cur) - 1); fo.cur = n0(fo.max);
-      calc(f); touch(f); render(); toast(`Descanso longo: <b>+${cura} Vida</b> (1d6 + Corpo)${medoOk ? ', Medo −2' : ''}${seguro ? ', Infecção −1' : ''}. Fôlego cheio.`) });
+      pv.cur = Math.min(n0(pv.max), n0(pv.cur) + cura); if (medoOk) m.cur = Math.max(0, n0(m.cur) - mMedo); if (seguro) inf.cur = Math.max(0, n0(inf.cur) - 1); fo.cur = n0(fo.max);
+      calc(f); touch(f); render(); toast(`Descanso longo: <b>+${cura} Vida</b> (1d6 + Corpo${naBase && bb.enf ? ' + enfermaria' : ''})${medoOk ? ', Medo −' + mMedo : ''}${seguro ? ', Infecção −1' : ''}. Fôlego cheio.`) });
   }
   /* fim de cena: fraquezas que cobram no fim (Predador, Toxina) e a enxaqueca da Mente */
   function fimCena(f) {
@@ -611,6 +675,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
     if (a == 'sfl-usar') { usar(f, +d.i); return true }
     if (a == 'sfl-fab') { fabricar(f); return true }
     if (a == 'sfl-pk') { parkour(f); return true }
+    if (a == 'sfl-vol') { volante(f, d.k, d.v); return true }
     if (a == 'sfl-imp') { if (d.d == 'parado') { s.impulso = 0; s.impVant = false; calc(f); touch(f); render(); toast('Ficou uma rodada parado: Impulso 0.'); return true }
       if (ULT.sobre && +d.d > 0) { toast('Sobrecarregado não ganha Impulso.'); return true } const v = Math.max(0, Math.min(3, s.impulso + +d.d)); if (v == 3 && s.impulso < 3) s.impVant = true; if (v < 3) s.impVant = false; s.impulso = v; calc(f); touch(f); render(); return true }
     if (a == 'sfl-pers') { if (d.d == 'ini') s.pers = 3; else if (d.d == '0') { s.pers = 0; s.impulso = 0; s.impVant = false }

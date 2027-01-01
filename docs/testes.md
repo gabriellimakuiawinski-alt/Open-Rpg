@@ -73,3 +73,4 @@ O mock não prova o realtime real nem multi-dispositivo. Validar no site com 2 c
 - **Laço (30/12/2026)**: t89 (seleção, mover junto, zoom no meio, esconder, travar, agrupar, excluir, desfazer, jogador).
 - **Perícias do SFL (31/12/2026)**: t100 (perícia livre, Técnico com 2, marcos 3 e 7, expert só no 7, ficha antiga intacta, remover devolve, jogador de celular); regras em `u/sfl-motor.test.js`.
 - **Contorno (31/12/2026)**: t99 (linha na borda do desenho, giro, alças com o lado oposto parado, espelhar e desvirar, banco e jogador, imagem com fundo, token travado).
+- **Base e veículos do SFL (01/01/2027)**: `u/sfl-base.test.js` (exemplos do livro), `m/perm29.sql` (etapa 49) e t101 (base.html de mestre e jogador, volante na ficha, painel da mesa, ficha antiga). `mkdb.sh` roda a etapa 49.
