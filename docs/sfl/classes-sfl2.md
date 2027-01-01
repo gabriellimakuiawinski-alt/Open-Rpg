@@ -20,13 +20,15 @@ A SFL 1 foi fácil. Por isso, toda habilidade deste documento segue estas regras
 
 ## 3. Ciclo de marcos [PROPOSTA]
 - **Marcos 1, 3, 5 e 7:** o jogador ganha a próxima habilidade da trilha. A trilha é escolhida no marco 1.
+- **Marcos 3 e 7** [CONFIRMADO em 31/12/2026]: além da habilidade da trilha, todo personagem sobe uma perícia em um nível **ou** treina uma do zero. Não gasta a escolha dos marcos pares.
+- **Expert:** nenhuma perícia chega a expert (+9) antes do marco 7, por nenhum caminho.
 - **Marcos 2, 4, 6 e 8:** o jogador escolhe **uma** entre: uma habilidade da classe **ou** um benefício geral (+1 atributo, subir perícia, treinar arma especial, +1 Vida por ponto de Corpo).
 - **Poder:** o Nível 2 chega no marco 4 e o Nível 3 no marco 8, junto do que o jogador escolher naquele marco.
 - Na criação, o jogador ganha a habilidade inicial da classe.
 - Resumo: o personagem cresce menos que no primeiro desenho (nada de benefício geral em todo marco), para segurar o poder.
 
 ## 4. Classes
-Livro do Jogador V1.2 (cap. 9, p. 30–33). Cada classe: 2 perícias treinadas à escolha (entre as indicadas), 1 bônus, 1 habilidade inicial e uma lista de habilidades à escolha. Se uma perícia da classe repetir a da origem, escolhe outra.
+Livro do Jogador V1.2 (cap. 9, p. 30–33). Cada classe: 2 perícias treinadas à escolha (entre as indicadas), 1 bônus, 1 habilidade inicial e uma lista de habilidades à escolha. Se uma perícia da classe repetir a da origem, escolhe outra. Além delas, todo personagem tem **1 perícia livre** na criação (qualquer uma ainda não treinada); o Técnico tem 2 (livro V1.3, 31/12/2026).
 
 ### 4.1 Combatente (Corpo)
 - Perícias (2 entre): Contundente, Cortante, Tiro, Atletismo.
@@ -96,6 +98,7 @@ Livro do Jogador V1.2 (cap. 9, p. 30–33). Cada classe: 2 perícias treinadas �
 
 ### 4.3 Técnico (Mente)
 - Perícias (2 entre): Técnica, Medicina, Investigação, Sobrevivência.
+- Perícias livres: 2 (as outras classes têm 1).
 - Bônus: +2 espaços de inventário.
 - Inicial **Improvisar:** 1 vez por cena, monta ou conserta algo com sucata (Técnica, DT do mestre); o item dura uma cena (barricada, alarme, lanterna).
 

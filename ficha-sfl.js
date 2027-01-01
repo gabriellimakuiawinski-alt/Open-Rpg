@@ -61,8 +61,11 @@
     if (!s.origem) L.push('Escolha a <b>origem</b> (o que o personagem fazia antes).');
     if (s.classe && s.marco >= 1 && !s.trilha) L.push('O marco 1 chegou: escolha a <b>trilha</b>.');
     if (D.escPend > 0) L.push(`Você tem <b>${D.escPend}</b> escolha${D.escPend > 1 ? 's' : ''} de marco (habilidade da classe ou benefício geral). <button class="mini" data-act="sfl-esc" type="button">Escolher</button>`);
+    if (s.classe && D.livrePend) L.push(`Você tem <b>${D.livrePend}</b> perícia${D.livrePend > 1 ? 's livres' : ' livre'} da criação para treinar. <button class="mini" data-act="sfl-livre" type="button">Escolher</button>`);
+    D.perPend.forEach(m => L.push(`Marco ${m}: suba uma <b>perícia</b> em um nível ou treine uma do zero. <button class="mini" data-act="sfl-per" data-m="${m}" type="button">Escolher</button>`));
+    if (D.C && D.teto < 9) f.skills.filter(k => n0(k.t) >= 9).forEach(k => L.push(`${esc(k.n)} está em expert, que agora só vem no marco 7. A ficha não muda sozinha: combine com o mestre.`));
     if (s.classe && s.origem) M.criacao(f, vePriv(f) ? PRIV.get(f.id) && !PRIV.get(f.id).carregando && !PRIV.get(f.id).erro ? PRIV.get(f.id) : undefined : undefined)
-      .filter(x => s.marco == 0 || !/somam|passa de 4|segredo|lembrança/.test(x)).forEach(x => L.push(esc(x)));
+      .filter(x => !/perícias? livres?\.$/.test(x)).filter(x => s.marco == 0 || !/somam|passa de 4|segredo|lembrança/.test(x)).forEach(x => L.push(esc(x)));
     else if (!s.linha) L.push('Escolha sua <b>classe de infectado</b> na aba Habilidades.');
     if (D.pontos > D.pontosMax && s.marco > 0) L.push(`Atributos: ${D.pontos} pontos usados, o limite é ${D.pontosMax}.`);
     const conds = (s.cond || []); if (conds.some(c => c.k == 'caido')) L.push('<b>Caído em 0 PV</b>: morre em ' + (conds.find(c => c.k == 'caido').r || 0) + ' rodada(s) sem socorro (Medicina DT 15 estabiliza).');
@@ -172,8 +175,8 @@ ${vCond(f)}
 <p class="m" style="font-size:12px;margin:6px 0 0">Curto: recupera todo o Fôlego e passa a enxaqueca. Longo em lugar seguro: 1d6 + Corpo de Vida, Medo −2 e Infecção −1${n0(s.adren) ? ', e tira o −' + s.adren + ' de Fôlego da adrenalina' : ''}.${s.origem == 'morador-de-rua' ? ' Morador de rua: lugar improvisado conta como seguro para o Medo (não para a Infecção).' : ''}</p></section>`;
   }
   function vPericias(f) {
-    return `<section class="card per-sec"><h2>Perícias</h2>${vdBar()}<div class="itr"><label class="sm">DT do teste (opcional) <input type="number" id="sfldt" value="${esc(DTP)}" min="0" max="40" style="width:70px"></label><span class="m">com DT, a ficha diz se passou, se foi sucesso excepcional (20 no dado) ou complicação (1 em qualquer dado numa falha).</span></div><p class="m" style="margin:0 0 8px;font-size:13px">Role o número do atributo em d20 e fique com o maior. O atributo não soma: só o treino. Perícias de origem e classe nascem treinadas.</p>
-${f.skills.map((k, i) => `<div class="sk"><button class="roll" data-act="roll" data-i="${i}" title="Rolar">Rolar</button><span class="sn">${esc(k.n)}${ULT.fonte.has(k.n) ? ' <small class="m">(origem/classe)</small>' : ''}${R.desvAuto(f, ULT, k.n).length ? ` <small class="m">(desvantagem: ${esc(R.desvAuto(f, ULT, k.n).join(', '))})</small>` : ''}</span><select data-p="skills.${i}.t" data-n title="Treino">${R.TREINO.map(([v, l]) => `<option value=${v} ${k.t == v ? 'selected' : ''}>${l}</option>`).join('')}</select><select data-p="skills.${i}.a" title="Atributo">${attrOpts(f, k.a)}</select><b id="sk${i}"></b></div>`).join('')}
+    return `<section class="card per-sec"><h2>Perícias</h2>${vdBar()}<div class="itr"><label class="sm">DT do teste (opcional) <input type="number" id="sfldt" value="${esc(DTP)}" min="0" max="40" style="width:70px"></label><span class="m">com DT, a ficha diz se passou, se foi sucesso excepcional (20 no dado) ou complicação (1 em qualquer dado numa falha).</span></div><p class="m" style="margin:0 0 8px;font-size:13px">Role o número do atributo em d20 e fique com o maior. O atributo não soma: só o treino. Perícias de origem, classe e livre nascem treinadas.${ULT.teto < 9 ? ' Expert só a partir do marco 7.' : ''}</p>
+${f.skills.map((k, i) => `<div class="sk"><button class="roll" data-act="roll" data-i="${i}" title="Rolar">Rolar</button><span class="sn">${esc(k.n)}${(f.sfl.livres || []).some(x => x.n == k.n) ? ' <small class="m">(livre)</small>' : ULT.fonte.has(k.n) ? ' <small class="m">(origem/classe)</small>' : ''}${R.desvAuto(f, ULT, k.n).length ? ` <small class="m">(desvantagem: ${esc(R.desvAuto(f, ULT, k.n).join(', '))})</small>` : ''}</span><select data-p="skills.${i}.t" data-n title="Treino">${R.TREINO.map(([v, l]) => `<option value=${v} ${k.t == v ? 'selected' : ''} ${v > ULT.teto && k.t != v ? 'disabled' : ''}>${l}</option>`).join('')}</select><select data-p="skills.${i}.a" title="Atributo">${attrOpts(f, k.a)}</select><b id="sk${i}"></b></div>`).join('')}
 </section>`;
   }
 
@@ -223,11 +226,14 @@ ${f._camp ? `<a class="tl loja-l" href="loja.html?camp=${f._camp}&ficha=${f.id}"
       if (e.k == 'grau') return hab('Grau ' + e.n + ' da habilidade própria', 'Ocupa a escolha deste marco.', 'habilidade própria', x);
       return e.k == 'hab' ? hab(e.n, (C && C.habs.find(h => h.n == e.n) || {}).d || '', 'habilidade da classe', x)
         : hab(R.BENEFICIOS.find(b => b[0] == e.k)[1], e.n || '', 'benefício geral', x) });
+    const linhaPer = (n, tag, act, d) => `<div class="itr"><b class="in">${esc(n)}</b><span class="m">${esc(tag)}</span><button class="x" data-act="${act}" ${d} type="button">Remover</button></div>`;
+    const livresH = `<p class="m" style="margin:6px 0 2px"><b>Perícia${D.livresMax > 1 ? 's livres' : ' livre'}</b> (${s.livres.length}/${D.livresMax}): qualquer perícia ainda não treinada</p>${s.livres.map((x, i) => linhaPer(x.n, 'livre', 'sfl-livre-x', `data-i="${i}"`)).join('')}${D.livrePend ? '<button class="add" data-act="sfl-livre" type="button">＋ Escolher perícia livre</button>' : ''}`;
+    const perH = R.MARCOS_PER.map(m => s.perMarco[m] ? linhaPer(s.perMarco[m].n, 'perícia do marco ' + m, 'sfl-per-x', `data-m="${m}"`) : D.perPend.includes(m) ? `<button class="add" data-act="sfl-per" data-m="${m}" type="button">＋ Perícia do marco ${m}: subir um nível ou treinar do zero</button>` : '').join('');
     return `<section class="card"><h2>Origem e classe</h2>${O ? hab(O.n, O.traco, 'traço da origem') + `<p class="m" style="margin:2px 0 8px"><i>Peso: ${esc(O.peso)}</i></p>` : '<p class="m">Escolha a origem na aba Ficha.</p>'}
-${C ? `<p class="m" style="margin:6px 0 2px"><b>Perícias da classe</b> (escolha 2 entre: ${esc(C.pericias.join(', '))}) · bônus: ${esc(C.bonus)}</p><div class="itr">${[0, 1].map(k => sel(`sfl.perClasse.${k}`, [['', '—']].concat(C.pericias.map(p => [p, p])), s.perClasse[k] || '', 'data-rr')).join('')}</div>${hab(C.ini.n, C.ini.d, 'habilidade inicial')}` : ''}</section>
+${C ? `<p class="m" style="margin:6px 0 2px"><b>Perícias da classe</b> (escolha 2 entre: ${esc(C.pericias.join(', '))}) · bônus: ${esc(C.bonus)}</p><div class="itr">${[0, 1].map(k => sel(`sfl.perClasse.${k}`, [['', '—']].concat(C.pericias.map(p => [p, p])), s.perClasse[k] || '', 'data-rr')).join('')}</div>${livresH}${hab(C.ini.n, C.ini.d, 'habilidade inicial')}` : ''}</section>
 <section class="card"><h2>Trilha${D.trilha ? ': ' + esc(D.trilha.n) : ''}</h2>${D.trilha ? D.trilha.habs.map((h, i) => i < D.nTrilha ? hab(h.n, h.d, 'marco ' + (i * 2 + 1)) : `<div class="po bloq"><p class="m" style="margin:0">🔒 Marco ${i * 2 + 1}: ainda não liberada.</p></div>`).join('') : '<p class="m">A trilha é escolhida no marco 1 (aba Ficha).</p>'}</section>
 <section class="card"><h2>Escolhas de marco</h2>${escolhidas.join('') || '<p class="m">Nenhuma escolha ainda. Nos marcos 2, 4, 6 e 8 você escolhe uma habilidade da classe ou um benefício geral.</p>'}
-${D.escPend > 0 ? `<button class="add" data-act="sfl-esc" type="button">＋ Fazer uma escolha (${D.escPend} pendente${D.escPend > 1 ? 's' : ''})</button>` : ''}</section>
+${D.escPend > 0 ? `<button class="add" data-act="sfl-esc" type="button">＋ Fazer uma escolha (${D.escPend} pendente${D.escPend > 1 ? 's' : ''})</button>` : ''}${perH}</section>
 <section class="card"><h2>Armas especiais treinadas (${s.armas.length}/${D.armasMax} iniciais)</h2><p class="m" style="font-size:13px;margin:0 0 6px">Cada arma especial tem treino próprio; variações (arco curto e composto, besta leve e pesada) dividem o mesmo treino. Sem treino: −1 dado e sem bônus. Treinos extras vêm dos marcos ou da história.</p>
 ${s.armas.map((a, i) => `<div class="itr"><b class="in">${esc(a.f)}</b>${sel(`sfl.armas.${i}.t`, R.TREINO.filter(x => x[0] > 0), a.t, 'data-n data-rr')}<button class="x" data-act="sfl-arma-x" data-i="${i}" type="button">Remover</button></div>`).join('')}
 <button class="add" data-act="sfl-arma" type="button">＋ Treinar arma especial</button></section>
@@ -306,6 +312,21 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
   function gasta(f, id, v) { const s = f.stats.find(x => x.id == id); if (!s) return; s.cur = Math.max(0, n0(s.cur) - v); const i = document.querySelector(`[data-p="stats.${f.stats.indexOf(s)}.cur"]`); if (i) i.value = s.cur; touch(f); derive(f) }
   function sobe(f, id, v) { const s = f.stats.find(x => x.id == id); if (!s) return; s.cur = Math.min(n0(s.max), n0(s.cur) + v); const i = document.querySelector(`[data-p="stats.${f.stats.indexOf(s)}.cur"]`); if (i) i.value = s.cur; touch(f); derive(f) }
 
+  /* perícia livre da criação (Técnico: 2) e perícia dos marcos 3 e 7 */
+  const nivelTxt = t => (R.TREINO.find(x => x[0] == n0(t)) || [0, '+' + n0(t)])[1];
+  function escolherLivre(f) {
+    if (!ULT.C) { toast('Escolha a classe primeiro.'); return } if (!ULT.livrePend) return;
+    janela('Perícia livre', '<p class="m" style="margin:0">Qualquer perícia que você ainda não treinou pela origem, pela classe ou por um marco.</p>',
+      f.skills.map(k => botao(k.n, k.n, R.jaTreinada(f, k.n) ? 'já treinada' : n0(k.t) >= 3 ? nivelTxt(k.t) + ' na ficha: só registra' : 'treinar (+3)', R.jaTreinada(f, k.n))).join(''),
+      (b, fecha) => { const ok = R.poeLivre(f, b.dataset.k); fecha(); if (!ok) return; calc(f); touch(f); render() });
+  }
+  function escolherPerMarco(f, m) {
+    if (!ULT.perPend.includes(m)) return;
+    janela('Perícia do marco ' + m, `<p class="m" style="margin:0">Suba uma perícia em um nível <b>ou</b> treine uma do zero. Não gasta a escolha dos marcos pares.${ULT.teto < 9 ? ' Expert só a partir do marco 7.' : ''}</p>`,
+      f.skills.map(k => { const novo = n0(k.t) + 3, cheio = novo > ULT.teto; return botao(k.n, k.n, nivelTxt(k.t) + (cheio ? (n0(k.t) >= 9 ? ' (máximo)' : ' (expert só no marco 7)') : ' → ' + nivelTxt(novo)), cheio) }).join(''),
+      (b, fecha) => { const ok = R.poePerMarco(f, m, b.dataset.k); fecha(); if (!ok) return; calc(f); touch(f); render() });
+  }
+
   function escolher(f) {
     const s = f.sfl, C = ULT.C; if (!C) { toast('Escolha a classe primeiro.'); return }
     const tem = n => s.esc.some(e => e.k == 'hab' && e.n == n);
@@ -318,7 +339,7 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
         if (k == 'g:grau') { const h = M.hpDe(f), g = n0(h.grau) + 1; h.grau = g; h.enviada = false; s.esc.push({ k: 'grau', n: String(g) }); fecha(); calc(f); touch(f); render(); toast('Grau ' + g + ': escolha a mutação e a fraqueza novas e envie ao mestre.'); return }
         const t = k.slice(2);
         if (t == 'atr') { fecha(); janela('Qual atributo?', '', R.ATR.map(([id, n]) => botao(id, n, 'valor atual ' + R.atr(f, id), R.atr(f, id) >= 5)).join(''), (b2, f2) => { const i = idxAt(f, b2.dataset.k); f.attrs[i].v = n0(f.attrs[i].v) + 1; s.esc.push({ k: 'atr', n: b2.dataset.k }); f2(); calc(f); touch(f); render() }); return }
-        if (t == 'per') { fecha(); janela('Qual perícia?', '', f.skills.map((k2, i) => botao(String(i), k2.n, R.TREINO.find(x => x[0] == k2.t)[1], n0(k2.t) >= 9)).join(''), (b2, f2) => { const k2 = f.skills[+b2.dataset.k]; k2.t = n0(k2.t) + 3; s.esc.push({ k: 'per', n: k2.n }); f2(); calc(f); touch(f); render() }); return }
+        if (t == 'per') { fecha(); janela('Qual perícia?', '', f.skills.map((k2, i) => botao(String(i), k2.n, nivelTxt(k2.t) + (n0(k2.t) < 9 && n0(k2.t) + 3 > ULT.teto ? ' (expert só no marco 7)' : ''), n0(k2.t) + 3 > ULT.teto)).join(''), (b2, f2) => { const k2 = f.skills[+b2.dataset.k]; k2.t = n0(k2.t) + 3; s.esc.push({ k: 'per', n: k2.n }); f2(); calc(f); touch(f); render() }); return }
         if (t == 'arma') { fecha(); trocarArma(f, true); return }
         if (t == 'vida') { const v = R.atr(f, 'cor'); s.esc.push({ k: 'vida', n: String(v) }); fecha(); calc(f); touch(f); render(); toast(`+${v} de Vida máxima.`); return } });
   }
@@ -566,6 +587,10 @@ ${prob.length ? `<p class="m" style="margin:4px 0">Falta: ${prob.map(esc).join('
       if (e.k == 'arma') { const x = s.armas.find(y => y.f == e.n); if (x) { x.t = n0(x.t) - 3; if (x.t < 3) s.armas = s.armas.filter(y => y !== x) } }
       if (e.k == 'grau') { const h = M.hpDe(f); if (h) { h.grau = Math.max(1, n0(h.grau) - 1); h.mut = (h.mut || []).slice(0, M.GRAUS[h.grau].mut); h.enviada = false } }
       s.esc.splice(+d.i, 1); calc(f); touch(f); render(); return true }
+    if (a == 'sfl-livre') { escolherLivre(f); return true }
+    if (a == 'sfl-livre-x') { R.tiraLivre(f, +d.i); calc(f); touch(f); render(); return true }
+    if (a == 'sfl-per') { escolherPerMarco(f, +d.m); return true }
+    if (a == 'sfl-per-x') { R.tiraPerMarco(f, +d.m); calc(f); touch(f); render(); return true }
     if (a == 'sfl-arma') { trocarArma(f, false); return true }
     if (a == 'sfl-arma-x') { s.armas.splice(+d.i, 1); calc(f); touch(f); render(); return true }
     if (a == 'sfl-cat') { catalogo(f); return true }

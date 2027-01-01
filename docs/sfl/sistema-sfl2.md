@@ -41,7 +41,7 @@ Classes, trilhas e origens estão em `classes-sfl2.md` (v0.1). Melhoria de base 
 - Níveis de treino: leigo +0, treinado +3, veterano +6, expert +9.
 - Lista (15): Atletismo, Furtividade, Parkour, Percepção, Investigação, Técnica (energia, rádio, mecânica), Medicina, Sobrevivência, Persuasão, Intimidação, Vontade e as 4 perícias de combate: **Contundente**, **Cortante**, **Arremesso** e **Tiro** (armas de fogo simples).
 - Armas especiais (arco, besta e armas de fogo complexas) não são perícias da lista: cada uma tem o seu treino próprio (seção 8).
-- [PROPOSTA] Cada protagonista começa com 4 perícias treinadas: **2 da origem** e **2 da classe** (ver `classes-sfl2.md`). Se uma perícia se repetir, escolhe outra.
+- [CONFIRMADO] (31/12/2026) Cada protagonista começa com 5 perícias treinadas: **2 da origem**, **2 da classe** e **1 livre** (qualquer uma ainda não treinada). O **Técnico tem 2 livres** (6 no total). Ver `classes-sfl2.md`. Se uma perícia se repetir, escolhe outra.
 
 ## 5. Recursos
 - **Vida (PV)**: 10 + Corpo × 2. Em 0 PV fica caído e sangrando; morre em 3 rodadas sem socorro (teste de Medicina DT 15 estabiliza).
@@ -109,7 +109,7 @@ Cada jogador escolhe uma linha na criação e começa com o Nível 1. [PROPOSTA]
   - [CONFIRMADO] Variações próximas da mesma arma (arco curto e composto, besta leve e pesada) **contam como o mesmo treino**.
   - [CONFIRMADO] Sem o treino daquela arma, o personagem **rola um dado a menos** do que rolaria com a Mira (ex.: Reflexo 3 = 3 dados, sem treino rola 2) e **não recebe nenhum bônus de treino**. Não é a desvantagem 2d20 do rascunho antigo.
   - [CONFIRMADO] Com o treino, rola todos os dados e soma o bônus do treino (+3 treinado, +6 veterano, +9 expert, valores a confirmar) ao ataque.
-  - [CONFIRMADO] Treinos de arma especial não gastam as 4 perícias treinadas. O personagem começa com **1 arma especial treinada** (2 se a origem justificar, como caçador ou militar). As outras se aprendem na história (NPC que ensina, treino) ou por marco (seção 12).
+  - [CONFIRMADO] Treinos de arma especial não gastam as perícias treinadas. O personagem começa com **1 arma especial treinada** (2 se a origem justificar, como caçador ou militar). As outras se aprendem na história (NPC que ensina, treino) ou por marco (seção 12).
 - A tabela de armas, com dano, traços e efeitos, está na seção 8.3.
 
 ### 8.2 Reações (esquiva, bloqueio e contra-ataque)
@@ -235,6 +235,7 @@ Valores base [PROPOSTA], **recalibrados em 28/10** porque o atributo não soma m
 - Sem XP. A evolução vem por **marcos** da história (decididos pelo mestre, em média a cada 2 ou 3 sessões).
 - [PROPOSTA] Ciclo (detalhes e listas em `classes-sfl2.md`):
   - **Marcos 1, 3, 5 e 7:** o jogador ganha a próxima habilidade da **trilha** (fixa). A trilha é escolhida no marco 1.
+  - **Marcos 3 e 7** [CONFIRMADO em 31/12/2026]: além disso, sobe uma perícia em um nível **ou** treina uma do zero, sem gastar a escolha dos marcos pares. Nenhuma perícia chega a expert antes do marco 7.
   - **Marcos 2, 4, 6 e 8:** o jogador escolhe **uma** coisa: uma habilidade da **classe** ou um benefício geral (+1 atributo, máximo 5; subir uma perícia de nível; treinar uma nova arma especial ou subir o treino de uma; +1 de Vida máxima por ponto de Corpo).
   - **Poder:** Nível 2 no marco 4 e Nível 3 no marco 8, além do que o jogador escolher naquele marco.
 - O ganho em poder sempre vem com um custo narrativo definido pelo mestre.
@@ -255,7 +256,7 @@ Valores base [PROPOSTA], **recalibrados em 28/10** porque o atributo não soma m
 1. **Origem**: escolhe uma das 30 origens (2 perícias, 1 traço, 1 peso). País, se nasceu na Estônia ou se mudou, família adotiva e se conhece algum dos outros continuam livres.
 2. **Classe**: Combatente, Batedor, Técnico ou Voz. Dá 2 perícias, 1 bônus e a habilidade inicial.
 3. Atributos: 10 pontos, máximo 4 (a classe costuma pedir o atributo dela).
-4. As 4 perícias treinadas são as 2 da origem + as 2 da classe.
+4. Perícias treinadas: 2 da origem + 2 da classe + 1 livre (Técnico: 2 livres).
 5. Linha de poder (escolha do jogador) e poder de Nível 1.
    - Arma especial treinada: 1 (ou 2 conforme a origem).
 6. Um segredo da vida normal (o mestre usa depois).

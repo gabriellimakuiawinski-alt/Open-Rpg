@@ -35,6 +35,9 @@
     s.marco = Math.max(0, Math.min(8, Math.round(n0(s.marco))));
     if (!Array.isArray(s.perClasse)) s.perClasse = [];
     if (!Array.isArray(s.esc)) s.esc = [];
+    if (!Array.isArray(s.livres)) s.livres = [];          // perícias livres da criação [{n:'Tiro', g:1}]
+    s.livres = s.livres.filter(x => x && typeof x == 'object' && x.n);
+    if (!s.perMarco || typeof s.perMarco != 'object' || Array.isArray(s.perMarco)) s.perMarco = {};   // perícia dos marcos 3 e 7 {3:{n}}
     if (!Array.isArray(s.armas)) s.armas = [];            // treinos de arma especial [{f:'Arco', t:3}]
     if (!s.bonus || typeof s.bonus != 'object') s.bonus = {};
     if (s.linha === undefined) s.linha = '';
@@ -106,6 +109,28 @@
   }
   const bolsoUn = it => qtdDe(it) <= 0 || !ehBolso(it) ? 0 : it.pilha ? Math.ceil(qtdDe(it) / n0(it.pilha)) : qtdDe(it);
 
+  /* perícias (livro V1.3): expert (+9) só a partir do marco 7; NPC não tem marcos e fica de fora */
+  const MARCOS_PER = [3, 7];
+  const tetoPer = f => f._npc || (f.sfl && f.sfl.infectado) || n0((f.sfl || {}).marco) >= 7 ? 9 : 6;
+  const perDe = (f, n) => f.skills.find(k => k.n == n);
+  /* a perícia já foi treinada por uma escolha registrada (origem, classe, livre ou marco)? */
+  function jaTreinada(f, n) {
+    const s = f.sfl, O = origem(s.origem);
+    return !!(O && O.pericias.includes(n)) || (s.perClasse || []).includes(n) || (s.livres || []).some(x => x.n == n) || (s.esc || []).some(e => e.k == 'per' && e.n == n) || Object.values(s.perMarco || {}).some(x => x && x.n == n);
+  }
+  /* escolhe uma perícia livre: treina (+3) ou só registra se alguém já tinha marcado o treino à mão */
+  function poeLivre(f, n) {
+    const k = perDe(f, n), C = classe(f.sfl.classe); if (!k || !C || jaTreinada(f, n) || f.sfl.livres.length >= (n0(C.livres) || 1)) return false;
+    const g = n0(k.t) < 3 ? 1 : 0; if (g) k.t = 3; f.sfl.livres.push({ n, g }); return true;
+  }
+  function tiraLivre(f, i) { const x = f.sfl.livres[i]; if (!x) return; f.sfl.livres.splice(i, 1); const k = perDe(f, x.n); if (k && x.g) k.t = Math.max(0, n0(k.t) - 3) }
+  /* marcos 3 e 7: sobe um nível ou treina do zero */
+  function poePerMarco(f, m, n) {
+    const k = perDe(f, n), s = f.sfl; if (!k || !MARCOS_PER.includes(+m) || s.marco < +m || s.perMarco[m] || n0(k.t) + 3 > tetoPer(f)) return false;
+    k.t = n0(k.t) + 3; s.perMarco[m] = { n }; return true;
+  }
+  function tiraPerMarco(f, m) { const x = f.sfl.perMarco[m]; if (!x) return; delete f.sfl.perMarco[m]; const k = perDe(f, x.n); if (k) k.t = Math.max(0, n0(k.t) - 3) }
+
   /* tudo que a ficha calcula sozinha */
   function derivar(f) {
     const s = f.sfl, C = classe(s.classe), O = origem(s.origem), b = s.bonus || {};
@@ -127,7 +152,9 @@
     const extrasAtr = s.esc.filter(e => e.k == 'atr').length;
     const pontos = f.attrs.reduce((t, a) => t + n0(a.v), 0);
     const nivelPoder = !s.linha ? 0 : s.marco >= 8 ? 3 : s.marco >= 4 ? 2 : 1;
-    const fonte = new Set([...(O ? O.pericias : []), ...s.perClasse]);
+    const livresMax = C ? n0(C.livres) || 1 : 0, livres = s.livres || [];
+    const fonte = new Set([...(O ? O.pericias : []), ...s.perClasse, ...livres.map(x => x.n)]);
+    const perPend = C ? MARCOS_PER.filter(m => s.marco >= m && !(s.perMarco || {})[m]) : [];
     const inf = n0((f.stats.find(x => x.id == 'inf') || {}).cur);
     const fol = n0((f.stats.find(x => x.id == 'pe') || {}).cur);
     const armasMax = 1 + (s.origem == 'militar' ? 1 : 0);
@@ -136,7 +163,7 @@
     const mov = 9 + Math.max(peEstrada, IMPULSO[impulso][1]) - (sobre ? 3 : 0);
     return { C, O, pvMax, folMax, slots, usado, sobre, excesso, bolso, espBolso, prontos, prontosMax, mochila: moch || null,
       armadura: arm ? n0(arm.red) : 0, armaduraNome: arm ? arm.n : '', armaduraTiro: arm && arm.redTiro ? n0(arm.redTiro) : 0, desvArm, escudo: escudo || null,
-      nTrilha, nEsc, escPend: nEsc - s.esc.length, pontos, pontosMax: 10 + extrasAtr, nivelPoder, fonte, inf, fol, faixa: faixaInf(inf), armasMax,
+      nTrilha, nEsc, escPend: nEsc - s.esc.length, pontos, pontosMax: 10 + extrasAtr, nivelPoder, fonte, livresMax, livrePend: Math.max(0, livresMax - livres.length), perPend, teto: tetoPer(f), inf, fol, faixa: faixaInf(inf), armasMax,
       impulso, mov, peEstrada, trilha: C && C.trilhas.find(t => t.id == s.trilha) || null };
   }
 
@@ -156,7 +183,8 @@
   function aplicar(f) {
     preparar(f);
     const s = f.sfl, msg = [];
-    if (s.classeUlt !== undefined && s.classeUlt !== s.classe) { s.perClasse = []; s.trilha = ''; s.esc = s.esc.filter(e => e.k != 'hab') }
+    if (s.classeUlt !== undefined && s.classeUlt !== s.classe) { s.perClasse = []; s.trilha = ''; s.esc = s.esc.filter(e => e.k != 'hab');
+      const c = classe(s.classe), mx = c ? n0(c.livres) || 1 : 0; while (c && s.livres.length > mx) tiraLivre(f, s.livres.length - 1) }
     s.classeUlt = s.classe;
     const D_ = derivar(f);
     const ult = s.ult || {}, alvo = { pv: D_.pvMax, pe: D_.folMax, medo: 5, inf: 10 };
@@ -297,6 +325,6 @@
   /* símbolo do dinheiro: SFL usa euro, a moeda da Estônia, a não ser que o mestre escolha outro */
   S.moedaDe = camp => { const m = camp && camp.config && camp.config.moeda; return camp && camp.sistema == 'sfl' ? (m && m != 'R$' ? m : '€') : (m || 'R$') };
 
-  S.sfl = { dadoDescontrole, ATR, PERICIAS, TREINO, FAIXAS, faixaInf, BENEFICIOS, ESPECIAIS, classe, origem, linha, familia, critDe, preparar, derivar, aplicar, teste, treinoDe, treinoArma, ataque, danoRolar, atr, CAT, dados: D,
+  S.sfl = { dadoDescontrole, ATR, PERICIAS, TREINO, FAIXAS, faixaInf, BENEFICIOS, ESPECIAIS, classe, origem, linha, familia, critDe, preparar, derivar, aplicar, teste, treinoDe, treinoArma, tetoPer, jaTreinada, poeLivre, tiraLivre, poePerMarco, tiraPerMarco, MARCOS_PER, ataque, danoRolar, atr, CAT, dados: D,
     tem, espItem, desvAuto, PUNHOS, modsDe, modsPossiveis, modServe, limiteMods, temMat, faltaMat, gastaMat, poeItem, IMPULSO, MOVIMENTOS, ESTAGIOS, parkourResultado, GRUPOS, etiquetas, dinTxt, norm, qtdDe };
 })();

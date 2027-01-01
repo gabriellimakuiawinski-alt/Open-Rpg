@@ -17,6 +17,7 @@ for s in sec:
     m = re.match(r'(\w+) \((\w+)\)', cab)
     nome, atr = m.group(1), m.group(2).lower()
     per = re.search(r'Perícias \(2 entre\): (.+)', s).group(1).rstrip('.').split(', ')
+    lv = re.search(r'- Perícias livres: (\d+)', s); livres = int(lv.group(1)) if lv else 1
     bonus = re.search(r'- Bônus: (.+)', s).group(1).strip()
     ini = re.search(r'- Inicial \*\*(.+?):?\*\*:? (.+)', s)
     habs = []
@@ -30,7 +31,7 @@ for s in sec:
         tn = re.match(r'(.+?)\*\* \((.+?)\)', bloco)
         hs = [{'n': a, 'd': b} for a, b in re.findall(r'\d\. \*\*(.+?):\*\* (.+)', bloco)]
         tr.append({'id': slug(tn.group(1)), 'n': tn.group(1), 't': tn.group(2), 'habs': hs})
-    classes.append({'id': slug(nome), 'n': nome, 'atr': atr, 'pericias': per, 'bonus': bonus,
+    classes.append({'id': slug(nome), 'n': nome, 'atr': atr, 'pericias': per, 'livres': livres, 'bonus': bonus,
                     'ini': {'n': ini.group(1).rstrip(':'), 'd': ini.group(2)}, 'habs': habs, 'trilhas': tr})
 ATRID = {'corpo': 'cor', 'reflexo': 'ref', 'mente': 'men', 'presença': 'pre', 'presenca': 'pre'}
 for c in classes: c['atr'] = ATRID[c['atr']]
